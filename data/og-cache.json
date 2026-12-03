@@ -1391,6 +1391,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
   },
+  "https://dev.to/devteam/what-was-your-win-this-week-h3d": {
+    "ok": true,
+    "title": "What was your win this week!?",
+    "description": "👋👋👋👋 Looking back on your week -- what was something you're proud of? All wins count -- big or small...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fqot63aoygyj5zmyi9y36.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-03"
+  },
   "https://dev.to/devteam/your-dev-posts-have-a-beautiful-new-share-card-4be8": {
     "ok": true,
     "title": "Your DEV posts have a beautiful new share card ✨",
@@ -2175,6 +2183,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-10-18"
   },
+  "https://dev.to/gramli/nostalgia-and-the-ai-productivity-paradox-4f33": {
+    "ok": true,
+    "title": "Nostalgia and the AI Productivity Paradox",
+    "description": "There is something strangely nostalgic about November 2026.  GTA VI has finally arrived after 13...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fkhjra6otsf5yefyzhgnj.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-03"
+  },
   "https://dev.to/gramli/old-pc-vs-new-ai-can-a-2015-desktop-actually-run-gemma-4-2b-vs-4b-benchmark-2eg6": {
     "ok": true,
     "title": "Old PC vs New AI: Can a 2015 Desktop Actually Run Gemma 4? (2B vs 4B Benchmark)",
@@ -2582,6 +2598,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fazelianouski.dev%2Fimages%2Fwerewolf-costs-intro.jpg",
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-12"
+  },
+  "https://dev.to/hiper2d/what-to-do-when-users-create-multiple-accounts-to-abuse-your-ai-3mb2": {
+    "ok": true,
+    "title": "What to do when users create multiple accounts to abuse your AI",
+    "description": "Someone made six Google accounts to keep playing my AI game for free. Catching them took me deep into what your browser tells any website about you, without asking.",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fazelianouski.dev%2Fimages%2Fmulti-accounts%2F01-header-werewolf-masks.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-03"
   },
   "https://dev.to/hubedav/im-building-a-hiring-platform-that-starts-with-people-not-job-descriptions-ha6": {
     "ok": true,
@@ -3447,6 +3471,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-24"
   },
+  "https://dev.to/necoz/welcome-to-the-oss-potluck-party-hcl": {
+    "ok": true,
+    "title": "🍲 Welcome to the OSS Potluck Party! 🎉",
+    "description": "Hoi hoi! 👋  It's event week at Necoz, so we're taking a little break from our usual weekly news....",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fg9rim7hgu0ifsgnqrv15.gif",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-03"
+  },
   "https://dev.to/necoz/why-i-rewrote-type-tune-from-typescript-to-rust-1egg": {
     "ok": true,
     "title": "Why I Rewrote type-tune from TypeScript to Rust 🦀",
@@ -4062,6 +4094,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Ftj0rkm6ei1587n4m5kh3.png",
     "siteName": "DEV Community",
     "fetchedAt": "2026-10-09"
+  },
+  "https://dev.to/sylwia-lask/everyone-can-code-now-8-tips-for-becoming-a-senior-developer-in-the-ai-era-3ig8": {
+    "ok": true,
+    "title": "Everyone Can Code Now: 8 Tips for Becoming a Senior Developer in the AI Era",
+    "description": "There's a lot of talk about how AI is changing the job market and how coding agents can now do things...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F0fu02mwnst16qxxfa777.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-03"
   },
   "https://dev.to/sylwia-lask/how-to-become-a-tech-conference-speaker-and-why-you-might-regret-it-2ink": {
     "ok": true,
