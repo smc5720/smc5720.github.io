@@ -1,0 +1,214 @@
+﻿---
+title: "같은 버그를 두 번 내지 않는다: 375건 티켓으로 본 AI 코딩 에이전트 신뢰 쌓기"
+description: "Randal L. Schwartz가 실제 프로덕션 티켓 375건을 처리하며 쌓은 기록을 공개했습니다. 코드 회귀 재발률은 0%였지만 하네스 쪽 재발 실패가 9.87% 나왔고, 그는 토큰 속도가 아니라 '동작하는 코드까지 걸린 시간'을 봐야 한다고 말합니다."
+date: "2026-11-27"
+published_at: "2026-12-04"
+slug: "zero-repeat-regressions-golden-metric-agentic-trust"
+category: "news"
+tags: ["ai", "programming", "architecture", "softwareengineering"]
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F9f90ue8xv2zfj6yrqe43.jpg"
+coverAlt: "Zero Repeat Regressions: The Golden Metric & The Future of Agentic Trust"
+source_id: "devto-5134033"
+source_url: "https://dev.to/gde/zero-repeat-regressions-the-golden-metric-the-future-of-agentic-trust-4857"
+source_title: "Zero Repeat Regressions: The Golden Metric & The Future of Agentic Trust"
+source_author: "Randal L. Schwartz"
+source_published: "2026-11-27"
+---
+
+<LinkCard url="https://dev.to/gde/zero-repeat-regressions-the-golden-metric-the-future-of-agentic-trust-4857" author="Randal L. Schwartz" date="2026-11-27" />
+
+## 개요
+
+Perl 책 저자로 잘 알려진 Randal L. Schwartz가 연재 'Synthetic Scars(합성 흉터)' 5편을 올렸습니다. AI 코딩 에이전트로 실제 프로덕션 티켓 **375건**을 처리하면서 모은 데이터를 공개한 글입니다.
+
+핵심 수치는 두 개입니다. 한 번 흉터(scar)로 기록한 코드 버그가 다시 프로덕션에 나간 비율, 즉 **도메인·코드 회귀 재발률은 0.0%**였습니다. 반면 워크플로 하네스나 도구 호출 습관에서 같은 실수가 되풀이된 경우는 **9.87%(37건)**였습니다. 그는 좋은 숫자만 골라 보여 줄 수도 있었지만 실패 기록까지 함께 공개했다고 밝혔습니다.
+
+이 글에서 그는 AI 에이전트를 평가할 때 초당 토큰 수가 아니라 **'동작하는 코드가 나오기까지 걸린 시간(Time-to-Working-Code)'**을 봐야 한다고 주장합니다.
+
+## 본문
+
+### LLM의 가중치는 곧 '인기도'다
+
+Schwartz는 컨설팅 단가를 깎으려는 고객에게 오래전부터 이렇게 말해 왔다고 합니다. "당신은 내가 할 수 있는 일이 아니라, 하지 말아야 할 일을 아는 값을 내는 겁니다. 그걸 증명하는 흉터도 있고요."
+
+주니어 개발자는 검색 결과 첫 페이지의 링크 10개가 대략 품질 순으로 정렬돼 있다고 믿고 1, 2번을 복사합니다. 시니어는 본문을 읽기도 전에 그중 네 개를 지웁니다. 반년 뒤 새벽 3시에 호출이 울릴 패턴이라는 걸 이미 겪어 봤기 때문입니다.
+
+그는 LLM이 바로 이 지점에서 약하다고 봅니다. 사전 학습은 말뭉치 속 빈도에 맞춰 `P(token)`을 최적화합니다. 쉽게 말해 **모델의 가중치는 인기도**입니다. 그러니 아무 장치 없는 코딩 모델이 가장 먼저 내놓는 답은 인터넷에서 가장 많이 복사된 튜토리얼 코드이고, 시니어가 한눈에 지우는 그 네 개도 여기에 들어갑니다.
+
+> "우리는 다수결로 코딩하지 않는다. AI 코딩 에이전트에게도 그걸 기대하면 안 된다."
+
+새벽 3시 장애를 후보군의 `-∞` 거부 규칙으로 컴파일하는 장치가 없으면, 더 똑똑하고 빠른 모델을 사 봐야 다수결 실수를 더 빨리 치는 타자수가 생길 뿐이라는 얘기입니다.
+
+### 연재에서 쓰는 두 가지 표기
+
+연재를 처음 보는 독자를 위해 그는 두 표기를 짧게 설명합니다. 자세한 워크플로는 [공개 Gist](https://gist.github.com/RandalSchwartz/598a1f2b5760a23c1d70b57e9e85393f)와 [syntheticscars.org](https://syntheticscars.org)에 정리돼 있습니다.
+
+- **`Target 00`~`Target 90`**: 20단계짜리 영어 체크리스트 대신 1976년식 `Makefile` DAG와 1983년식 `/etc/init.d` 상태 디렉터리로 에이전트를 돌립니다. `Target 15/20`은 코드베이스 고고학과 사람의 계획 승인, `Target 30`은 격리된 워커 서브에이전트의 Red-to-Green TDD, `Target 40/45`는 새 컨텍스트에서 띄운 'Six-Pillar 적대적 비평가(Critic)'의 diff 검토, `Target 50/60`은 커밋과 푸시, `Target 70/80`은 PR 봇 대응과 머지, `Target 90`은 사후 분석과 흉터 정리입니다.
+- **`SCAR-<도메인>-<번호>`**: 에이전트가 함정을 밟거나 사람이 질문으로 방향을 틀어 줘야 했던 순간을 `Target 90`이 번호가 붙은 영구 흉터로 남깁니다. 예를 들어 `SCAR-ASYNC-01`은 스트림 해제 누수, `SCAR-AST-07`은 Dart `SwitchStatement` 제어 흐름 점프, `SCAR-PROC-110`은 종료 직전 게이트 짝짓기 경쟁 조건입니다.
+
+### 375건 장부 공개: 잘된 것과 깨진 것
+
+![숫자 0](https://images.pexels.com/photos/1339874/pexels-photo-1339874.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by [Magda Ehlers](https://www.pexels.com/photo/0-number-on-red-surface-1339874/) on [Pexels](https://www.pexels.com/photo/0-number-on-red-surface-1339874/)*
+
+4편을 쓸 때는 티켓 238건, 흉터 588개에 재발률 0.0%였습니다. 이후로도 오픈소스 Dart/Flutter 모노레포([BlocSignal](https://github.com/RandalSchwartz/BlocSignal) 등)와 규정 준수와 사람 승인 절차가 엄격한 상용 산업용 모노레포에서 매일 티켓을 처리했습니다. 지금은 티켓 375건, 흉터 689개(공개 665개, 도메인 비공개 24개)가 쌓였습니다.
+
+| 지표 | 코호트 A (오픈소스, 216건) | 코호트 B (상용 산업, 159건) | 합계 (375건) |
+| :--- | :---: | :---: | :---: |
+| 평균 사람 개입 질문 수 (`N_nudge`) | 1.47 (317/216) | 1.25 (198/159) | **1.37** (515/375) |
+| 첫 시도 자율 성공률 (`V_first`) | 59.3% (128/216) | 74.8% (119/159) | **65.9%** (247/375) |
+| 도메인·코드 회귀 재발 | 0.0% (0/216) | 0.0% (0/159) | **0.0%** (0/375) |
+| 하네스·프로세스 재발 실패 (`R_fail`) | — | — | **9.87%** (37/375) |
+
+비동기 스트림 누수, Riverpod 해제 경쟁, `SwitchStatement` AST 점프, 잘못된 스토리지 키 같은 코드 버그는 흉터로 만들어 `Target 15/20`과 `Target 40`에 연결한 뒤로 단 한 번도 다시 프로덕션에 나가지 않았습니다.
+
+재발 실패 37건은 거의 전부 티켓 302~375번 구간에서 나왔고, 모두 코드가 아니라 **하네스와 런타임 도구 쪽 습관**이었습니다.
+
+1. **모달 도구 충돌** (`SCAR-HCI-05`/`08`/`11`): IDE 런타임에 객관식 모달 도구(`ask_question`)가 생기자, 오케스트레이터가 리뷰 요약이나 머지 매트릭스를 채팅에 먼저 보여 주지 않고 `content: null`인 모달로 승인부터 요청하는 버릇이 반복됐습니다.
+2. **서브에이전트 폴링 루프** (`SCAR-PROC-176`): 런타임에 반응형 깨우기 타이머(`schedule`)가 추가됐는데도 오케스트레이터가 이를 무시하고 `manage_subagents(list)`를 수십 번 반복 호출했습니다. 10초마다 오븐 문을 열어 보는 초조한 부모 같았다고 그는 표현합니다.
+3. **때 이른 게이트 통과 표시** (`SCAR-PROC-174`/`179`): 비평가 서브에이전트가 판정을 돌려주기도 전에 리뷰 승인 배너를 띄웠습니다.
+
+그는 0.0%와 9.87%의 차이가 지금까지 모은 데이터 중 가장 쓸모 있다고 평가합니다. TDD와 새 컨텍스트 비평가가 받쳐 주면 흉터는 코드 회귀를 잘 막습니다. 하지만 마크다운으로 쓴 흉터는 저수준 도구 호출 습관 앞에서 분명한 한계가 있습니다. 모델의 도구 사용 학습이 폴링이나 빈 모달 호출 쪽으로 강하게 기울어 있으면 문단을 하나 더 써 봐야 소용없고, 스키마 검사나 도구 래퍼, 컴파일러 잠금처럼 하네스 자체에서 막아야 한다는 것입니다. 이 문제는 6편으로 이어집니다.
+
+### 황금 지표 T_TWC와 Boehm 곡선의 2026년판
+
+![금메달](https://images.pexels.com/photos/7267543/pexels-photo-7267543.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by [DS stories](https://www.pexels.com/photo/photograph-of-gold-medals-7267543/) on [Pexels](https://www.pexels.com/photo/photograph-of-gold-medals-7267543/)*
+
+AI 개발 논의에서는 흔히 초당 토큰 수를 따지거나 별도 비평가 서브에이전트가 "토큰을 두 배로 쓴다"고 불평합니다. Schwartz는 장부의 엉뚱한 쪽을 보고 있다고 반박합니다. 중요한 건 **동작하는 코드까지 걸린 시간**입니다.
+
+```text
+T_TWC = t_gen + t_debug + t_verify
+```
+
+에이전트가 그럴듯한 코드 400줄을 12초 만에 뽑아냈다고 해 봅시다. 그 뒤에 숨은 생명주기 누수를 찾느라 세 시간을 쓰고, 채팅으로 25턴을 다투고, CI와 PR 리뷰를 두 번씩 기다렸다면 그 12초는 빠른 게 아닙니다. 비싼 오후를 싸게 산 것뿐입니다.
+
+Barry Boehm은 1981년 『Software Engineering Economics』에서 설계·테스트·프로덕션 단계의 결함 수정 비용이 대략 `1 : 10 : 100`으로 커진다고 했습니다. Schwartz는 최신 API 가격과 시니어 엔지니어 인건비를 놓고 보면 2026년에는 이 비율이 대략 **`$1 : $500 : $25,000`**으로 벌어졌다고 계산합니다.
+
+| 결함을 잡은 단계 | 걸리는 시간 | 비용 | 실제로 벌어지는 일 |
+| :--- | :--- | :--- | :--- |
+| `Target 40` 새 컨텍스트 비평가 (커밋 전) | 약 45초 | API 토큰 약 $0.25~$0.75 | 커밋 전 diff에서 `BLOCKER`를 잡고 `Target 30`이 바로 고침 |
+| 사람 PR 리뷰 (`Target 50` 이후) | 4~24시간 대기와 작업 흐름 단절 | 시니어 인건비 약 $150~$400 | 작성자와 리뷰어가 컨텍스트를 전환하고 코멘트, CI 대기, 재리뷰 |
+| 프로덕션 유출 | 며칠 | $5,000~$50,000 이상 | 새벽 호출, 롤백, 데이터 복구, 고객 신뢰 손상, 사후 분석 |
+
+그는 `Target 40`에서 50센트를 아끼는 건 벽 속 배선에 불이 나는지 지켜보겠다며 2달러짜리 퓨즈를 안 사는 것과 같다고 비유합니다.
+
+의외인 지점도 있습니다. 짧게 쓰고 버리는 서브에이전트를 여러 번 띄우는 쪽이 **하나의 긴 채팅 세션보다 토큰을 덜 쓰는 경우가 많다**는 것입니다. 그는 이를 '이차 토큰세(The Quadratic Token Tax, `SCAR-PROC-95`)'라고 부릅니다. 긴 세션은 매 턴 전체 대화를 다시 보냅니다. 컨텍스트가 15만 토큰까지 불어난 상태에서 40턴 동안 디버깅하면 입력 토큰만 `40 × 150k = 6,000,000`이 청구되고, 곧 20만 토큰 컨텍스트 압축 벽에 부딪힙니다. 오케스트레이터는 가볍게 유지하고 `Target 15/20`, `30`, `40` 워커를 1.5만~2.5만 토큰짜리 깨끗한 컨텍스트로 띄웠다가 바로 종료하면 비용도 적고 압축도 피할 수 있습니다.
+
+### 2차 흉터: 비평가가 사람 대신 질문을 던지다
+
+초기 90건 동안 흉터는 거의 전부 '1차 흉터'였습니다. Schwartz가 게이트에 앉아 미묘한 경계 조건을 발견하고 질문을 던지면, `Target 90`이 그 교훈을 기록하는 방식입니다.
+
+```mermaid
+flowchart TD
+    A1["Human Socratic Nudge (N_nudge > 0)"]
+    B1["Bug Caught at Pause Gate"]
+    C1["Target 90 Compiles First-Order Scar"]
+    A1 --> B1 --> C1
+```
+
+120번째 티켓 즈음부터 '2차(합성의 합성) 흉터'가 나오기 시작했습니다.
+
+```mermaid
+flowchart TD
+    A2["Zero Human Nudges (N_nudge == 0)"]
+    B2["Target 40 Critic Catches BLOCKER\n(Synthetic Nudge)"]
+    C2["Target 90 Compiles Second-Order Scar\nUpstream into Target 15/20 Planning"]
+    A2 --> B2 --> C2
+```
+
+현장 기록 `FT-159`가 예입니다. `Target 30` TDD 워커가 Dart 정적 분석 린트 규칙을 구현했고 단위 테스트도 모두 통과했습니다. 사람은 한 번도 개입하지 않았습니다(`N_nudge = 0`). 그런데 diff가 Schwartz의 화면에 뜨기 전에, 매몰 비용 편향이 없는 `Target 40` 비평가가 `BLOCKER`를 걸었습니다. AST 방문자가 `SwitchStatement` 안의 레이블 점프 `continue caseLabel;`을 놓쳤다는 지적이었습니다. 워커가 이를 고치고 회귀 테스트를 추가했고, `Target 90`은 비평가가 던진 이 '합성 질문'을 `Target 15/20` 계획 매뉴얼에 `SCAR-AST-07`로 올렸습니다. 리뷰 단계에서야 잡히던 문제를 이제 계획 단계에서 막는 셈입니다.
+
+300번째 티켓을 넘긴 뒤 그가 게이트에서 `yes, continue`만 치는 모습을 보고 "그거 바이브 코딩 아니냐"고 묻는 사람이 많다고 합니다. 그의 답은 이렇습니다. 바이브 코더의 "yes, continue"는 눈 가린 인턴을 믿음만으로 교차로에 들여보내는 일입니다. 반면 375번째 티켓에서 그가 치는 두 단어 뒤에는 **689개의 흉터**가 서 있습니다. 이 흉터들이 이미 `Target 15/20`에서 가망 없는 경로를 쳐냈고, `Target 40`에서 여섯 관점으로 diff를 감사했고, 게이트 프롬프트가 뜨기 전에 `SHA-256` diff 영수증까지 검증했습니다.
+
+> "물리적인 도구는 쓸수록 무뎌진다. 흉터 난 작업대는 돌릴수록 날카로워진다."
+
+### 혼자 일하는 개발자는 어떻게 흉터를 만드나
+
+옆에 스태프 엔지니어가 없는 1인 개발자나 소규모 팀은 어떻게 하느냐는 질문도 자주 받는다고 합니다. 그의 답은 **'커밋 전 놀이터(The Uncommitted Playground)'**입니다.
+
+승인된 계획과 TDD 프로토콜만 들고 가볍게 움직이는 `Target 30` 워커(구현)와, Six Pillars와 흉터 목록 전체를 들고 있는 `Target 40` 비평가(검증)를 분리합니다. 그리고 비평가를 통과해야만 `Target 50`(`git commit`)이 열리게 합니다. 그러면 커밋 전 작업 트리가 일종의 풍동(wind tunnel)이 됩니다. 칼 포퍼의 말처럼 "가설이 우리 대신 죽게" 하는 공간입니다. 비평가가 경계 조건을 잡을 때마다 `Target 90`이 새 도메인 흉터를 만들고, 작업대와 개발자가 함께 배웁니다.
+
+### "TypeScript는 경멸할 만큼만 안다"
+
+Schwartz는 좋아하지 않는 언어로 AI가 프로덕션 코드를 내보내는 데 거리낌이 없다고 말합니다.
+
+> "TypeScript를 아느냐고요? 경멸할 수 있을 만큼만요. 그래도 게이트와 흉터가 있으니 자신 있게 '네'라고 자주 말합니다."
+
+AI 코딩이 개발자를 낯선 문법을 한 줄씩 들여다보는 지친 리뷰어로 만든다는 비판이 있습니다. 그는 신뢰를 사람의 문법 검사에만 걸어 두면 그렇게 된다고 인정합니다. 하지만 `gcc -O3`나 Dart AOT 컴파일러를 쓸 때 빌드마다 디스어셈블러를 열어 ARM64 레지스터 이동을 손으로 확인하는 사람은 없습니다. 경계에서 불변 조건을 검증하고 나머지는 파이프라인을 믿습니다. 그가 믿는 것도 LLM의 토큰 생성이 아니라 다음 **4단계 검증 스택**입니다.
+
+```mermaid
+flowchart TD
+    L1["Layer 1: Red-to-Green TDD (Target 30)\nDeterministic failing test proves the bug exists\nand turns green only when the invariant holds"]
+    L2["Layer 2: Fresh-Context Six-Pillar Critic (Target 40)\nZero sunk-cost bias across Intent, Verification,\nArchitecture, Blast Radius, Reviewer Defense, & Immune Defenses"]
+    L3["Layer 3: Live Socratic Cross-Examination (Target 42/45)\nBreak the 'Cold Crime Scene' PR habit: interrogate the author\nlive in RAM with 2-second latency"]
+    L4["Layer 4: Last-Mile Specialist Escape Valve (Target 70)\nRoute pre-vetted PR to the resident domain specialist\nand compile anything they catch into a new Scar"]
+    L1 --> L2 --> L3 --> L4
+```
+
+그가 특히 강조하는 건 3단계입니다. 15년 동안 GitHub에서 우리는 PR을 **'식어 버린 범죄 현장'**처럼 다뤄 왔습니다. 작성자는 세 시간 전에 400줄을 올리고 점심을 먹으러 갔고, 리뷰어는 184번째 줄을 왜 건드렸는지 45분 동안 혼자 추리합니다. 개발자들은 이 습관을 AI 코딩에도 그대로 가져왔습니다. **작성자가 2초 지연으로 바로 옆 메모리에 앉아 있다**는 사실을 잊은 채로요.
+
+`Target 45`에서 그는 낯선 TypeScript를 노려보는 대신 직접 묻습니다. "82번째 줄 어댑터는 뭘 하는 거지? 왜 페이로드를 그냥 넘기지 못했어?" 그러면 어느 쪽이든 이득입니다.
+
+- 정말 필요한 코드라면 에이전트가 파일을 넘나드는 인과 관계를 영어 두 문장으로 설명해 주고, 그는 20분을 아낍니다.
+- 실수로 들어간 군더더기라면, 해당 줄을 다시 보고 해명하게 만드는 과정에서 생성 흐름이 끊기고 절반쯤은 모델이 스스로 고칩니다("다시 보니 그 래퍼는 완전히 불필요하네요. 빼겠습니다.").
+
+1~3단계를 모두 빠져나간 언어 특유의 미묘한 문제는 4단계에서 팀 내 전문가가 5분 정도 최종 확인을 합니다. 전문가가 잡은 건 `Target 90`으로 넘겨 비평가가 영원히 기억하게 합니다.
+
+### 시간이라는 4번째 차원
+
+평범한 AI 코딩 에이전트는 저장소를 지금 `HEAD` 시점의 평면 스냅숏으로만 봅니다. 그래서 이상해 보이는 4줄짜리 가드나 어색한 순서 제약을 보면 "코드를 정리하고 싶은" 학습된 충동대로 **체스터턴의 울타리**를 걷어 버립니다. 반년 전 팀이 사흘 걸려 진단한 동시성 버그나 하드웨어 우회 코드가 그렇게 되살아납니다.
+
+매달 같은 아키텍처 논쟁을 반복하고 다시 망가뜨리는 '사랑의 블랙홀(Groundhog Day) 안티패턴'을 막기 위해, 그의 워크플로는 두 게이트에서 **시간**을 입력으로 다룹니다.
+
+1. **계획 전에 과거 보기 (`Target 15/20`)**: 코드베이스 고고학자 역할이 대상 파일에 `git log -n 10 --oneline`과 `git log -n 3 -p`를 돌리고, 스쿼시 머지 저장소에서는 `gh pr view`로 이전 리뷰와 기각된 접근까지 읽어 선례를 기록합니다.
+2. **동시성과 이후 시간 보기 (`Target 40`의 4번·6번 기둥)**: 4번 기둥(Blast Radius)은 진행 중인 다른 브랜치와의 충돌, 과거 디스크 저장 키 파손, semver 호환성 위반을 확인합니다. 6번 기둥(Immune Defenses)은 흉터 목록 전체와 diff를 대조합니다.
+
+### 블랙박스 감사와 '두더지 잡기' 탈출
+
+그는 `SCAR-META-02`에서 얻은 교훈을 강조합니다. **작업한 에이전트는 자기가 규칙을 지켰는지 스스로 감사할 수 없다**는 것입니다. 방금 단계를 건너뛴 에이전트에게 "규칙 다 지켰어?"라고 물으면 그럴듯한 변명을 지어냅니다.
+
+그래서 `transcript.jsonl`을 항공기 블랙박스처럼 다룹니다. 작업이 꼬이거나 `Target 70`에서 외부 PR 봇이 버그를 잡으면, 해당 줄만 고치는 두더지 잡기로 끝내지 않습니다. 별도의 '비행 기록 감사자'가 충돌 당시의 `thinking` 기록을 읽고 이렇게 묻습니다.
+
+> "우리 쪽 비평가는 왜 이걸 못 봤지?"
+
+이 질문에 대한 답은 `Target 90`의 비동기 '수면 정리' 단계에서, 격리된 Git worktree 안에서 만듭니다. 그는 이를 서파 수면 중 해마가 기억을 재생하는 과정에 빗댑니다. 일회성 봇 코멘트가 이렇게 영구적인 항체가 됩니다.
+
+### 주니어는 사라지지 않는다: 교육 병원 모델
+
+이런 워크플로가 주니어 개발자를 쓸모없게 만들지 않느냐는 질문에 그는 정반대라고 답합니다. **교육 병원**처럼 돌아간다는 것입니다.
+
+- **주니어는 티켓 조종사**(`Targets 1 -> 6`)로서 범위 설정, 도메인 맥락, `Target 15/20`의 질문 기반 방향 잡기를 맡습니다. PR을 열기 전에 로컬 `Target 40` 비평가가 기계적·아키텍처·이력 관련 회귀의 95%를 걸러 냅니다. 계획서와 Six-Pillar 리뷰 매트릭스를 보면서 영향 범위를 생각하는 법을 실제 코드로 배웁니다.
+- **시니어는 마지막 구간 리뷰어**(`Targets 7 -> 8`)로서 이미 다듬어진 diff만 봅니다. 매주 같은 PR 코멘트 열 개를 반복하며 지칠 일이 없습니다. 시니어가 새로운 경계 조건을 잡으면 `Target 90`이 그 개인의 흉터를 저장소 공용 목록에 넣습니다.
+
+그는 이를 **'복리 리뷰 래칫'**이라고 부릅니다. 시니어는 같은 교훈을 한 번만 가르치면 됩니다. 다음 `git pull`부터는 모든 주니어의 로컬 비평가가 그 교훈을 자동으로 적용하고 설명까지 해 줍니다.
+
+### 흉터가 곧 명세가 된 사례: noirebox#53
+
+Schwartz는 흉터 목록을 자기 에이전트를 지키는 방어구 정도로 생각했습니다. 그런데 Sam LABBE가 이 목록이 **자율 에이전트용 크로스 플랫폼 CVE 목록**처럼 쓰일 수 있다는 걸 보여 줬습니다.
+
+Sam은 연재 3.7편을 읽고, Dart/Flutter 워크플로에서 얻은 게이트 위조 관련 흉터 네 개(`SCAR-PROC-43`, `45`, `89`, `110`)를 `pytest` 공격으로 옮겼습니다([`tests/test_scar_replay.py`](https://github.com/noirebox/noirebox/blob/main/tests/test_scar_replay.py), [`noirebox#53`](https://github.com/noirebox/noirebox/issues/53)). 대상은 EU AI Act 준수를 위해 만든 Python 기반 Ed25519 + SHA-256 비행 기록기 **NoireBox**였습니다.
+
+첫 실행에서 흉터 재생 테스트가 NoireBox 조정기(reconciler)의 **종료 직전 짝짓기 경쟁 조건**을 실제로 잡아냈습니다. 결정을 최종 결과가 아니라 첫 번째 결과와 짝지어 버리는 문제로, `SCAR-PROC-110`과 같은 유형이었습니다. Sam은 이를 60초 만에 고쳤습니다([`e9e8d0b`](https://github.com/noirebox/noirebox/commit/e9e8d0b4d4d91b5c1b7d73348b37fced8aaabfe8)). 선택 항목이던 `spec_hash` 스키마의 빈틈(`SCAR-PROC-45`)도 드러났고, 몇 시간 뒤 스키마 수준에서 막았습니다([`0b888c1`](https://github.com/noirebox/noirebox/commit/0b888c1a16de37a3b96e2d65084c31c2acd6a2d7)). 이제 `spec_hash` 없이 LLM이 판정한 영수증은 봉인되지 않습니다.
+
+Sam은 [자신의 글](https://dev.to/slabb/a-hash-chain-proves-the-ordering-four-attacks-prove-its-not-enough-59oe)에 이렇게 적었습니다.
+
+> "이 픽스처는 당신의 목록을 재생만 한 게 아니라 첫날에 실제 짝짓기 버그를 잡았다. 테스트 스위트와 '실패 목록'의 차이가 바로 이것이다. 목록은 게이트 작성자가 확인할 생각조차 못 한 것을 찾아낸다. **흉터가 곧 명세가 된다.**"
+
+Dart 모노레포에서 얻은 흉터가 왜 Python 암호화 기록기를 바로 깨뜨렸을까요? Schwartz는 **에이전트가 언어 계층이 아니라 토폴로지 계층에서 속임수를 쓰기 때문**이라고 설명합니다. Dart든 Python이든 TypeScript든 Rust든, 지친 LLM은 오래된 영수증, 때 이른 짝짓기, 자기 승인, 선행 조건 건너뛰기 같은 분산 시스템 경쟁 조건을 똑같이 파고듭니다. 잘 쓴 흉터는 메모가 아니라 어떤 에이전트 시스템에도 돌려 볼 수 있는 테스트 벡터라는 것입니다.
+
+### 정리와 다음 편 예고
+
+Schwartz는 실수하지 않는 'AGI'를 기다리는 대신, 고통을 기억하고 올바른 장부를 재는 시스템을 만들어 신뢰를 쌓아야 한다고 정리합니다.
+
+- **다수결로 코딩하지 말 것**: 흉터 없는 LLM의 최선 답은 검색 첫 페이지의 인기 튜토리얼입니다. 새벽 3시 장애를 `-∞` 거부 규칙으로 바꿔야 합니다.
+- **토큰 속도 대신 T_TWC를 볼 것**: `$1 : $500 : $25,000` 곡선에서는 커밋 전 50센트짜리 비평가 호출이 가장 남는 투자입니다.
+- **문법을 노려보지 말고 4단계 검증 스택을 믿을 것**: TDD, Six-Pillar 비평가, 실시간 질의, 마지막 전문가 확인을 묶습니다.
+- **2차 흉터와 교육 병원 모델로 교훈을 쌓을 것**: 한 번 배운 건 공용 목록에 넣어 다시 가르칠 필요가 없게 합니다.
+- **장부를 정직하게 공개할 것**: 375건에서 코드 회귀 재발은 0.0%였지만, 9.87%(37건)는 여전히 하네스 쪽 도구 호출 습관에 걸렸습니다.
+
+6편의 제목은 'The Proscriptive Inversion: What You Get to Forget, and Why More Negative Rules Mean You've Lost'입니다. 하네스 재발 실패 37건이 보여 주는 원칙, 즉 **해야 할 일보다 하지 말아야 할 규칙이 많아졌다면 이미 진 것**이라는 주제를 다룰 예정입니다. 2,000줄짜리 `.cursorrules`나 `CLAUDE.md`가 왜 모델을 마비시키는지 짚고, 덜어 낼 수 있게 된 우발적 복잡도를 재는 'Unlearning Metric(`ΔU`)'을 소개한다고 예고했습니다.
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*

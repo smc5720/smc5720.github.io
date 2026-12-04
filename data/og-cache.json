@@ -1679,6 +1679,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
   },
+  "https://dev.to/francistrdev/monthly-dev-report-november-2026-29ml": {
+    "ok": true,
+    "title": "🗓️ Monthly Dev Report: November 2026",
+    "description": "Hey everyone! I bring you my development journey on what I have discovered, accomplishments for this...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fs60130iq31uaqfzgp98r.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-04"
+  },
   "https://dev.to/francistrdev/monthly-dev-special-report-september-2026-3jd7": {
     "ok": true,
     "title": "🗓️ Monthly Dev 💫SPECIAL💫 Report: September 2026",
@@ -1942,6 +1950,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2For2tqjyirncvfbzgnli9.png",
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
+  },
+  "https://dev.to/gde/zero-repeat-regressions-the-golden-metric-the-future-of-agentic-trust-4857": {
+    "ok": true,
+    "title": "Zero Repeat Regressions: The Golden Metric & The Future of Agentic Trust",
+    "description": "Why we don't code by majority vote, opening our 375-ticket empirical ledger (including what broke), Barry Boehm's $1 : $500 : $25,000 token defect curve, the 4-Layer Verification Stack that lets you ship languages you despise, and how four Dart scars caught a live bug in a Python flight recorder.",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F9f90ue8xv2zfj6yrqe43.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-04"
   },
   "https://dev.to/georgekobaidze/backend-engineer-me-ships-a-browser-game-with-one-unintentional-system-requirement-my-monitor-1ojd": {
     "ok": true,
@@ -2775,6 +2791,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-09-17"
   },
+  "https://dev.to/jarvisscript/2026-developer-advent-calendars-djd": {
+    "ok": true,
+    "title": "2026 Developer Advent Calendars.",
+    "description": "Tomorrow is the first of December. It is time for the advent calendars. In recent years there been...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fqo7c6mdtjejf2o2kvaaf.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-04"
+  },
   "https://dev.to/jarvisscript/what-are-your-goals-for-the-week-182-2f0n": {
     "ok": true,
     "title": "What are your Goals for the week? #182",
@@ -3415,6 +3439,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-31"
   },
+  "https://dev.to/necoz/30-minutes-they-said-1h0h": {
+    "ok": true,
+    "title": "30 minutes, they said 😅",
+    "description": "The DEV newsletter landed in my inbox. Top 7 posts, news, the usual. And then, at the bottom, the...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fakdrytwcphb922d2h6wu.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-04"
+  },
   "https://dev.to/necoz/a-10-years-old-developer-who-has-become-a-devto-trusted-member-49c8": {
     "ok": true,
     "title": "A 10 years old developer who has become a DEV.to Trusted Member! 😱",
@@ -3446,6 +3478,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fc5w2n6ra57sogqhujyra.png",
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-25"
+  },
+  "https://dev.to/necoz/is-kit-reached-200-stars-its-no-longer-just-my-project-4l5f": {
+    "ok": true,
+    "title": "is-kit Reached 200 Stars ⭐🎉 It's No Longer Just My Project!",
+    "description": "Hoi hoi!👋  YAAAAAY!!! 😸🎉🎉🎉 is-kit has reached 200 GitHub stars!! ⭐                                 ...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Frmlmfin6r8yay1golocn.gif",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-04"
   },
   "https://dev.to/necoz/meet-type-tune-give-your-typescript-types-a-better-home-1p6l": {
     "ok": true,

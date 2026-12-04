@@ -1,0 +1,178 @@
+﻿---
+title: "TypeScript 타입 가드 라이브러리 is-kit, GitHub 스타 200개 돌파와 Standard Schema 지원"
+description: "작은 타입 가드를 조합해 쓰는 TypeScript 라이브러리 is-kit이 GitHub 스타 200개를 넘겼습니다. 오픈소스 조직 Necoz로 옮긴 뒤 기여자가 크게 늘었고, v1.17.0부터는 Standard Schema를 지원합니다."
+date: "2026-12-02"
+published_at: "2026-12-04"
+slug: "is-kit-200-stars-standard-schema"
+category: "news"
+tags: []
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Frmlmfin6r8yay1golocn.gif"
+coverAlt: "is-kit Reached 200 Stars ⭐🎉 It's No Longer Just My Project!"
+source_id: "devto-5153695"
+source_url: "https://dev.to/necoz/is-kit-reached-200-stars-its-no-longer-just-my-project-4l5f"
+source_title: "is-kit Reached 200 Stars ⭐🎉 It's No Longer Just My Project!"
+source_author: "nyaomaru"
+source_published: "2026-12-02"
+---
+
+<LinkCard url="https://dev.to/necoz/is-kit-reached-200-stars-its-no-longer-just-my-project-4l5f" author="nyaomaru" date="2026-12-02" />
+
+## 개요
+
+TypeScript 타입 가드 라이브러리 [is-kit](https://github.com/necoz-oss/is-kit)이 GitHub 스타 200개를 넘겼습니다. 제작자 nyaomaru는 스타 50개 때 사용자 10만 명이 넘는 실서비스에 적용한 경험을 소개했고, 100개 때는 새 API와 런타임 엣지 케이스, Effect와 얽힌 타입 추론 문제를 다뤘습니다.
+
+200개를 맞은 이번 글의 주제는 기술보다 사람 쪽에 가깝습니다. 제작자는 "더 이상 나 혼자 만드는 프로젝트가 아니다"라고 말합니다. 개인 계정에서 출발한 라이브러리가 오픈소스 조직으로 옮겨 갔고, 짧은 기간에 새 기여자가 25명이나 합류했습니다. 기술 소식도 하나 있습니다. v1.17.0부터 [Standard Schema](https://standardschema.dev/)를 지원합니다.
+
+![is-kit star200](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/n6q7mnn2e87pl2i1m2o9.gif)
+
+## 본문
+
+### 개인 저장소에서 오픈소스 조직 Necoz로
+
+스타 100개 이후 가장 큰 변화는 저장소 이전입니다. is-kit은 제작자의 개인 GitHub 계정을 떠나 새 오픈소스 조직 [Necoz](https://github.com/necoz-oss)로 자리를 옮겼습니다.
+
+Necoz가 내건 원칙은 단순합니다.
+
+> **Small. Simple. Useful.** (작고, 단순하고, 쓸모 있게)
+
+경력이나 배경, 사는 곳에 상관없이 개발자들이 작고 유용한 도구를 함께 만드는 곳을 만들고 싶었다고 제작자는 설명합니다. is-kit은 그렇게 사람들을 모은 첫 프로젝트 중 하나가 됐습니다.
+
+### 버전 네 개 사이에 새 기여자 25명
+
+`v1.16.3`부터 `v1.16.6`까지, 패치 버전 네 개를 내는 사이에 새 기여자 25명이 합류했습니다. 제작자는 이들을 네 갈래로 나눠 소개했습니다.
+
+- **런타임 동작 안정화** — 배열 입력이 변경될 때 `oneOfValues`가 보이던 미묘한 문제 수정, plain object 판별 개선, `safeJsonParse` 오류 처리 테스트 보강, `assert`의 런타임 보장 강화, `lazy` 회귀 테스트 추가 등
+- **가드 신뢰도 향상** — `refineKey` 타입 레벨 테스트, 튜플 검증, 희소 배열(sparse array) 회귀 테스트, `oneOf`·`mapOf`의 평가 순서와 단락 평가(short-circuit) 검증, 배열 가드 테스트 보강 등
+- **문서 개선** — `safeParse` 결과의 의미, `isNumber`가 유한한 수만 허용한다는 점, optional 값 가드와 프로퍼티 가드의 차이, `oneOf`로 유니언 타입을 좁히는 방법 등을 문서로 정리
+- **개발 도구 개선** — CLI 옵션 검증 개선
+
+전체 명단은 [GitHub 기여자 페이지](https://github.com/necoz-oss/is-kit/graphs/contributors)에서 볼 수 있습니다.
+
+### 눈에 띄지 않는 기여가 중요한 이유
+
+이번 기여 대부분은 화려한 신기능이 아닙니다. 제작자는 오히려 이 점이 마음에 든다고 말합니다. 프로퍼티 가드 예시를 보겠습니다.
+
+```ts
+import { hasKey } from "is-kit";
+
+const input = {
+  get name() {
+    throw new Error("Oops!");
+  },
+};
+
+hasKey("name")(input); // true
+```
+
+자기 프로퍼티(own property)가 있는지 확인하려고 값까지 읽어야 할까요? 그럴 필요가 없습니다. 이제는 이 동작을 회귀 테스트로 명시해 두었습니다.
+
+비슷한 질문은 많습니다.
+
+- 검증에 실패하면 가드가 거기서 평가를 멈춰야 할까?
+- 래퍼가 원래 가드에서 던진 예외를 그대로 넘겨야 할까?
+- 원본 배열을 바꾸면 이미 만든 가드에도 영향이 가야 할까?
+- 프로퍼티를 좁힐 때 원래 타입의 나머지 부분은 그대로 남아야 할까?
+
+질문 하나하나는 사소합니다. 하지만 이런 답이 쌓여서 라이브러리가 예측 가능하게 동작하는지가 결정됩니다. is-kit처럼 작은 런타임 검사를 조합하는 구조라면 더욱 그렇습니다. 제작자는 새 API는 주목을 받지만, 좋은 회귀 테스트는 아무도 모르게 미래의 버그를 막는다며 둘 다 소중한 오픈소스 기여라고 강조했습니다.
+
+### v1.17.0: Standard Schema 지원
+
+`v1.17.0`에는 새 API `toStandardSchema`가 들어왔습니다. Standard Schema는 TypeScript 라이브러리와 도구가 서로 전용 연동 코드 없이 함께 쓰이도록 정의한 공통 검증 인터페이스입니다. 이제 기존 is-kit 가드를 Standard Schema 호환 검증기로 바꿀 수 있습니다.
+
+```ts
+import { isString, toStandardSchema } from "is-kit";
+
+const schema = toStandardSchema(isString);
+
+schema["~standard"].validate("hello");
+// { value: "hello" }
+
+schema["~standard"].validate(123);
+// { issues: [{ message: "Invalid value" }] }
+```
+
+핵심은 **이미 만들어 둔 가드를 다시 쓸 필요가 없다**는 점입니다. 재사용 가드를 하나 정의하고,
+
+```ts
+import { isString, struct, toStandardSchema } from "is-kit";
+
+const isUser = struct({
+  name: isString,
+});
+
+const userSchema = toStandardSchema(isUser);
+```
+
+TanStack Form처럼 Standard Schema를 지원하는 도구에 그대로 넘기면 됩니다.
+
+```ts
+import { useForm } from "@tanstack/react-form";
+
+function useUserForm() {
+  return useForm({
+    defaultValues: {
+      name: "",
+    },
+    validators: {
+      onChange: userSchema,
+    },
+  });
+}
+```
+
+원래 가드는 여전히 평범한 TypeScript 타입 가드로 쓸 수 있습니다.
+
+```ts
+const input: unknown = { name: "Ada" };
+
+if (isUser(input)) {
+  input.name; // string
+}
+
+const users: unknown[] = [
+  { name: "Ada" },
+  { name: 123 },
+];
+
+const validUsers = users.filter(isUser);
+// [{ name: "Ada" }]
+```
+
+가드 하나를 여러 용도로 쓰는 셈입니다. 추가 의존성도, 새 검증 프레임워크도 필요 없습니다. 제작자는 이 기능을 "is-kit과 TypeScript 생태계 사이의 작은 다리"라고 표현했습니다.
+
+- [Standard Schema](https://standardschema.dev/)
+- [TanStack Form Validation](https://tanstack.com/form/latest/docs/framework/react/guides/validation)
+- [is-kit v1.17.0 릴리스 노트](https://github.com/necoz-oss/is-kit/releases/tag/v1.17.0)
+
+### 그 밖의 변화와 변하지 않은 철학
+
+스타 100개 이후 팀은 Standard Schema 말고도 여러 작업을 진행했습니다. 런타임 계약을 더 정밀하게 다듬었고, 문서와 실전 예제를 보강했습니다. 런타임·타입 레벨 회귀 테스트를 늘렸고, TypeScript 호환성과 기여자 경험도 손봤습니다. 전용 문서 사이트 [is-kit.dev](https://is-kit.dev/)도 열었습니다.
+
+출발점의 철학은 그대로입니다.
+
+> **Build small guards. Compose them.** (작은 가드를 만들고, 조합하라)
+
+제작자는 is-kit이 애플리케이션 전체의 작성 방식을 바꾸게 만드는 도구가 아니라 TypeScript를 자연스럽게 확장한 도구로 느껴지길 바란다고 말합니다. 더 유용해진다고 해서 꼭 더 복잡해질 필요는 없다는 얘기입니다.
+
+### 다음 목표는 스타 300개
+
+![밤하늘의 별을 향해 뻗은 손](https://images.pexels.com/photos/9710152/pexels-photo-9710152.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by [Marea Pante](https://www.pexels.com/@marea-pante) on [Pexels](https://www.pexels.com/photo/hands-and-stars-on-night-sky-9710152/)*
+
+다음 이정표는 스타 300개입니다. 다만 숫자만 올리는 게 목표는 아니라고 합니다. 그 전에 이루고 싶은 일로 제작자는 다음을 꼽았습니다.
+
+- 실제 애플리케이션에서 is-kit을 쓰는 개발자 늘리기
+- TypeScript 생태계와의 연동 확대
+- 더 명확한 문서와 실전 예제
+- 더 일관되고 직관적인 API
+- 더 많은 기여자의 합류와 아이디어 공유
+
+무엇보다 is-kit에 기여하는 일이 계속 즐거웠으면 한다고 덧붙였습니다. 큰 기능을 구현해야만 참여할 수 있는 것도 아닙니다. 오타 수정, 테스트 하나 추가, 예제 개선, 질문, 헷갈리는 부분 제보 모두 기여입니다. 열린 이슈는 [GitHub 이슈 페이지](https://github.com/necoz-oss/is-kit/issues)에서 볼 수 있습니다.
+
+제작자는 마일스톤마다 느낀 감정을 이렇게 정리했습니다. 50개 때는 누군가 내 아이디어를 쓸모 있다고 여겨 줘서 기뻤고, 100개 때는 사람들이 흥미로운 방식으로 써 줘서 기뻤습니다. 200개를 맞은 지금은 더 이상 혼자 만들지 않는다는 사실이 가장 기쁘다고 합니다.
+
+[is-kit GitHub 저장소 보기 →](https://github.com/necoz-oss/is-kit)
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*
