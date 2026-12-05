@@ -1079,6 +1079,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-07"
   },
+  "https://dev.to/devteam/congrats-to-novembers-mlh-x-dev-writing-challenge-winner-293e": {
+    "ok": true,
+    "title": "Congrats to November's MLH x DEV Writing Challenge Winner!",
+    "description": "November's MLH x DEV Writing Challenge is a wrap! This is our way of celebrating MLH hackers who take...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F0yu7irwoz3q4c5pla6rj.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-05"
+  },
   "https://dev.to/devteam/congrats-to-the-dev-weekend-challenge-dog-days-edition-winners-300g": {
     "ok": true,
     "title": "Congrats to the DEV Weekend Challenge: Dog Days Edition Winners!",
@@ -1334,6 +1342,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fdgoho0zggcr56ntvbpvp.jpg",
     "siteName": "DEV Community",
     "fetchedAt": "2026-09-19"
+  },
+  "https://dev.to/devteam/what-was-your-win-this-week-2j2k": {
+    "ok": true,
+    "title": "What was your win this week?",
+    "description": "👋👋👋👋 Looking back on your week -- what was something you're proud of? All wins count -- big or small...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fqot63aoygyj5zmyi9y36.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-05"
   },
   "https://dev.to/devteam/what-was-your-win-this-week-36am": {
     "ok": true,
@@ -2079,6 +2095,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
   },
+  "https://dev.to/googleai/how-i-turned-gemini-neon-into-a-full-video-production-pipeline-2k85": {
+    "ok": true,
+    "title": "How I Turned Gemini Neon Into a Full Video Production Pipeline",
+    "description": "Part of my job as a staff engineer at Google Cloud is creating content: videos, blogs, and...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fwww.patrickjohnkelly.com%2Fimages%2Fhow-i-turned-gemini-neon-into-a-full-video-production-pipeline%2Fbanner-how-i-turned-gemini-neon-into-a-full-video-production-pipeline.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-05"
+  },
   "https://dev.to/googleai/how-to-design-ai-evaluations-you-can-actually-trust-41c3": {
     "ok": true,
     "title": "How to Design AI Evaluations You Can Actually Trust",
@@ -2582,6 +2606,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fdvrnvtfr1l854y335hld.png",
     "siteName": "DEV Community",
     "fetchedAt": "2026-10-07"
+  },
+  "https://dev.to/heraistudio/her-ai-studios-year-end-fundraiser-is-live-and-wed-love-your-help-25ha": {
+    "ok": true,
+    "title": "Her AI Studio's year-end fundraiser is live, and we'd love your help!",
+    "description": "Back in June, @jenlooper announced a new nonprofit called Her AI Studio. I left a comment saying I'd...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F4zowkp519ezbk0dyanqi.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-05"
   },
   "https://dev.to/highcenburg/-the-cicd-pipeline-that-was-lying-to-us-a-deploy-debugging-story-9fi": {
     "ok": true,
@@ -4318,6 +4350,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F3zgv4z7esusgb6fkjeiu.jpg",
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-22"
+  },
+  "https://dev.to/thethirdcup/the-third-cup-a-place-to-land-2kec": {
+    "ok": true,
+    "title": "The Third Cup: A Place to Land",
+    "description": "A quiet afternoon, a delayed release, and a few questions left for another cup.              The...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F67hojw6e85jri5lh8m96.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-05"
   },
   "https://dev.to/thethirdcup/the-third-cup-change-never-sleeps-2ldf": {
     "ok": true,
