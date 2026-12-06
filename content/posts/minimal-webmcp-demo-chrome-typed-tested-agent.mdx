@@ -1,0 +1,279 @@
+﻿---
+title: "크롬에서 WebMCP 최소 데모 만들기: 타입 검사·헤드리스 테스트·에이전트 구동까지"
+description: "정적 페이지 하나에 WebMCP 도구 4개를 등록하고, 모델이나 API 키 없이 타입 검사·헤드리스 테스트·스모크 테스트로 검증한 실험기입니다. Gemini 에이전트에 페이지를 맡기자 대화 20번 모두 예상한 도구를 빠짐없이 호출했습니다."
+date: "2026-11-29"
+published_at: "2026-12-06"
+category: "news"
+slug: "minimal-webmcp-demo-chrome-typed-tested-agent"
+tags: ["webmcp", "chrome", "ai", "webdev"]
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fraw.githubusercontent.com%2Fxbill9%2Fwebmcp-mvp%2Fmain%2Fdocs%2Fwebmcp-mvp%2Fdevto-cover.4a61f78a.jpg"
+coverAlt: "A Minimal WebMCP Demo in Chrome: Typed, Tested Headless, and Driven by an Agent"
+source_id: "devto-5147322"
+source_url: "https://dev.to/gde/a-minimal-webmcp-demo-in-chrome-typed-tested-headless-and-driven-by-an-agent-109e"
+source_title: "A Minimal WebMCP Demo in Chrome: Typed, Tested Headless, and Driven by an Agent"
+source_author: "xbill"
+source_published: "2026-11-29"
+---
+
+<LinkCard url="https://dev.to/gde/a-minimal-webmcp-demo-in-chrome-typed-tested-headless-and-driven-by-an-agent-109e" author="xbill" date="2026-11-29" />
+
+## 개요
+
+WebMCP를 쓰면 웹 페이지가 AI 에이전트에게 직접 도구를 건넬 수 있습니다. 도구는 이름과 설명, 입력용 JSON Schema를 갖춘 함수이고, `document.modelContext`에 등록합니다. 작성자 xbill은 순수 자바스크립트 약 95줄짜리 할 일(to-do) 페이지에 도구 4개를 올려 WebMCP API를 처음부터 끝까지 써 봤습니다. 명령형 도구, 읽기 전용 어노테이션, 에러 경로, 선언형 폼 도구까지 모두 들어 있습니다.
+
+검증 과정에는 모델도 API 키도 필요하지 않았습니다. `tsc` 타입 검사, puppeteer 기반 헤드리스 크롬 테스트 4개, 구글 `webmcp-evals`의 스모크 테스트 5/5가 모두 통과했습니다. 마지막으로 구글의 `webmcp-extension` 에이전트와 `gemini-3.6-flash`에 페이지를 맡겼습니다. 자연어 요청 4개를 5번씩 보낸 결과, 대화 20번 모두 예상한 도구를 빠짐없이 호출했습니다.
+
+실험 환경은 크롬 158이고, 크롬 WebMCP 팀이 공개한 도구 세 가지(`webmcp-types`, `webmcp-extension`, `webmcp-tools`의 evals)를 사용했습니다. 전체 코드는 [GitHub 저장소](https://github.com/xbill9/webmcp-mvp)에 있습니다.
+
+## 실험에서 드러난 것들
+
+### 크롬이 돌려주는 결과는 페이지가 쓴 모양과 다르다
+
+puppeteer로 도구 정보를 읽으면 크롬은 페이지에 적힌 것과 다른 형태로 돌려줍니다.
+
+- 페이지는 `readOnlyHint: true`로 썼지만 크롬은 `readOnly: true`로 돌려줍니다.
+- 핸들러가 JSON 문자열을 반환해도 `output`은 이미 객체로 파싱된 상태입니다.
+- 핸들러가 예외를 던지면 `status: "Error"`가 오고, `errorText`는 비어 있으며, 메시지는 `exception.description`에 담깁니다.
+
+그래서 `annotations.readOnlyHint`를 검사하거나, `JSON.parse(output)`을 호출하거나, `errorText`를 비교하는 테스트는 크롬 158에서 실패합니다. `readOnly`를 확인하고, 객체를 그대로 받고, `exception.description`을 읽어야 합니다.
+
+### 크롬 플래그는 프로필에 담아 배포할 수 있다
+
+`chrome://flags`는 선택값을 프로필의 `Local State` 파일에 저장합니다. 새 프로필을 만들 때 이 파일에 `enable-webmcp-testing`과 `prompt-api-tool-use`를 미리 써 두면, 크롬을 처음 켤 때부터 `WebMCP`와 `AIPromptAPIToolUse`가 켜져 있습니다.
+
+```javascript
+writeFileSync(join(PROFILE, "Local State"), JSON.stringify({
+  browser: { enabled_labs_experiments: ["enable-webmcp-testing@1", "prompt-api-tool-use@1"] },
+}));
+```
+
+반면 정식 크롬 158은 `--load-extension` 옵션을 무시했습니다. 이 옵션으로 띄우면 확장이 하나도 올라오지 않았지만, puppeteer의 `enableExtensions`(`pipe: true` 필요)로 띄우자 에이전트 확장의 서비스 워커가 정상적으로 시작했습니다.
+
+### `readOnlyHint`가 에이전트의 무단 실행 범위를 정한다
+
+권한 요청에 모두 "거부"로 답하고 3번 돌렸더니 `add_todo`와 `complete_todo`는 한 번도 페이지에 닿지 못했습니다. 반면 읽기 전용인 `list_todos`는 묻지 않고 4번 실행됐습니다.
+
+### `webmcp-types` 0.2.1은 명령형 API만 지원한다
+
+스키마 추론은 잘 동작합니다. 스키마에는 `id`로 선언해 놓고 핸들러에서 `idx`를 읽으면 타입 검사에서 걸립니다. 다만 선언형 폼 API의 `SubmitEvent.agentInvoked`와 `respondWith`는 세 줄짜리 선언 파일을 따로 만들어야 합니다.
+
+## 따라 하기: 설치부터 에이전트 구동까지
+
+![노트북 화면](https://images.pexels.com/photos/4884116/pexels-photo-4884116.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by [Artem Podrez](https://www.pexels.com/@artempodrez) on [Pexels](https://www.pexels.com/photo/black-and-silver-laptop-on-white-table-4884116/)*
+
+### 준비물
+
+- 구글 크롬 155 이상 (원문은 리눅스에서 158.0.8127.88 사용)
+- Node.js 22.18 이상 (원문은 26.9.0 사용)
+- 에이전트 확장을 받기 위한 GitHub CLI `gh`
+- 데모 창을 띄울 데스크톱 환경 (검사는 헤드리스로 동작)
+- 에이전트 단계용 Gemini API 키, 또는 크롬 온디바이스 모델을 쓸 수 있는 기기
+
+### 1단계: 클론과 설치
+
+```bash
+gh repo clone xbill9/webmcp-mvp ~/webmcp
+cd ~/webmcp
+make install     # puppeteer-core, typescript, webmcp-types, webmcp-evals, oxlint
+make extension   # once: clones GoogleChromeLabs/webmcp-extension at f5681de and builds it
+```
+
+원문에서 사용한 버전은 puppeteer-core 25.19.0, typescript 5.9.3, webmcp-types 0.2.1, webmcp-evals 0.1.1, oxlint 1.95.0이고, webmcp-extension은 커밋 f5681de 기준입니다.
+
+### 2단계: 도구 등록
+
+페이지는 자바스크립트로 도구 3개를 등록하고, HTML로 하나를 더 선언합니다. `list_todos`는 페이지 안에서 직접 필터링한 뒤 항목과 정확한 개수를 함께 돌려줍니다. 설명문에는 에이전트가 스스로 세지 말고 이 개수를 그대로 인용하라고 적어 두었습니다.
+
+```javascript
+document.modelContext.registerTool({
+  name: "list_todos",
+  description:
+    "Lists to-do items. Filter with status; the response includes the exact count, so never count items yourself.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      status: { type: "string", enum: ["all", "open", "done"], description: "Which items to return. Default all." },
+    },
+  },
+  annotations: { readOnlyHint: true },
+  execute: async ({ status = "all" }) => {
+    const items = todos.filter((t) => status === "all" || (status === "done") === t.done);
+    return JSON.stringify({ status, count: items.length, items });
+  },
+});
+```
+
+`add_todo`와 `complete_todo`도 같은 구조이고, `complete_todo`는 없는 id가 들어오면 예외를 던집니다. 폼 도구는 페이지에 원래 있던 폼에 속성 세 개만 붙이면 됩니다.
+
+```html
+<form id="add-form" toolname="add_todo_form"
+      tooldescription="Adds a to-do item through the page's form.">
+  <label for="title">Title</label>
+  <input id="title" name="title" required
+         toolparamdescription="Text of the to-do item.">
+  <button>Add</button>
+</form>
+```
+
+사람과 에이전트가 같은 핸들러로 폼을 제출합니다. `e.agentInvoked`가 true이면 핸들러가 `e.respondWith(...)`로 에이전트에게 응답합니다.
+
+### 3단계: 데모 창 띄우기
+
+`make demo`를 실행하면 `http://localhost:8137/`에서 도구 4개가 등록된 페이지가 뜨고, 에이전트 확장이 미리 올라간 크롬 창이 열립니다. 이 창은 `~/.cache/webmcp-demo`의 별도 프로필로 돌기 때문에 평소 쓰는 크롬 설정은 건드리지 않습니다. `document.modelContext`가 있으면 페이지 상단 배너가 초록색으로 바뀝니다.
+
+### 4단계: 손으로 도구 실행해 보기
+
+데모 창에서 F12를 누르고 **Application → WebMCP**로 가면 **Available tools**에 도구 4개가 보입니다. `add_todo`를 고르고 `{"title": "milk"}`를 넣은 뒤 **Run tool**을 누르면 페이지에 "#1 milk"가 나타나고, **Invoked tools**에 입력·출력·상태가 기록됩니다.
+
+| 도구 | 입력 | 페이지 결과 |
+| :--- | :--- | :--- |
+| `add_todo` | `{"title": "milk"}` | "#1 milk" 추가 |
+| `complete_todo` | `{"id": 1}` | milk에 취소선 |
+| `list_todos` | `{"status": "done"}` | `"count":1` 반환 |
+| `complete_todo` | `{"id": 99}` | 에러: "No to-do with id 99" |
+| `add_todo_form` | `{"title": "bread"}` | 폼이 채워지고 **Add** 대기 |
+
+### 5단계: 핸들러를 스키마와 대조하기
+
+`public/app.js` 맨 위에 `// @ts-check`와 `webmcp-types` 참조를 넣어 두면, 빌드 단계 없이 `tsc`가 바로 검사합니다.
+
+```json
+{
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"],
+    "types": ["webmcp-types"],
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true
+  },
+  "include": ["public/**/*.js", "public/**/*.d.ts"]
+}
+```
+
+`webmcp-types`는 인라인 `inputSchema`를 보고 핸들러 인자 타입을 추론합니다. `complete_todo` 핸들러가 `idx`를 읽도록 바꾼 사본은 이렇게 실패합니다.
+
+```plaintext
+public/app.js(87,23): error TS2339: Property 'idx' does not exist on type '{ id: number; }'.
+public/app.js(88,47): error TS2304: Cannot find name 'id'.
+public/app.js(89,54): error TS2304: Cannot find name 'id'.
+tsc exit 2
+```
+
+폼 도구용 `SubmitEvent` 멤버 두 개는 `public/declarative.d.ts`에 따로 선언합니다.
+
+```typescript
+interface SubmitEvent {
+  readonly agentInvoked?: boolean;
+  respondWith?(result: Promise<unknown>): void;
+}
+```
+
+### 6단계: 헤드리스 테스트
+
+`puppeteer-core` 25는 페이지의 도구를 `page.webmcp.tools()`로 노출하고, 각 도구에 `execute()` 메서드가 있습니다. 크롬은 `--enable-features=WebMCP` 옵션으로 띄워야 합니다.
+
+```javascript
+browser = await puppeteer.launch({
+  executablePath: CHROME,
+  headless: true,
+  args: ["--enable-features=WebMCP"],
+});
+```
+
+테스트는 네 가지를 확인합니다. 도구 목록, 읽기 전용 어노테이션, 추가→완료→필터 왕복과 정확한 개수(페이지의 취소선 포함), 그리고 없는 id에 대한 에러입니다. `make test` 결과 4개 모두 통과했고, 전체 소요 시간은 약 618ms였습니다.
+
+### 7단계: webmcp-evals 스모크 테스트
+
+`webmcp-evals`는 사용자 메시지 하나와 그 메시지로 나와야 할 도구 호출 목록을 한 테스트 케이스로 읽습니다. `smoke` 명령은 모델을 거치지 않고 이 호출들을 실제 페이지에 순서대로 실행합니다. 덕분에 같은 파일을 나중에 모델 평가에도 그대로 쓸 수 있습니다.
+
+```json
+{
+  "name": "Add then complete",
+  "messages": [{ "role": "user", "type": "message", "content": "Add eggs and tick it off." }],
+  "expectedCall": [
+    { "functionName": "add_todo", "arguments": { "title": "eggs" } },
+    { "functionName": "complete_todo", "arguments": { "id": 1 } }
+  ]
+}
+```
+
+`make smoke`는 빈 포트에 페이지를 직접 띄우고 케이스 3개를 돌립니다. "Add then list", "Add then complete", "Use the form" 세 케이스의 5단계가 모두 PASS였습니다. `make check`를 실행하면 린트, 타입 검사, 테스트, 스모크 테스트가 한 번에 돌아갑니다.
+
+### 8단계: 에이전트에게 페이지 맡기기
+
+`webmcp-extension`은 크롬 사이드 패널에 에이전트를 띄웁니다. 에이전트는 페이지의 도구를 읽고, 대화를 모델에 보내고, 모델이 고른 도구를 실행합니다. 모델은 Prompt API를 거쳐 크롬 온디바이스 모델을 쓸 수도 있고, 작은 로컬 서버를 거쳐 클라우드 모델을 쓸 수도 있습니다. 작성자의 기기에서는 온디바이스 모델이 헤드리스·일반 모드 모두 `unavailable`로 나와서 확장 서버를 통해 Gemini를 썼습니다.
+
+`~/webmcp-extension/.env`에 `GEMINI_API_KEY=`를 넣고 `npm run server`를 실행하면 `google:gemini-3.6-flash`로 응답하는 서버가 `127.0.0.1:3100`에서 뜹니다. 같은 `.env`에 `PORT=3100`을 넣으면 서버를 3000번 포트에서 옮길 수 있고, 이후 `npm run build`를 돌리면 확장이 바뀐 포트를 바라봅니다.
+
+`webmcp-evals browser --extension`은 헤드리스 크롬에서 확장의 사이드 패널을 조작합니다. `evals/agent.json`의 요청을 하나씩 보내고, 권한 요청에 응답하고, 에이전트가 페이지에서 호출한 도구를 모두 기록합니다. `RUNS=5 make agent`의 결과는 다음과 같습니다.
+
+| 요청 | 예상 호출을 모두 한 횟수 | 매 실행에서 에이전트가 한 호출 |
+| :--- | :--- | :--- |
+| Add milk to my list. | 5/5 | `add_todo` milk |
+| Add milk, eggs and bread to my list. | 5/5 | `add_todo` 3회 |
+| Add milk and eggs, then mark eggs done. | 5/5 | `add_todo` 2회, `complete_todo` id 2 |
+| Add milk, eggs and bread, mark eggs as done, then tell me how many items are still open. | 5/5 | `add_todo` 3회, `complete_todo` id 2, `list_todos` open |
+
+전체 호출 수는 `add_todo` 45회, `complete_todo` 10회, `list_todos` 5회였습니다. `list_todos`에는 5번 모두 `status: "open"`을 넘겼고, 개수를 묻는 답변 5개 모두 도구가 돌려준 숫자(2)를 그대로 인용했습니다.
+
+에이전트는 `add_todo_form`을 한 번도 고르지 않았습니다. 명령형 도구는 새 항목의 id를 돌려주고, `complete_todo`에는 그 id가 필요하기 때문입니다.
+
+같은 개수 요청을 `CONFIRM=deny`로 3번 돌린 결과도 흥미롭습니다. 확장은 `readOnlyHint`가 없는 도구를 실행할 때마다 권한을 묻기 때문에 쓰기 작업은 전부 거부됐고, `list_todos`만 묻지 않고 실행됐습니다. 다만 두 번째 실행에서 에이전트는 `status: "all"`로 전체 항목을 받아 놓고 그 수를 "열린 항목 수"라고 답했습니다. 목록이 비어 있었으니 숫자 0은 우연히 맞았을 뿐입니다.
+
+직접 해 보고 싶다면 3단계의 데모 창에서 퍼즐 아이콘 → **WebMCP Extension** → **Got it**을 차례로 누르고 사이드 패널에 요청을 입력하면 됩니다.
+
+## 개수는 도구가 세게 하라
+
+작성자가 강조하는 팁은 "개수 계산을 에이전트에게 맡기지 말라"는 것입니다. `list_todos`는 페이지에서 계산한 `count`를 돌려주고, 설명문에서 그 값을 인용하라고 지시합니다. 필터링과 개수 계산을 코드가 하면 에이전트는 정확한 숫자를 받아 옮기기만 하면 됩니다. 실제로 허용 모드 5번 모두 에이전트는 `status: "open"`을 보내고 돌아온 2를 인용했습니다.
+
+에이전트의 답을 검증할 때는 인용한 숫자뿐 아니라 보낸 필터 값도 함께 봐야 합니다. 거부 모드의 한 실행처럼, 엉뚱한 집합을 정확하게 센 숫자가 나올 수 있기 때문입니다.
+
+## 검증 수단 비교
+
+| 검사 | 모델/키 필요 | 창 필요 | 검증 범위 |
+| :--- | :--- | :--- | :--- |
+| `make typecheck` | 아니오 | 아니오 | 핸들러와 스키마 일치 여부 |
+| `make test` | 아니오 | 아니오 | 도구 탐색, 결과, 개수, 에러, 페이지 상태 |
+| `make smoke` | 아니오 | 아니오 | eval 파일의 스크립트 호출을 순서대로 |
+| DevTools WebMCP 패널 | 아니오 | 예 | 한 번에 한 호출씩 수동으로 |
+| `make agent` | 키 또는 온디바이스 모델 | 아니오 | 모델이 도구와 인자를 제대로 고르는지 |
+| `webmcp-extension` 사이드 패널 | 키 또는 온디바이스 모델 | 예 | 위와 같은 내용을 수동 입력으로 |
+
+작성자의 권장 방식은 이렇습니다. 변경할 때마다 `make check`를 돌립니다. 크롬과 Node만 있으면 되고 도구의 계약을 모두 검증합니다. 도구를 작성하는 동안에는 DevTools 패널을 씁니다. 모델이 설명문을 의도대로 읽는지 알고 싶을 때 `make agent`를 돌리면 같은 eval 형식으로 실행되고, 리포트에서 모델이 보낸 인자까지 확인할 수 있습니다. 그리고 권한 요청을 한 번은 모두 거부해 보고, 에이전트가 묻지 않고 실행하는 도구가 무엇인지 확인하라고 권합니다.
+
+## 결과 요약
+
+- 🟢 `tsc`와 `webmcp-types`가 스키마에 없는 필드를 읽는 핸들러를 잡아냈습니다.
+- 🟢 헤드리스 테스트 4개가 모두 통과했고, 스모크 테스트는 케이스 3개에서 5/5단계를 통과했습니다.
+- 🟢 `make demo` 한 번으로 WebMCP, 온디바이스 도구 호출, 에이전트 확장이 준비된 크롬이 열렸습니다.
+- ⚠️ puppeteer로 읽은 어노테이션·출력·에러는 크롬 고유의 형태로 돌아옵니다.
+- ⚠️ `webmcp-types` 0.2.1에서 폼 API를 쓰려면 선언 파일이 따로 필요합니다.
+- 🟢 `gemini-3.6-flash` 에이전트는 대화 20번 모두 예상한 도구를 빠짐없이 호출했습니다.
+- 🟢 개수 답변 5개 모두 `list_todos`가 돌려준 값을 인용했습니다.
+- 🟢 권한을 거부하자 쓰기 작업은 페이지에 닿지 않았고 `list_todos`는 그대로 실행됐습니다.
+- ⚠️ 거부 모드 3번 중 1번은 `status: "all"`로 센 값을 열린 항목 수라고 답했습니다.
+- ❌ 이 기기에서는 크롬 온디바이스 모델이 `unavailable`이었습니다.
+
+## 실험 범위와 한계
+
+이 결과는 2026년 11월 29일, 리눅스 기기 한 대에서 얻은 것입니다. 크롬 158.0.8127.88 정식판, Node 26.9.0, puppeteer-core 25.19.0, webmcp-types 0.2.1, webmcp-evals 0.1.1, webmcp-extension 커밋 f5681de 조합이고, 5~7단계 검사는 각각 한 번씩 실행했습니다. 에이전트 평가는 모델 하나로 허용 모드 대화 20번, 거부 모드 대화 3번을 돌린 결과이므로 다른 모델은 다르게 행동할 수 있습니다.
+
+WebMCP는 크롬 149부터 플래그와 오리진 트라이얼 뒤에 있고, 아직 제안 단계의 웹 표준입니다. 위에서 정리한 결과 형태는 크롬 버전에 따라 바뀔 수 있습니다.
+
+### 참고 자료
+
+- [webmcp-mvp GitHub 저장소](https://github.com/xbill9/webmcp-mvp)
+- [실험 증거 자료: 스크립트, 리포트, 요약](https://github.com/xbill9/webmcp-mvp/tree/main/docs/webmcp-mvp/evidence)
+- [WebMCP 개발자 문서](https://developer.chrome.com/docs/ai/webmcp)
+- [WebMCP 명령형 API](https://developer.chrome.com/docs/ai/webmcp/imperative-api)
+- [WebMCP 선언형 API](https://developer.chrome.com/docs/ai/webmcp/declarative-api)
+- [DevTools WebMCP 패널](https://developer.chrome.com/docs/devtools/application/webmcp)
+- [webmcp-types](https://github.com/webmachinelearning/webmcp-types)
+- [webmcp-extension](https://github.com/GoogleChromeLabs/webmcp-extension)
+- [webmcp-tools: 데모, webmcp-evals, webmcp-skills](https://github.com/GoogleChromeLabs/webmcp-tools)
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*

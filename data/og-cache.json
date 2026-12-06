@@ -527,6 +527,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-10-02"
   },
+  "https://dev.to/codenewbie/has-an-ai-agent-ever-deleted-your-data-tell-us-what-happened-4j9a": {
+    "ok": true,
+    "title": "Has an AI Agent Ever Deleted Your Data? Tell Us What Happened",
+    "description": "Hi friends! 👋  Raise your hand if an AI agent has ever done something to your data that made your...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fecair0196esnodbrecvy.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-06"
+  },
   "https://dev.to/codenewbie/i-cant-believe-the-podcast-i-learned-to-code-with-is-back-2gi5": {
     "ok": true,
     "title": "I can't believe the podcast I learned to code with is back!",
@@ -958,6 +966,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fhgjdfz314f1tytavc5j3.jpeg",
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-21"
+  },
+  "https://dev.to/devengers/dev-opportunity-radar-28-1m-equity-free-startup-grants-openai-foundation-fellowship-and-free-3h3e": {
+    "ok": true,
+    "title": "Dev Opportunity Radar #28: $1M Equity-Free Startup Grants, OpenAI Foundation Fellowship, and Free Google Play x Unity Game Developer Program",
+    "description": "TL;DR  Welcome back to Dev Opportunity Radar! 💙  This is a weekly series where I share...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fig0ns6t43ffcdo67swr7.jpeg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-06"
   },
   "https://dev.to/devengers/dev-opportunity-radar-3-neo-scholars-a-2m-ai-challenge-and-an-85k-ai-fellowship-cjf": {
     "ok": true,
@@ -1783,6 +1799,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-09-20"
   },
+  "https://dev.to/gde/a-minimal-webmcp-demo-in-chrome-typed-tested-headless-and-driven-by-an-agent-109e": {
+    "ok": true,
+    "title": "A Minimal WebMCP Demo in Chrome: Typed, Tested Headless, and Driven by an Agent",
+    "description": "One static page registers four WebMCP tools. A type check, a headless Chrome test and Google's webmcp-evals smoke runner verify them with no model and no API key. Driven by webmcp-extension with Gemini, the agent made every expected tool call in 20 of 20 conversations and quoted the page's own count.",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fraw.githubusercontent.com%2Fxbill9%2Fwebmcp-mvp%2Fmain%2Fdocs%2Fwebmcp-mvp%2Fdevto-cover.4a61f78a.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-06"
+  },
   "https://dev.to/gde/architecting-a-resilient-devsecops-pipeline-for-enterprise-ai-agents-on4": {
     "ok": true,
     "title": "Architecting a Resilient DevSecOps Pipeline for Enterprise AI Agents",
@@ -2534,6 +2558,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F5ug693cnxbxgmrdi76g0.jpeg",
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-17"
+  },
+  "https://dev.to/hemapriya_kanagala/dev-pet-corner-8-show-us-your-pets-2gf0": {
+    "ok": true,
+    "title": "🐾 DEV Pet Corner #8: Show Us Your Pets!",
+    "description": "TL;DR  DEV Pet Corner is back for another Sunday! It's a weekly series where we take a little break...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fhggbsocv4j48e0atjoxn.jpeg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-06"
   },
   "https://dev.to/hemapriya_kanagala/from-silent-reader-to-25-articles-what-3-months-on-dev-taught-me-ama-2b0j": {
     "ok": true,
@@ -3502,6 +3534,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F6gxz9dnt2ges3ky0jtpb.gif",
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-17"
+  },
+  "https://dev.to/necoz/i-built-a-vs-code-extension-to-replace-paid-ai-coding-agents-by-exploiting-free-chatbots-366d": {
+    "ok": true,
+    "title": "I built a VS Code extension to replace paid AI coding agents by exploiting free chatbots 😈",
+    "description": "Here's a simplified look at what happens behind the scenes when an AI agent works:   You type a...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fd0o53jeeqee788anhqy9.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-06"
   },
   "https://dev.to/necoz/i-turned-my-github-contribution-graph-into-a-bloomberg-style-trading-terminal-31eh": {
     "ok": true,
