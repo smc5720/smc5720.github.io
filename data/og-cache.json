@@ -375,6 +375,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-10-30"
   },
+  "https://dev.to/aws-builders/my-read-only-ai-agent-found-3-aws-root-causes-in-seconds-then-i-learned-why-it-was-never-wrong-1odd": {
+    "ok": true,
+    "title": "My read-only AI agent found 3 AWS root causes in seconds. Then I learned why it was never wrong.",
+    "description": "I broke SQS, Step Functions and Lambda. A read-only AI agent named each cause in 2 to 6 seconds. Then I found my own code had told it two of them.",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fraw.githubusercontent.com%2Fsimplynadaf%2Fincident-investigator%2F38a21f0%2Fdocs%2Fgithub-cover.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-07"
+  },
   "https://dev.to/aws-heroes/you-dont-3d-print-a-house-you-print-your-tools-2h00": {
     "ok": true,
     "title": "You don't 3D print a house. You print your tools.",
@@ -2567,6 +2575,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-12-06"
   },
+  "https://dev.to/hemapriya_kanagala/dev-wrapped-2026-a-little-year-end-surprise-for-our-community-16la": {
+    "ok": true,
+    "title": "DEV Wrapped 2026: A Little Year-End Surprise for Our Community ❤️",
+    "description": "🎉 Try DEV Wrapped 2026: DEV Wrapped 2026   TL;DR  I built DEV Wrapped 2026, a little year-end recap...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fhe2gr4ype3wp8m7mc952.webp",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-07"
+  },
   "https://dev.to/hemapriya_kanagala/from-silent-reader-to-25-articles-what-3-months-on-dev-taught-me-ama-2b0j": {
     "ok": true,
     "title": "From Silent Reader to 25 Articles: What 3 Months on DEV Taught Me + AMA",
@@ -3567,6 +3583,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-13"
   },
+  "https://dev.to/necoz/necoz-has-53-cats-and-still-no-house-2j8b": {
+    "ok": true,
+    "title": "Necoz Has 53 Cats and Still No House!! 🐈💥",
+    "description": "Hoi hoi! 😸  It's Sinterklaas season here in the Netherlands! 🎅🎁  Apparently, Sinterklaas brought us...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F8ma0vlh441a7kjjh4txc.gif",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-07"
+  },
   "https://dev.to/necoz/necoz-has-a-new-home-on-dev-3454": {
     "ok": true,
     "title": "Necoz Has a New Home on DEV! 🐈🎉",
@@ -4415,6 +4439,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-25"
   },
+  "https://dev.to/thethirdcup/the-third-cup-still-unfinished-things-2fia": {
+    "ok": true,
+    "title": "The Third Cup: Still Unfinished Things",
+    "description": "A Young Visitor, an Old Story, and a Conversation That Continues.     It was a quiet Monday afternoon...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fvcelwui8jb14rwgeqhuf.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-07"
+  },
   "https://dev.to/theycallmeswift/i-got-jev-to-zero-mistakes-im-still-using-flash-lite-2mo7": {
     "ok": true,
     "title": "I got Jev to zero mistakes. I'm still using Flash-Lite.",
@@ -4494,6 +4526,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2Ffzglr8qqem7l036xdd9d.gif",
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
+  },
+  "https://dev.to/userxnom/what-do-you-do-when-your-side-project-stops-being-fun-1j19": {
+    "ok": true,
+    "title": "What do you do when your side project stops being fun?",
+    "description": "There is a specific kind of tired that only shows up when you open a project you used to love and...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fypujpxdukgqt83of1ekg.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-07"
   },
   "https://dev.to/varshithvhegde/codex-was-torching-your-ssd-and-nobody-noticed-for-months-4c5h": {
     "ok": true,

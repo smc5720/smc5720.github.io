@@ -1,0 +1,229 @@
+﻿---
+title: "Necoz 커뮤니티 근황: 고양이 53마리, is-kit 200스타와 Standard Schema 등재"
+description: "오픈소스 커뮤니티 Necoz가 멤버 53명을 넘겼습니다. is-kit은 GitHub 스타 200개를 넘기고 Standard Schema 공식 사이트에 이름을 올렸고, safe-paste는 Chrome·Edge·Firefox에 출시됐습니다."
+date: "2026-12-06"
+published_at: "2026-12-07"
+slug: "necoz-53-cats-is-kit-standard-schema"
+category: "news"
+tags: []
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F8ma0vlh441a7kjjh4txc.gif"
+coverAlt: "Necoz Has 53 Cats and Still No House!! 🐈💥"
+source_id: "devto-5192715"
+source_url: "https://dev.to/necoz/necoz-has-53-cats-and-still-no-house-2j8b"
+source_title: "Necoz Has 53 Cats and Still No House!! 🐈💥"
+source_author: "nyaomaru"
+source_published: "2026-12-06"
+---
+
+<LinkCard url="https://dev.to/necoz/necoz-has-53-cats-and-still-no-house-2j8b" author="nyaomaru" date="2026-12-06" />
+
+## 개요
+
+멤버를 '고양이'라고 부르는 개발자 커뮤니티 Necoz가 주간 소식을 올렸습니다. 지난번 34마리를 위해 새 집을 짓겠다고 했는데, 그사이 식구가 **53마리**로 늘었습니다. 새 집은 아직 공사 중입니다.
+
+이번 소식에서 가장 큰 뉴스는 TypeScript 타입 가드 라이브러리 **is-kit**입니다. GitHub 스타 200개를 넘겼고, Zod·Valibot·ArkType·typia와 함께 Standard Schema 공식 사이트에 이름을 올렸습니다. 커뮤니티 토론에서 시작한 브라우저 확장 **safe-paste**는 Chrome, Edge, Firefox에 정식으로 출시했습니다.
+
+지난 소식 이후 네 개 프로젝트에 기여자 14명이 참여했고, 커뮤니티 PR 44건이 머지됐습니다.
+
+![53 cats](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/zlg2ejzdt9zrn5z1whlm.gif)
+
+## 첫 OSS Potluck Party를 마치며
+
+지난주 Necoz는 처음으로 [OSS Potluck Party](https://dev.to/necoz/welcome-to-the-oss-potluck-party-hcl)를 열었습니다. 참가자들이 각자 만든 프로젝트를 가져와 소개하고 서로의 작업을 둘러보는 행사입니다. 다음 주에는 이 행사의 시상식을 열 예정입니다.
+
+## is-kit: 작은 라이브러리에 생태계가 생기다
+
+### 스타 200개, 그리고 외부 프로젝트
+
+is-kit이 GitHub 스타 200개를 넘겼습니다. 다른 개발자들이 is-kit으로 직접 프로젝트를 만들기 시작했다는 점이 더 눈에 띕니다. 대표적인 예가 is-kit 플레이그라운드입니다.
+
+[is-kit Playground 보기 →](https://skmoniri.github.io/is-kit-playground/)
+
+Necoz는 이런 외부 프로젝트를 모아 보여주는 [is-kit 생태계 페이지](https://is-kit.dev/ecosystem)를 새로 만들었습니다. 여기 실린 프로젝트는 Necoz 공식 프로젝트가 아니라 개별 개발자들이 만든 것입니다. 작성자는 "이제 내 프로젝트만이 아니다"라며, 작은 것을 만들다 보면 더 큰 무언가로 이어질 수 있다고 적었습니다.
+
+### v1.17과 Standard Schema 지원
+
+[GitHub 저장소: necoz-oss/is-kit →](https://github.com/necoz-oss/is-kit)
+
+이번 기간에 기여자 10명이 커뮤니티 PR 20건을 머지했고, [v1.17.0](https://github.com/necoz-oss/is-kit/releases/tag/v1.17.0)과 [v1.17.1](https://github.com/necoz-oss/is-kit/releases/tag/v1.17.1)을 내놨습니다.
+
+가장 큰 변화는 `toStandardSchema`로 Standard Schema를 지원하게 된 것입니다. 이 덕분에 is-kit은 Zod, Valibot, ArkType, typia 같은 라이브러리와 나란히 Standard Schema 공식 사이트에 등재됐습니다.
+
+[Standard Schema 지원 라이브러리 목록 보기 →](https://standardschema.dev/schema)
+
+어댑터를 쓰면 is-kit 가드를 `TanStack Form`, `TanStack Router`, `React Hook Form`, `Hono`처럼 Standard Schema를 지원하는 도구와 바로 연결할 수 있습니다. 그러면서도 "작고, 조합 가능하고, 의존성 없는 TypeScript 가드"라는 처음 철학은 그대로 유지했습니다. 런타임 동작, 문서, 번들 크기 측정, 회귀 테스트도 손봤습니다.
+
+주요 기여자는 다음과 같습니다.
+
+- [daocuong11](https://github.com/daocuong11) — **PR 8건**. 가드 평가 순서, 단락 평가(short-circuit), boolean 변환, 지연 캐싱 동작 문서화
+- [s1reyash](https://github.com/s1reyash) — **PR 4건**. `isPlainObject`, `and`, `andAll`, `assert`, `hasKey`, `hasKeys` 동작 명확화
+- [noahkhomer18](https://github.com/noahkhomer18) — Standard Schema 어댑터 계약 테스트 강화
+- [tylrcc](https://github.com/tylrcc) — `recordOf`에서 열거 불가능한 자체 속성 검증 버그 수정
+- [geekgod382](https://github.com/geekgod382) — 재현 가능한 번들 크기 측정 추가
+- [ansonlam23](https://github.com/ansonlam23) — nullish 래퍼의 에러 전파 검증
+- [chsousaa](https://github.com/chsousaa) — `safeParse`, `safeParseWith`의 에러 전파 방식 명확화
+- [Divyanshgupta2580](https://github.com/Divyanshgupta2580) — `typedStruct`의 exact 옵션 문서화
+- [ACatNight](https://github.com/ACatNight) — 기여자 온보딩·타입 체크 가이드 개선
+- [naheel0](https://github.com/naheel0) — 기여 라이선스와 메인테이너 책임 범위 정리
+
+👉 [is-kit 릴리스 목록 보기](https://github.com/necoz-oss/is-kit/releases)
+
+## 나머지 세 프로젝트 소식
+
+### changelog-bot: v1.0을 향해
+
+[GitHub 저장소: necoz-oss/changelog-bot →](https://github.com/necoz-oss/changelog-bot)
+
+체인지로그 자동 생성 도구 changelog-bot은 기여자 5명이 커뮤니티 PR 15건을 머지하며 [v0.13.0](https://github.com/necoz-oss/changelog-bot/releases/tag/v0.13.0)과 [v0.13.1](https://github.com/necoz-oss/changelog-bot/releases/tag/v0.13.1)을 냈습니다. v1.0을 앞두고 팀이 집중하는 부분은 네 가지입니다. 체인지로그 정확도, 기존 릴리스 노트 보존, 대상 독자별 필터링, 그리고 변경 이유를 설명하는 기능입니다.
+
+- [noahkhomer18](https://github.com/noahkhomer18) — **PR 6건**. 릴리스 태그 선택, 마크다운 처리, 작성된 릴리스 노트 순서, 독자 필터링 메시지, GitHub Action 체크 모드 개선
+- [Yshuro](https://github.com/Yshuro) — **PR 5건**. 변경 분류 개선, 릴리스 노트·연결 이슈·권한 오류·하위 변경 매칭 테스트 강화
+- [johnnylemonny](https://github.com/johnnylemonny) — **PR 2건**. 남아 있던 네이티브 타입 체크를 is-kit으로 교체, 의존성 재배치 회귀 테스트 확장
+- [Divyanshgupta2580](https://github.com/Divyanshgupta2580) — dry-run JSON 리포트의 독자 제외 테스트 추가
+- [MaxonT](https://github.com/MaxonT) — README의 프로젝트 성숙도 안내 수정
+
+👉 [changelog-bot 릴리스 목록 보기](https://github.com/necoz-oss/changelog-bot/releases)
+
+### type-tune: 안전이 먼저
+
+[GitHub 저장소: necoz-oss/type-tune →](https://github.com/necoz-oss/type-tune)
+
+Rust로 만든 type-tune은 개발 PR 7건을 진행했습니다. 이번에는 안전성과 프레임워크 호환성에 집중했습니다.
+
+- Windows 프로젝트 경로를 올바르게 유지
+- TypeScript 설정 해석 개선
+- Vue·Nuxt 호환성 테스트 매트릭스 구축
+- 해석되지 않은 Vue 템플릿·스타일이 얽힌 위험한 이동 차단
+
+작업 중에 Vue와 Nuxt 프로젝트에서 까다로운 한계를 몇 가지 발견했습니다. 그래서 type-tune은 안전한 재작성을 보장할 수 없는 타입 이동은 아예 거부하도록 바꿨습니다. 팀은 아직 할 일이 남아 있다고 밝혔습니다.
+
+👉 [type-tune 살펴보기](https://github.com/necoz-oss/type-tune)
+
+### safe-paste: 세 브라우저에 정식 출시
+
+[GitHub 저장소: necoz-oss/safe-paste →](https://github.com/necoz-oss/safe-paste)
+
+safe-paste는 Necoz 커뮤니티 토론에서 시작한 브라우저 확장입니다. 이번에 Chrome, Edge, Firefox에 모두 출시했습니다. 기여자 2명이 커뮤니티 PR 9건을 머지했고, [v0.1.0](https://github.com/necoz-oss/safe-paste/releases/tag/v0.1.0)을 내면서 경고 화면도 Necoz 분위기에 맞게 새로 디자인했습니다.
+
+처음에는 GitHub 개인 액세스 토큰만 잡아냈습니다. 지금은 OpenAI API 키, AWS 액세스 키, JWT 형태의 토큰, 인증 정보가 들어 있는 데이터베이스 URL까지 감지 범위를 넓혀 개발하고 있습니다.
+
+- [johnnylemonny](https://github.com/johnnylemonny) — **PR 8건**. 감지 규칙 구현, 개인정보·안전 보장 강화, 붙여넣기 세션 처리 개선, 경고 UI 프로토타입, MVP 릴리스 준비
+- [omarelshamy25x](https://github.com/omarelshamy25x) — GitHub, OpenAI, AWS 자격 증명 폐기 방법 문서화
+
+👉 [safe-paste 살펴보기](https://github.com/necoz-oss/safe-paste)
+
+## 이번 주의 고양이: Antonio
+
+이번 주 'Cat of the Necoz'로는 antonioprosperi2svg(Antonio)가 뽑혔습니다. 지난 소식 이후 Necoz에 글을 여섯 편 올렸습니다. 브라우저 확장을 스토어에 출시한 경험부터 오픈소스 도구 BeeLadybug을 만든 과정까지, 개발하며 겪은 성공과 고생, 예상 못 한 버그 이야기를 솔직하게 풀어냈습니다. 고양이 사이에 벌레가 섞였다는 농담과 함께 'Bee Ladybug 고양이'라는 별명도 붙었습니다.
+
+## 오픈소스 첫 기여를 찾는다면
+
+네 프로젝트 모두 good first issue를 열어 두었습니다.
+
+- 🧩 [is-kit 이슈](https://github.com/necoz-oss/is-kit/issues)
+- 🤖 [changelog-bot 이슈](https://github.com/necoz-oss/changelog-bot/issues)
+- 🦀 [type-tune 이슈](https://github.com/necoz-oss/type-tune/issues)
+- 🛡️ [safe-paste 이슈](https://github.com/necoz-oss/safe-paste/issues)
+
+작업을 시작하기 전에 이슈에 댓글을 남기고, 담당자로 배정될 때까지 기다려 달라고 당부했습니다.
+
+## 멤버들이 쓴 글
+
+이번 주에는 Python, C, 게임 개발, AI, 브라우저 확장, 형식 검증, 심지어 음악까지 주제가 다양했습니다.
+
+### Antonio
+
+BeeLadybug을 만든 이야기와 오픈소스 개발에서 겪은 뜻밖의 어려움을 다뤘습니다.
+
+- [BeeLadybug, Born From a Daydream →](https://dev.to/necoz/beeladybug-born-from-a-daydream-59j7)
+- [A Challenge Won Against Myself and the Chrome Web Store →](https://dev.to/necoz/a-challenge-won-against-myself-and-the-chrome-web-store-24l4)
+- [Three Hours, One Small Extension, and Firefox Add-ons →](https://dev.to/necoz/three-hours-one-small-extension-and-firefox-add-ons-27d4)
+- [30 Minutes, They Said →](https://dev.to/necoz/30-minutes-they-said-1h0h)
+- [Approved, but Locked Outside My Own House →](https://dev.to/necoz/approved-but-locked-outside-my-own-house-5b2m)
+- [Open Source, but You Have to Pay →](https://dev.to/necoz/open-source-but-you-have-to-pay-43db)
+
+### Star
+
+'Necoz Planet' 연재를 이어가며 Python 데이터 타입, 리스트, 모듈을 이야기로 풀었고, 커뮤니티 토론 글도 여럿 올렸습니다.
+
+- [Birbal Ki Khichdi: Learn Python Modules →](https://dev.to/necoz/birbal-ki-khichdi-learn-python-modules-opa)
+- [Necoz School Picnic: Python Data Types →](https://dev.to/necoz/necoz-school-picnic-when-30-cats-went-crazy-python-data-types-3b71)
+- [Trapped Inside the Frozen Cave: Python Lists Adventure →](https://dev.to/necoz/trapped-inside-the-frozen-cave-for-5-days-python-lists-adventure-2d65)
+- [Why Do You Bookmark Articles? →](https://dev.to/necoz/why-do-you-bookmark-articles-4kf)
+- [What's Your WPM? →](https://dev.to/necoz/whats-your-wpm-3lah)
+- [Do You Remember Our Past Projects? →](https://dev.to/necoz/do-you-remember-our-past-projects-gf1)
+- [My Second Project →](https://dev.to/necoz/my-second-project-1fed)
+- [Tuesday Music →](https://dev.to/necoz/tuesday-music-c52)
+
+### Earl Grey
+
+작은 소프트웨어가 정말 더 나은지, 수학으로 코드가 맞다는 걸 증명할 수 있는지 묻습니다. 소프트웨어 단순성, 형식 검증(formal verification), AI 보조 개발의 한계를 다뤘습니다.
+
+- [Lazy Senior Dev Mode Made My App Smaller. Was It Better? →](https://dev.to/necoz/lazy-senior-dev-mode-made-my-app-smaller-was-it-better-90i)
+- [Formal Verification, Pac-Man, and Me →](https://dev.to/necoz/formal-verification-pac-man-and-me-1-1-2-until-its-255-55e5)
+
+### EffessDev
+
+코딩 작업 흐름을 브라우저 기반 AI 챗봇과 연결하는 VS Code 확장을 만들었습니다.
+
+- [I Built a VS Code Extension to Replace Paid AI Coding Agents →](https://dev.to/necoz/i-built-a-vs-code-extension-to-replace-paid-ai-coding-agents-by-exploiting-free-chatbots-366d)
+
+### Puneet Kumar Mishra
+
+강화학습으로 플레이어의 전투 방식에 맞춰 행동을 바꾸는 닌자 게임을 만들었습니다.
+
+- [I Made a Ninja Game That Learns From You →](https://dev.to/necoz/i-wanted-to-build-something-using-ai-so-i-made-a-ninja-game-that-learns-from-you-2dpn)
+
+### John
+
+글을 북마크만 해 두는 것과 실제로 배우는 것이 어떻게 다른지 짚었습니다.
+
+- [Your 400 Bookmarked Articles Are Not a Knowledge Base →](https://dev.to/necoz/your-400-bookmarked-articles-are-not-a-knowledge-base-3fna)
+
+### QuantumTechCoder
+
+MCP 브리지로 Claude.ai와 로컬 코드베이스를 연결한 실험을 소개했고, Antigravity에서 AI 모델을 비교한 글도 올렸습니다.
+
+- [I Built a Zero-Knowledge MCP Bridge →](https://dev.to/necoz/i-built-a-zero-knowledge-mcp-bridge-to-let-claudeai-edit-my-local-codebase-safely-580b)
+- [Gemini 3.8 vs Gemini 4 Hydrogen in Antigravity 2.0 →](https://dev.to/necoz/gemini-38-vs-gemini-4-hydrogen-in-antigravity-20-was-the-replacement-worth-it-ln7)
+
+### gulnur
+
+기술 글에도 참고 자료를 남겨 배움을 준 사람과 자료에 공을 돌려야 하는지 이야기했습니다.
+
+- [Do Technical Blog Posts Need References? →](https://dev.to/necoz/do-technical-blog-posts-need-references-1n5i)
+
+### Manly Beach Labs
+
+토큰과 시간, 비용을 아끼면서 Claude Code를 효율적으로 쓰는 실전 팁을 정리했습니다.
+
+- [Make Claude Code Lean →](https://dev.to/necoz/make-claude-code-lean-spend-less-move-faster-get-more-done-e1h)
+
+### csm
+
+Necoz 첫 글입니다. C에서 구조체와 힙 할당으로 문자열 타입을 직접 만드는 방법을 입문자 눈높이로 설명했습니다.
+
+- [String Type in C →](https://dev.to/necoz/string-type-in-c-3aep)
+
+### Pratyush Ranjan Roul
+
+오픈소스 협업과 개발 도구, 함께 만드는 소프트웨어에 대한 아이디어를 여러 편 올렸습니다.
+
+- [Building More Than Projects →](https://dev.to/necoz/building-more-than-projects-how-we-can-grow-together-as-a-developer-community-3bgl)
+- [What If Necoz Built Its Own AI Model? →](https://dev.to/necoz/what-if-necoz-built-its-own-ai-model-a-community-of-developers-one-big-vision-23ji)
+- [Let's Build an Open-Source Coding Intelligence Project Together →](https://dev.to/necoz/lets-build-an-open-source-coding-intelligence-project-together-25eb)
+- [What If Developers Could Bring Their Own AI Models to a Cursor-like IDE? →](https://dev.to/necoz/what-if-developers-could-bring-their-own-ai-models-to-a-cursor-like-ide-1gb2)
+- [We're Building CometFlow IDE →](https://dev.to/necoz/were-building-cometflow-ide-but-we-want-developers-to-help-shape-it-4m0j)
+- [Developers, What Should We Build Next? →](https://dev.to/necoz/developers-what-should-we-build-next-d6c)
+- [404 Error: Followers Not Found →](https://dev.to/necoz/404-error-followers-not-found-37d1)
+- [Are We Still Building Software to Solve Problems? →](https://dev.to/necoz/are-we-still-building-software-to-solve-problems-or-just-to-add-more-features-362m)
+
+👉 [Necoz 글 더 보기](https://dev.to/necoz)
+
+## 다음 소식
+
+다음 주에는 OSS Potluck Party 시상식이 열립니다. 새 집은 여전히 공사 중인데, 작성자는 고양이 50마리가 더 오기 전에는 끝내고 싶다는 농담으로 글을 마무리했습니다. 커뮤니티에 함께하고 싶다면 원문에 댓글을 남기면 됩니다.
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*

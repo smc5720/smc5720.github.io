@@ -1,0 +1,185 @@
+﻿---
+title: "읽기 전용 AI 에이전트가 AWS 장애 원인 3개를 몇 초 만에 찾았다, 그런데 정답은 내가 미리 알려준 것이었다"
+description: "SQS, Step Functions, Lambda를 일부러 망가뜨리고 읽기 전용 AI 에이전트에게 원인을 찾게 했더니 2~6초 만에 답을 냈습니다. 하지만 세 건 중 두 건은 작성자가 코드에 미리 써 둔 문장을 그대로 따라 한 결과였습니다."
+date: "2026-12-02"
+published_at: "2026-12-07"
+category: "news"
+tags: ["ai", "aws", "devops", "discuss"]
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fraw.githubusercontent.com%2Fsimplynadaf%2Fincident-investigator%2F38a21f0%2Fdocs%2Fgithub-cover.png"
+coverAlt: "My read-only AI agent found 3 AWS root causes in seconds. Then I learned why it was never wrong."
+slug: "read-only-ai-agent-aws-root-cause-hardcoded-signals"
+source_id: "devto-5115160"
+source_url: "https://dev.to/aws-builders/my-read-only-ai-agent-found-3-aws-root-causes-in-seconds-then-i-learned-why-it-was-never-wrong-1odd"
+source_title: "My read-only AI agent found 3 AWS root causes in seconds. Then I learned why it was never wrong."
+source_author: "Sarvar Nadaf"
+source_published: "2026-12-02"
+---
+
+<LinkCard url="https://dev.to/aws-builders/my-read-only-ai-agent-found-3-aws-root-causes-in-seconds-then-i-learned-why-it-was-never-wrong-1odd" author="Sarvar Nadaf" date="2026-12-02" />
+
+## 개요
+
+Amazon SQS 큐, AWS Step Functions 워크플로, AWS Lambda 함수. CloudWatch 알람 세 개가 동시에 빨갛게 바뀌었습니다. AWS 커뮤니티 빌더 Sarvar Nadaf가 일부러 낸 장애입니다. 그는 읽기 전용 권한만 가진 AI 에이전트에게 원인 분석을 맡겼고, 에이전트는 장애 한 건당 2.1~6.4초 만에 원인을 짚어 GitHub 이슈로 올렸습니다.
+
+특히 SQS 장애에는 에러 로그가 한 줄도 없었습니다. 예외도 없이 메시지 하나가 큐에 약 671초 동안 머물러 있었을 뿐입니다. 에이전트는 이 값만 보고 "컨슈머가 멈췄다"고 진단했고, 걸린 시간은 2.1초였습니다.
+
+그런데 작성자가 자기 코드를 다시 읽어 보니, 세 건 가운데 두 건은 모델이 스스로 진단한 게 아니었습니다. 작성자가 미리 써 둔 답을 되풀이했을 뿐이었습니다. 이 글은 그 구축 과정과 한계를 정리한 기록입니다.
+
+## 본문
+
+### "에이전트는 찾고, 사람이 고친다"
+
+작성자는 에이전트의 자격 증명으로 Lambda 설정을 직접 고쳐 보려 했습니다. 결과는 권한 거부였습니다.
+
+```text
+AccessDeniedException ... is not authorized to perform: lambda:UpdateFunctionConfiguration
+```
+
+이 프로젝트의 원칙이 바로 이것입니다. **에이전트는 원인을 찾고, 수정은 사람이 한다.** 에이전트용 IAM 사용자에게는 AWS 관리형 정책 `ReadOnlyAccess`와 인라인 정책 하나만 붙어 있습니다. 인라인 정책은 결과를 문장으로 다듬는 데 필요한 `amazon.nova-pro-v1:0` 모델의 `bedrock:InvokeModel` 권한뿐입니다.
+
+```text
+$ aws lambda update-function-configuration --function-name demo-ii-checkout-api \
+    --timeout 10 --profile ii-readonly
+An error occurred (AccessDeniedException) when calling the UpdateFunctionConfiguration
+operation: User: arn:aws:iam::<account-id>:user/demo-ii-readonly is not authorized to
+perform: lambda:UpdateFunctionConfiguration ... because no identity-based policy allows
+the lambda:UpdateFunctionConfiguration action
+```
+
+작성자는 글을 쓰기 직전에 이 명령을 한 번 더 실행해 확인했다고 밝혔습니다. LLM이 혼자 프로덕션 설정을 바꿔서는 안 되고, 이 구조에서는 애초에 그럴 권한이 없습니다.
+
+구성은 Kiro Crew 잡 안에서 Amazon Nova Pro가 돌고, 증거 수집은 Python이 맡는 방식입니다. 전체 코드는 GitHub에 공개돼 있습니다.
+
+[GitHub 저장소 보기 →](https://github.com/simplynadaf/incident-investigator)
+
+### 왜 서비스 세 개였나
+
+첫 버전은 Lambda 하나를 망가뜨리고 타임아웃 하나를 찾아내는 수준이었습니다. 동작은 했지만 증명한 건 별로 없었습니다. Lambda 에러만 이해하는 도구라면 그냥 Lambda 에러 파서일 뿐이기 때문입니다.
+
+실제 온콜에서 깔끔한 에러 하나만 뜨는 경우는 드뭅니다. 큐가 더 이상 비워지지 않고, 배포 직후부터 워크플로가 실패하고, 함수가 느려지는데 에러 로그는 하나도 없는 상황이 한꺼번에 몰려옵니다. 그래서 작성자는 서로 다른 방식으로 실패하는 서비스 세 개를 기준으로 도구를 다시 만들었습니다.
+
+### 동작 방식
+
+![Architecture: three AWS services break and their CloudWatch alarms go red. A read-only Kiro Crew agent gathers evidence with Python (alarm and metric, logs, resource config, CloudTrail), Amazon Nova Pro phrases one cause, a guard strips uncited numbers, and a human approves each fix.](https://raw.githubusercontent.com/simplynadaf/incident-investigator/main/docs/architecture.png)
+
+`harness/investigate.py`는 알람의 네임스페이스를 읽고, 서비스별로 알맞은 증거 수집기를 고릅니다.
+
+```python
+def gather(alarm):
+    ns = describe_alarm(alarm)["Namespace"]
+    if ns == "AWS/SQS":    return gather_sqs(alarm)           # queue age + depth
+    if ns == "AWS/States": return gather_stepfunctions(alarm) # failed runs + error
+    return gather_lambda(alarm)                               # errors + log + config
+```
+
+처리 흐름은 이렇습니다.
+
+1. Python이 읽기 전용 API(`Describe`, `Get`, `List`, `FilterLogEvents`, CloudTrail `LookupEvents`)로 사실을 모읍니다.
+2. 실패 유형마다 작성자가 직접 쓴 한 줄짜리 `signal`을 증거에 덧붙입니다. **이 한 줄이 뒤에서 문제가 됩니다.**
+3. Nova Pro가 temperature 0.2로, 받은 증거만 써서 원인·신뢰도·수정안 세 부분을 짧게 작성합니다.
+4. 가드가 증거에 없는 두 자리 이상 숫자가 들어간 줄을 지웁니다.
+5. GitHub 이슈는 Nova가 아니라 스크립트가 엽니다.
+
+가드의 범위는 좁습니다. 지어낸 숫자는 잡아도 지어낸 단어는 잡지 못합니다.
+
+### 장애 세 건, 신호 세 개
+
+| 서비스 | 일부러 낸 장애 | 에이전트가 읽은 증거 | 원인 분석 시간 |
+|---|---|---|---|
+| Step Functions | 실패하는 워크플로 정의 배포 | `ExecutionsFailed` = 172, 에러 `PaymentServiceUnavailable: downstream payment call failed` | 3.1초 |
+| SQS | 컨슈머 없이 메시지 방치 | 가장 오래된 메시지 약 671초, 보이는 메시지 20개 | 2.1초 |
+| Lambda | 타임아웃을 10초에서 1초로 축소 | `Errors` = 303, 타임아웃 로그, `Timeout=1`, CloudTrail `UpdateFunctionConfiguration` | 6.4초 |
+
+알람 조건은 각각 `ExecutionsFailed` 0 초과, 가장 오래된 메시지 나이 60초 초과, `Errors` 0 초과였습니다.
+
+**가장 흥미로운 건 SQS입니다.** 아무것도 예외를 던지지 않습니다. 증거라고는 가장 오래된 메시지가 계속 나이를 먹는다는 사실 하나뿐이라서, 로그만 보는 도구라면 아무것도 찾지 못합니다.
+
+![Kiro Crew terminal after the investigator ran on the SQS alarm, with a dialog showing the root cause: the consumer has stalled and messages are piling up, proposed fix named, the agent will not run it](https://raw.githubusercontent.com/simplynadaf/incident-investigator/main/docs/screenshots/rca-sqs.png)
+
+**Step Functions**에도 애플리케이션 로그가 없습니다. 에이전트는 실패 횟수와 실패한 실행의 에러를 읽었습니다.
+
+![Kiro Crew terminal after the investigator ran on the Step Functions alarm, with a dialog showing the root cause: the recent workflow definition deployment, proposed fix named, the agent will not run it](https://raw.githubusercontent.com/simplynadaf/incident-investigator/main/docs/screenshots/rca-stepfunctions.png)
+
+**Lambda**는 증거가 가장 많았고, 그만큼 답도 가장 정확했습니다. 에이전트가 올린 이슈 내용은 다음과 같습니다.
+
+> **ROOT CAUSE:** The Lambda function "demo-ii-checkout-api" is timing out due to its configured timeout setting of 1 second, which is insufficient for the function to complete its execution.
+>
+> **CONFIDENCE:** High, because the error log explicitly states "Lambda invocation ended with Status: timeout (hit the configured time limit)" and the signal indicates "invocations hit the time limit."
+>
+> **FIX (do not run, read-only):** Increase the timeout setting for the Lambda function "demo-ii-checkout-api" to allow it sufficient time to complete its execution.
+
+![Kiro Crew terminal after the investigator ran on the Lambda alarm, with a dialog showing the root cause: the function is timing out at its 1 second setting, proposed fix named, the agent will not run it](https://raw.githubusercontent.com/simplynadaf/incident-investigator/main/docs/screenshots/rca-lambda.png)
+
+실행할 때마다 증거 타임라인이 담긴 GitHub 이슈가 하나씩 생겼고, 모두 공개돼 있습니다: [Step Functions](https://github.com/simplynadaf/incident-investigator/issues/19), [SQS](https://github.com/simplynadaf/incident-investigator/issues/20), [Lambda](https://github.com/simplynadaf/incident-investigator/issues/21).
+
+### 수정은 사람이 한다
+
+![Man checking on records in a notebook](https://images.pexels.com/photos/5467592/pexels-photo-5467592.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by [Antoni Shkraba](https://www.pexels.com/photo/man-in-black-suit-jacket-checking-on-records-in-a-notebook-5467592/) on [Pexels](https://www.pexels.com/photo/man-in-black-suit-jacket-checking-on-records-in-a-notebook-5467592/)*
+
+에이전트는 제안만 하고, 실행은 사람이 합니다. 데모에서는 작성자가 장애마다 `fix` 명령을 하나씩 돌렸습니다. Step Functions는 정상 정의로 되돌리고, 큐는 비우고, Lambda 타임아웃은 원래대로 복구했습니다. 알람은 모두 OK로 돌아왔습니다.
+
+다만 짚어 둘 점이 두 가지 있습니다. 먼저 에이전트의 수정안이 늘 구체적이지는 않았습니다. SQS에 대해서는 "컨슈머가 멈춘 원인을 조사해 해결하라"는 수준이었습니다. 또 큐를 비운 건 작성자의 판단이었는데, 이건 파괴적인 작업입니다. `purge-queue`는 큐의 메시지를 전부 지웁니다. 데모용 큐라면 상관없지만, 실제 결제 큐에서 확인 없이 돌릴 명령은 아닙니다.
+
+### 정답이었던 이유: 내가 미리 알려줬기 때문
+
+Nova Pro가 증거를 보기 전에, Python 수집기는 증거에 한 줄짜리 `signal`을 붙입니다. 작성자가 SQS와 Step Functions용으로 쓴 문장을 `harness/investigate.py`에서 그대로 옮기면 다음과 같습니다.
+
+```python
+# SQS: always ends the same way
+"... and nothing is consuming them (messages sent but not deleted), so the consumer has stalled"
+
+# Step Functions: always ends the same way
+"... which points to the workflow definition itself, not the input, so a recent definition deploy is the likely cause"
+```
+
+두 문장 모두 고정된 텍스트입니다. 큐나 워크플로가 실제로 어떤 상태든, 해당 수집기가 돌면 항상 이 문장이 붙습니다. 결국 세 건 중 두 건에서 Nova는 코드가 이미 말해 둔 원인을 보고한 셈입니다. 정답이 나온 건 마침 작성자가 망가뜨린 지점이 정확히 그 두 가지였기 때문입니다. Step Functions 실행에는 CloudTrail 변경 기록조차 없었으니, "최근 배포"라는 판단은 증거가 아니라 작성자의 문장에서 나왔습니다.
+
+Lambda는 사정이 다릅니다. 이쪽 신호는 로그 내용에 따라 달라집니다. 타임아웃 로그가 있으면 "invocations hit the time limit (points to the timeout setting)"이, 메모리 부족 로그가 있으면 메모리 관련 신호가 붙는 식입니다. 게다가 설정값 `Timeout=1`과 CloudTrail의 `UpdateFunctionConfiguration` 이벤트도 답을 뒷받침했습니다.
+
+작성자가 정리한 결론은 이렇습니다. 진단의 대부분은 Python 규칙이 했고, Nova는 증거를 읽기 쉬운 원인·신뢰도·수정안으로 바꿨습니다. 규칙은 테스트할 수 있는 부분이라 일부러 이렇게 설계했습니다. 하지만 실제 장애였다면 SQS 규칙은 원인이 무엇이든 모든 SQS 알람을 "컨슈머 멈춤" 탓으로 돌렸을 겁니다. 해결책은 Lambda처럼 모든 신호를 증거에 따라 달라지게 만드는 것입니다.
+
+### 한계
+
+작성자가 직접 밝힌 약점은 다음과 같습니다.
+
+- **신호 세 개 중 두 개가 하드코딩돼 있습니다.** 증거 기반으로 바꾸기 전까지 SQS와 Step Functions 답변의 품질은 무엇이 고장 났는지에 대한 작성자의 추측 수준을 넘지 못합니다.
+- **장애 세 건을 한 번 녹화한 결과입니다.** 패턴을 보여 주는 데모일 뿐 벤치마크가 아니며, 내세울 적중률도 없습니다.
+- **장애를 일부러 작고 깔끔하게 만들었습니다.** 누구나 재현할 수 있게 하려는 의도였고, 처음 보는 유형의 장애는 여전히 사람이 봐야 합니다.
+- **가드는 숫자만 검사합니다.** 서비스 이름이나 동사가 틀려도 걸러내지 못합니다.
+- **측정한 건 실제 경과 시간뿐입니다.** 원인 분석 한 건당 2.1~6.4초였고, MTTR 개선을 주장하지 않으며 비용도 따로 재지 않았습니다. 한 번 녹화할 때 서비스는 약 20~30분 동안 돌았고, 스택은 큐 하나, 함수 하나, 상태 머신 하나, 알람 세 개로 작습니다.
+
+### 직접 실행해 보기
+
+```bash
+git clone https://github.com/simplynadaf/incident-investigator ~/incident-investigator
+cd ~/incident-investigator
+python3.11 -m venv .venv && .venv/bin/pip install boto3
+
+bash infra/setup_3services.sh     # SQS + Step Functions + Lambda + 3 alarms
+bash infra/setup_readonly.sh      # read-only identity, Bedrock invoke, proves a write is denied
+
+bash infra/incidents3.sh break fulfillment
+bash infra/incidents3.sh break payments
+bash infra/incidents3.sh break checkout
+
+AWS_PROFILE=ii-readonly python3 harness/investigate.py --alarm demo-ii-fulfillment-failures --post
+AWS_PROFILE=ii-readonly python3 harness/investigate.py --alarm demo-ii-payments-backlog --post
+AWS_PROFILE=ii-readonly python3 harness/investigate.py --alarm demo-ii-checkout-errors --post
+
+bash infra/incidents3.sh fix fulfillment   # a human approves each fix
+bash infra/incidents3.sh fix payments
+bash infra/incidents3.sh fix checkout
+
+bash infra/teardown_3services.sh           # clean up
+```
+
+실행하려면 `gh` 로그인, AWS 자격 증명, us-east-1 리전의 `amazon.nova-pro-v1:0` Bedrock 접근 권한이 필요합니다. Kiro Crew 잡으로 돌릴 때는 메시지가 곧 설정이며, `{"alarm": "demo-ii-checkout-errors", "post": true}` 형태로 넘기면 됩니다. SQS 알람은 빨갛게 바뀌기까지 몇 분 걸리니 조금 기다렸다가 조사를 시작해야 합니다.
+
+### 작성자의 질문
+
+글 말미에 작성자는 독자에게 이렇게 묻습니다. **사람이 요청하기도 전에 AI 에이전트가 온콜 채널에 장애 원인을 먼저 올리게 두겠습니까?** 또 원문 초안 작성에 AI의 도움을 받았지만, 글에 나온 출력·수치·시간은 모두 직접 돌린 실행 로그와 AWS 응답에서 가져왔다고 덧붙였습니다.
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*
