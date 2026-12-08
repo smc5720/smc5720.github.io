@@ -1,0 +1,132 @@
+﻿---
+title: "DEVengers, DEV 조직 Pro 얼리 액세스 기능 공개 — 탭과 커스텀 위젯"
+description: "DEV 커뮤니티 조직 DEVengers가 Pro 등급으로 올라가면서 정식 출시 전의 조직 기능을 먼저 써볼 기회를 얻었습니다. 그중 핵심인 탭과 HTML·CSS·JS 커스텀 위젯을 직접 써본 경험을 정리했습니다."
+date: "2026-12-07"
+published_at: "2026-12-08"
+category: "news"
+tags: []
+slug: "devengers-early-access-organization-features-on-dev"
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F56pz7jx3wos52f74f9z7.jpg"
+coverAlt: "DEVengers Pushing to the Theoretical Limits with Exclusive Early Access Organization Features on DEV!"
+source_id: "devto-5199733"
+source_url: "https://dev.to/devengers/devengers-pushing-to-the-theoretical-limits-with-exclusive-early-access-organization-features-on-m55"
+source_title: "DEVengers Pushing to the Theoretical Limits with Exclusive Early Access Organization Features on DEV!"
+source_author: "FrancisTRᴅᴇᴠ"
+source_published: "2026-12-07"
+---
+
+<LinkCard url="https://dev.to/devengers/devengers-pushing-to-the-theoretical-limits-with-exclusive-early-access-organization-features-on-m55" author="FrancisTRᴅᴇᴠ" date="2026-12-07" />
+
+## 개요
+
+DEV(dev.to) 커뮤니티 조직 DEVengers가 Pro 등급으로 올라갔습니다. 덕분에 DEV에 아직 정식으로 나오지 않은 조직 기능을 출시 전에 먼저 써보고 있습니다. 이 기능을 테스트하는 조직은 몇 곳 되지 않습니다.
+
+글쓴이 FrancisTRᴅᴇᴠ는 테스트를 맡겨 준 @peter, 이 기회를 DEV 팀에 전달해 준 @heyitsjem에게 감사를 전했습니다. 그리고 새 기능 가운데 **탭(Tabs)**과 **커스텀 위젯(Widgets)** 두 가지를 직접 써본 경험을 공유했습니다.
+
+![Image description](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/7ebwcygx00il68sbbt9u.png)
+
+새로 바뀐 조직 페이지는 아래 링크에서 볼 수 있습니다.
+
+[DEVengers 조직 페이지 보기 →](https://dev.to/devengers)
+
+![Image description](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/l5y0wmvlz6i8t03kldus.gif)
+
+## 본문
+
+### 탭: 조직 페이지 안에 여러 페이지를
+
+조직 페이지에 성격이 다른 탭을 여러 개 만들 수 있습니다. 일반 웹사이트에 페이지를 여러 개 두는 것과 비슷합니다. 질문 접수 페이지, 서비스 가입 안내 페이지처럼 목적별로 나눠 둘 수 있습니다.
+
+지금 DEVengers에는 탭이 두 개 있습니다. 하나는 'Overview', 다른 하나는 @hemapriya_kanagala를 위한 'DEV Opportunity Radar' 페이지입니다. DEV Opportunity Radar는 아직 만드는 중입니다.
+
+![Image description](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/cfjxkozis8cvrbz238ai.png)
+
+DEVengers는 탭을 더 늘릴 계획이고, 어떤 탭이 있으면 좋을지 커뮤니티 의견도 받고 있습니다.
+
+### 위젯: 순수 HTML·CSS·JS로 직접 만든다
+
+Overview 탭은 커스텀 위젯으로 채워져 있습니다. 위젯은 순수(Vanilla) HTML, CSS, JavaScript로 만듭니다. 조직 성격에 맞게 마음대로 꾸밀 수 있다는 점이 가장 큰 장점입니다. 지금은 두 가지 위젯이 있습니다.
+
+- **"DEVengers will return"** 카운트다운 위젯
+- **"Virtual Coffee"** 후원 위젯
+
+[카운트다운 위젯 보기 →](https://dev.to/devengers/embed/countdown)
+
+[Virtual Coffee 위젯 보기 →](https://dev.to/devengers/embed/supportvc)
+
+![Image description](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/lblifn612dpdyj16yzsm.png)
+
+두 위젯은 높이가 서로 다릅니다. CSS로 맞춘 게 아니라 DEV의 embed 문법에서 정한 것입니다. embed 태그의 URL 뒤에 픽셀 단위 높이 값을 붙이면 위젯 높이가 바뀝니다. 글쓴이는 처음에 위젯이 정사각형으로 고정되는 줄 알았기 때문에 높이를 바꿀 수 있다는 점이 꽤 반가웠다고 합니다.
+
+### 반응형은 직접 챙겨야 한다
+
+작업하면서 놓친 부분도 있었습니다. 높이 조절 기능이 있다고 위젯이 저절로 반응형이 되지는 않습니다. 자유도가 높은 만큼 당연한 이야기지만, 글쓴이는 처음에 이걸 잊었다고 털어놨습니다.
+
+![Image description](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/56mvnhzkrx68wk4ncg4i.png)
+
+높이도 바뀔 수 있으니 너비뿐 아니라 높이 기준의 반응형까지 처리해야 합니다. Virtual Coffee 위젯에 처음 넣은 미디어 쿼리는 아래와 같습니다.
+
+```css
+/* Stack vertically on small screens or short height */
+    @media (max-width: 520px), (max-height: 120px) {
+      body {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .widget-left {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .btn-group {
+        width: 100%;
+      }
+
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    /* Very short height — hide icon to save space */
+    @media (max-height: 80px) {
+      .coffee-icon {
+        display: none;
+      }
+    }
+```
+
+### 외부 라이브러리도 CDN이면 쓸 수 있다
+
+'처음에'라고 한 데는 이유가 있습니다. 나중에 위젯 안에서도 라이브러리를 쓸 수 있다는 걸 알게 됐기 때문입니다. 글쓴이는 직접 쓴 미디어 쿼리를 걷어내고 Tailwind CSS로 반응형을 다시 만들었습니다. 일반 웹사이트처럼 head 태그에 CDN 스크립트 한 줄만 넣으면 됩니다.
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+```
+
+제약도 있습니다. 위젯은 HTML 파일 하나만 받습니다. 그래서 React 같은 프레임워크 프로젝트는 그대로 올릴 수 없고, 순수 HTML·CSS·JS와 CDN 링크로 불러오는 라이브러리만 쓸 수 있습니다. 그래도 글쓴이는 할 수 있는 일이 여전히 무궁무진하다고 평가했습니다.
+
+![Image description](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/o91bm3oelvbsd28u7i3t.png)
+
+### 그 밖의 기능
+
+탭과 위젯 말고도 기능이 더 있습니다. Overview 탭에는 여러 종류의 embed가 쓰였지만, 글쓴이는 글을 짧게 하려고 핵심 두 가지만 소개했습니다.
+
+## 커뮤니티에 바라는 두 가지
+
+**첫째, 다른 조직을 소개하는 위젯을 준비하고 있습니다.** Virtual Coffee 위젯과 비슷한 형태로 매주 다른 DEV 조직을 돌아가며 보여줄 계획입니다. 소개받고 싶은 조직은 원문 댓글에 아래 형식으로 남기면 됩니다.
+
+> 1. 조직 이름 (Organization Name)
+> 2. 조직 이미지 (Organization Image)
+> 3. 조직 한 줄 소개 (One liner description)
+
+신청을 모두 받아주지는 않습니다. 소개 신청 요건을 정리한 페이지를 조직 안에 곧 따로 열 예정입니다.
+
+**둘째, DEVengers 조직에 바라는 아이디어를 받습니다.** 댓글로 제안하면 글쓴이가 조직 페이지에 반영해 보겠다고 했습니다.
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*

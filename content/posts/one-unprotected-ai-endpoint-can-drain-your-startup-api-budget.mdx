@@ -1,0 +1,101 @@
+﻿---
+title: "보호 안 된 AI 엔드포인트 하나가 하룻밤 새 스타트업 API 예산을 바닥낸다"
+description: "요청 수만 세는 레이트 리미터는 LLM 엔드포인트의 비용을 막지 못합니다. 10번 요청으로 16만 토큰이 나간 테스트와 AI 비용을 묶어두는 4단계 방어법을 정리했습니다."
+date: "2026-12-01"
+published_at: "2026-12-08"
+slug: "one-unprotected-ai-endpoint-can-drain-your-startup-api-budget"
+category: "news"
+tags: []
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fxjq6skey45p80ak27kvq.jpg"
+coverAlt: "One Unprotected AI Endpoint Can Drain Your Startup's API Budget Overnight"
+source_id: "devto-5147006"
+source_url: "https://dev.to/startupcafe/one-unprotected-ai-endpoint-can-drain-your-startups-api-budget-overnight-nhj"
+source_title: "One Unprotected AI Endpoint Can Drain Your Startup's API Budget Overnight"
+source_author: "𝗝𝗼𝗵𝗻"
+source_published: "2026-12-01"
+---
+
+<LinkCard url="https://dev.to/startupcafe/one-unprotected-ai-endpoint-can-drain-your-startups-api-budget-overnight-nhj" author="𝗝𝗼𝗵𝗻" date="2026-12-01" />
+
+## 개요
+
+작성자는 프로토타입 `/api/summarize` 라우트 앞에 IP 기준 분당 20회짜리 레이트 리미터를 달아두고 API 크레딧은 안전하다고 생각했습니다. 확인 삼아 IP 하나로 30초 동안 요청 10개만 보내봤습니다. 10개 모두 `200 OK`가 떨어졌고 리미터는 한 번도 걸리지 않았는데, 토큰은 **16만 개**가 빠져나갔습니다.
+
+고장 난 클라이언트 루프나 스크래퍼 하나가 허용치인 분당 20회로 같은 패턴을 한 시간만 반복해도 요청 1,200건, 토큰 약 **1,920만 개**가 나갑니다. 다음 날 아침 노트북을 열기도 전에 벌어지는 일입니다.
+
+## 요청 수로는 비용을 막을 수 없다
+
+MVP나 마이크로 SaaS를 만들 때는 빨리 내보내는 게 먼저입니다. 흔한 방식은 이렇습니다. LLM 호출을 백엔드 라우트 뒤에 감추고, IP 기준 레이트 리미터(예: 분당 20회)를 걸고, 출시합니다.
+
+일반 CRUD 엔드포인트라면 이 방식으로 충분합니다. `GET /api/projects` 한 번에 드는 연산량은 다음 호출과 거의 같기 때문입니다. 그런데 생성형 AI 엔드포인트에서는 **요청 횟수와 비용이 거의 상관없습니다**.
+
+![Analytics dashboard displaying usage metrics and charts](https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80)
+
+보통 사용자는 50단어짜리 프롬프트를 보내고 150단어 정도 답을 받습니다. 반면 악의적인 사용자, 혹은 타임아웃 때마다 재시도하는 버그 있는 프론트엔드는 같은 엔드포인트에 입력 토큰 12,000개를 밀어 넣고 답변을 최대한 길게 쓰라고 시킬 수 있습니다. 출력 토큰 단가는 보통 입력 토큰의 몇 배라서, 제한 없는 호출 한 번이 정상 호출 수백 번만큼 돈을 씁니다.
+
+[OWASP Top 10 for LLM Applications(LLM10: Unbounded Consumption)](https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/)도 바로 이 문제를 다룹니다. 흔히 **DoW(Denial of Wallet)** 라고 부르는데, OWASP는 이를 AI 기반 앱의 재정과 가용성을 위협하는 핵심 위험으로 꼽았습니다.
+
+## 사용자가 떠나도 요금은 계속 나간다
+
+입력 크기는 새는 구멍의 절반일 뿐입니다. 비용을 키우는 두 번째 원인은 클라이언트가 요청 도중에 연결을 끊을 때 생깁니다.
+
+스트리밍이나 오래 걸리는 AI 라우트에서는 보통 이런 일이 벌어집니다.
+
+1. 사용자가 프롬프트를 보낸 뒤 3초 만에 답답해서 새로고침하거나, 봇이 연결을 일찍 닫습니다.
+2. 서버 핸들러는 끊긴 클라이언트 소켓을 신경 쓰지 않습니다.
+3. LLM 제공사로 나간 요청은 끝날 때까지 토큰을 계속 생성하고, 아무도 읽지 않은 토큰까지 전부 청구됩니다.
+
+입력 길이 제한 없음, 출력 상한 없음, 버려진 업스트림 요청. 이 셋이 겹치면 무료 데모 페이지가 열린 지갑이 되어버립니다.
+
+## 토큰 상한을 걸고 버려진 요청은 끊는다
+
+엔터프라이즈급 API 게이트웨이까지 필요하지는 않습니다. 작성자는 요청이 LLM 제공사에 닿기 전에 라우트 핸들러 안에서 세 가지를 강제합니다. 엄격한 입력 크기 제한, 명시적인 출력 토큰 상한, 그리고 Web [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) API로 취소 신호를 넘기는 것입니다.
+
+```ts
+const MAX_INPUT_CHARS = 8_000; // ~2,000 tokens
+const MAX_OUTPUT_TOKENS = 500;
+
+export async function POST(req: Request) {
+  const { prompt } = await req.json();
+  if (typeof prompt !== "string" || prompt.length > MAX_INPUT_CHARS) {
+    return Response.json({ error: "Input exceeds limit" }, { status: 413 });
+  }
+
+  const controller = new AbortController();
+  req.signal.addEventListener("abort", () => controller.abort());
+
+  const upstream = await fetch(process.env.LLM_API_URL!, {
+    method: "POST",
+    signal: controller.signal,
+    headers: { Authorization: `Bearer ${process.env.LLM_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model: "your-model-id", input: prompt, max_output_tokens: MAX_OUTPUT_TOKENS }),
+  });
+
+  return new Response(upstream.body, { status: upstream.status });
+}
+```
+
+너무 긴 문자열을 토큰화 전에 걸러내면 거대한 페이로드에 CPU를 낭비하지 않습니다. `max_output_tokens`(제공사 SDK에 따라 `max_tokens`)를 지정하면 호출에서 가장 비싼 부분에 확실한 천장이 생깁니다. `req.signal`을 넘겨두면 사용자가 탭을 닫는 순간 업스트림 생성도 바로 멈춥니다.
+
+![Developer writing backend code on a dark-mode editor](https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&q=80&w=600)
+
+## 출시 전 AI 비용 점검 목록
+
+작성자는 AI 엔드포인트를 외부에 공개하기 전에 네 가지를 꼭 확인합니다.
+
+- **분당 요청 수(RPM)만 보지 말고 토큰 예산을 건다.** 요청 수와 함께 사용자별·세션별 토큰 사용량을 추적하고, 입력 길이와 최대 출력 토큰은 백엔드에서 제한합니다. 클라이언트가 보낸 파라미터는 믿지 않습니다.
+- **취소 신호를 전달한다.** `req.signal`을 업스트림 `fetch`나 제공사 SDK 호출에 연결해서, 연결이 끊긴 클라이언트의 토큰 생성이 즉시 멈추게 합니다.
+- **제공사 한도를 이해하고 지출 상한을 정한다.** [OpenAI API Rate Limits Guide](https://developers.openai.com/api/docs/guides/rate-limits)에 나와 있듯 제공사 한도는 최종 사용자 단위가 아니라 조직이나 프로젝트 단위로 걸립니다. 그러니 결제 대시보드에서 월 지출 상한과 이메일 알림을 반드시 설정해 둡니다.
+- **비싼 모델은 인증 뒤에 둔다.** 플래그십 추론 모델을 비로그인 랜딩 페이지 데모에 노출하지 않습니다. 공개 체험 위젯에는 작고 싼 모델을 쓰고, 전체 기능은 인증된 계정에만 엽니다.
+
+## 정리
+
+요청 수 기반 레이트 리밋은 서버 CPU를 지켜줄 뿐, API 지갑을 지켜주지는 않습니다. 작성자는 모든 AI 엔드포인트를 미터기가 달린 금융 거래처럼 다루라고 말합니다. 입력 제한, 출력 상한, 취소 신호 전달, 제공사 지출 한도까지 연결하는 데 30분이 채 걸리지 않고, 이것만으로 초기 프로젝트를 무너뜨릴 만한 하룻밤 청구서를 막을 수 있다는 것입니다.
+
+작성자는 글 말미에 독자들에게 직접 겪은 예상 밖의 API 청구서나 악용 패턴이 있었는지 묻고 있습니다.
+
+작성자 GitHub: [johnnylemonny](https://github.com/johnnylemonny)
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*

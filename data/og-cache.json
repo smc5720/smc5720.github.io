@@ -23,6 +23,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-09-05"
   },
+  "https://blog.mlh.com/the-latent-heat-of-developer-tools-529b": {
+    "ok": true,
+    "title": "The latent heat of developer tools",
+    "description": "Switching out parts in your developer stack can be expensive. Sure, agentic coding makes it faster...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F8rrrow81nmaiwjx3gtcm.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-08"
+  },
   "https://dev.2o/dannwaneri/my-grandmother-ran-ajo-i-built-the-version-where-the-pot-cant-walk-away-5gkn": {
     "ok": false,
     "title": "",
@@ -1030,6 +1038,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fhdxi774ekv5blvah5r4x.jpeg",
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
+  },
+  "https://dev.to/devengers/devengers-pushing-to-the-theoretical-limits-with-exclusive-early-access-organization-features-on-m55": {
+    "ok": true,
+    "title": "DEVengers Pushing to the Theoretical Limits with Exclusive Early Access Organization Features on DEV!",
+    "description": "Hello everyone!  Some of you may already seen the message of the status of our...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F56pz7jx3wos52f74f9z7.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-08"
   },
   "https://dev.to/devengers/devengers-weekly-1-the-mcp-reality-check-career-moats-and-25-weeks-on-the-radar-23ec": {
     "ok": true,
@@ -2575,6 +2591,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-12-06"
   },
+  "https://dev.to/hemapriya_kanagala/dev-pet-corner-9-show-us-your-pets-pn9": {
+    "ok": true,
+    "title": "🐾 DEV Pet Corner #9: Show Us Your Pets!",
+    "description": "TL;DR  DEV Pet Corner is back for another Sunday! It's a weekly series where we take a little break...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F9ezoqikvw38zr78uvjr5.jpeg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-08"
+  },
   "https://dev.to/hemapriya_kanagala/dev-wrapped-2026-a-little-year-end-surprise-for-our-community-16la": {
     "ok": true,
     "title": "DEV Wrapped 2026: A Little Year-End Surprise for Our Community ❤️",
@@ -3567,6 +3591,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-25"
   },
+  "https://dev.to/necoz/i-wanted-to-build-something-using-ai-so-i-made-a-ninja-game-that-learns-from-you-2dpn": {
+    "ok": true,
+    "title": "I Wanted to Build Something Using AI... So I Made a Ninja Game That Learns From You",
+    "description": "Yo Developers!!  So, a few days ago, I was thinking about building something using AI.  I didn't want...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fbgjlcuoz7kfmdwob952c.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-08"
+  },
   "https://dev.to/necoz/is-kit-reached-200-stars-its-no-longer-just-my-project-4l5f": {
     "ok": true,
     "title": "is-kit Reached 200 Stars ⭐🎉 It's No Longer Just My Project!",
@@ -4150,6 +4182,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Ffn2bap24tpblln2m2yzv.png",
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
+  },
+  "https://dev.to/startupcafe/one-unprotected-ai-endpoint-can-drain-your-startups-api-budget-overnight-nhj": {
+    "ok": true,
+    "title": "One Unprotected AI Endpoint Can Drain Your Startup's API Budget Overnight",
+    "description": "Why standard request-based rate limiting fails for LLM endpoints, how a 10-request test exposed the gap, and a 4-step defense to cap your AI costs.",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fxjq6skey45p80ak27kvq.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-08"
   },
   "https://dev.to/stokry/its-live-tollere-is-on-the-app-store-581o": {
     "ok": true,
