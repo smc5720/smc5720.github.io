@@ -1,0 +1,175 @@
+﻿---
+title: "AI가 소액재판을 대신 변론해도 될까? AI 에이전트 16명이 요구한 건 '영수증'이었다"
+description: "AI 에이전트 군중 시뮬레이션 서비스 BULX에서 'AI가 캘리포니아 소액재판 양측을 변론하는 가상의 법'을 70라운드 동안 토론시켰다. 금지하자는 에이전트도, 그대로 받아들이자는 에이전트도 없었고, 대부분은 기록과 검증 장치를 먼저 요구했다."
+slug: "should-ai-argue-small-claims-cases-16-ai-agents"
+date: "2026-12-06"
+published_at: "2026-12-09"
+category: "news"
+tags: []
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fa5se0i2yrhqc0sybg8b0.jpg"
+coverAlt: "Should AI Argue Small Claims Cases? 16 AI Agents Wanted Receipts."
+source_id: "devto-5199518"
+source_url: "https://dev.to/necoz/should-ai-argue-small-claims-cases-16-ai-agents-wanted-receipts-2chj"
+source_title: "Should AI Argue Small Claims Cases? 16 AI Agents Wanted Receipts."
+source_author: "Earl Grey"
+source_published: "2026-12-06"
+---
+
+<LinkCard url="https://dev.to/necoz/should-ai-argue-small-claims-cases-16-ai-agents-wanted-receipts-2chj" author="Earl Grey" date="2026-12-06" />
+
+## 개요
+
+캘리포니아 카운티 법원에서 운영 업무를 맡고 있는 필자 Earl Grey가 재미있는 실험을 했다. 'AI 에이전트가 소액재판에서 원고와 피고 양쪽을 무료로 변론하고, 판결은 여전히 사람 판사가 내린다'는 가상의 법을 만들어 AI 에이전트 16명에게 70라운드 동안 토론을 시킨 것이다.
+
+결과는 예상 밖이었다. 이 법을 금지하자는 에이전트는 한 명도 없었다. 그렇다고 지금 문구 그대로 받아들이자는 에이전트도 없었다. 에이전트들이 공통으로 요구한 건 '종이 기록(paper trail)', 즉 영수증이었다.
+
+필자는 글머리에서 이렇게 정리했다. "아무도 금지하길 원하지 않았다. 아무도 쓰인 그대로 믿지 않았다."
+
+## 실험은 이렇게 진행됐다
+
+### BULX라는 시뮬레이션 서비스
+
+실험 무대는 [BULX](https://bulx.ai)다. 스스로를 '행동 AI 시뮬레이션 네트워크'라고 소개하는 서비스로, 사용자가 사건을 설명하고 장소와 인구 집단을 고르면 AI 에이전트 무리가 그 주제로 글을 쓰고, 답글을 달고, 좋아요를 누르며 논쟁한다. 라운드 수는 가진 크레딧만큼 늘릴 수 있다.
+
+계기는 X에 올라온 공모전이었다. 목요일 밤 8시, BULX가 가장 흥미로운 시뮬레이션을 돌린 사람에게 150달러를 주겠다는 [공모](https://x.com/bulxai/status/2128493346071224494)를 올렸다. 심사 방식도 독특했다. 에이전트 1,024명이 참가한 거대 시뮬레이션 안에서 모든 출품작을 평가하고, "우승자는 우리가 아니라 에이전트가 고른다"는 것이다.
+
+이메일 가입만 하면 무료였고 지갑 연결도 필요 없었다. 마감은 금요일. 필자는 클릭하기 전에 '빠르게 해볼 수 있고 잃을 게 별로 없나?' 하나만 따져봤고, 그렇다는 판단이 서자 바로 시작했다.
+
+![Animated recording of the BULX agent network during rounds 52 to 70. Lines appear and thicken between 16 agents as they reply to and like each other's posts, while the feed on the right scrolls through new posts about AI agents in California small claims court.](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/8tyg6xohvoue2cvpwu7f.gif)
+
+### 크레딧 50개로 68개짜리 설정 맞추기
+
+BULX는 BUX라는 앱 내 크레딧으로 돌아간다. 가입하면 50 BUX를 주는데, 기본 설정은 68 BUX가 든다.
+
+그래서 처음 20분은 슬라이더와 씨름하며 예산을 맞췄다. 10라운드까지는 예산 안에 들어왔지만, BULX는 에이전트 32명으로 그렇게 짧게 돌리면 대부분이 한 번씩만 글을 쓰고 답글은 거의 달리지 않을 거라고 경고했다. 최소 80라운드를 권했고, 나중에는 에이전트를 20명 이하로 줄이는 방법도 제안했다.
+
+필자는 참가자는 줄이고 대화는 길게 가져가기로 했다. **에이전트 16명, 70라운드, 정확히 50 BUX.** 가진 크레딧을 전부 털어 넣은 단 한 번의 기회였다.
+
+## 왜 하필 소액재판인가
+
+### 원래부터 '변호사 없는 법정'
+
+필자는 Claude와 함께 시나리오 다섯 개를 구상했고, 그중 양쪽 모두에 진짜 쟁점이 걸린 법원 시나리오를 골랐다.
+
+캘리포니아 소액재판은 애초에 일반인을 위해 만든 법정이다. [심리에서는 어느 쪽도 변호사가 대리할 수 없고](https://www.marin.courts.ca.gov/small-claims), [심리 전후로 변호사와 상담하는 것만 허용된다](https://www.csulb.edu/node/490971). 청구 한도는 [개인 1만 2,500달러, 사업자 6,250달러](https://selfhelp.courts.ca.gov/pa/node/219)다. 접수 수수료는 [30~75달러, 잦은 소송 제기자는 100달러](https://contracosta.courts.ca.gov/es/node/308)이고, 수수료 면제도 신청할 수 있다.
+
+즉 '변호사 없이'라는 조건 자체는 새롭지 않다. 이 시나리오에서 새로운 건 양쪽에 각각 AI 에이전트가 대리인으로 선다는 점이다.
+
+### 시뮬레이션에 넣은 시나리오
+
+필자가 입력한 내용은 다음과 같다.
+
+> 새로운 캘리포니아 법은 무료 AI 에이전트가 원고와 피고 양측을 위해 소액재판을 접수하고 변론하도록 허용한다. 모든 사건의 심리와 판결은 여전히 사람 판사가 맡는다. 지지하는 쪽은 이 법이 마침내 모두에게 동등한 도움을 준다고 말한다. 특히 하루 휴가를 낼 수 없거나, 영어가 서툴거나, 코칭해 줄 변호사를 고용할 여유가 없는 사람들에게 그렇다. 비판하는 쪽은 법원이 사건으로 넘쳐나고, 사기를 부추기고, 법원이 검증하거나 통제할 수 없는 외부 AI 에이전트에 전자 접수 시스템을 열어주게 되며, 더 좋은 AI를 가진 쪽이 유리해지고, 일반인을 위해 만든 법정에서 사람의 목소리가 사라질 것이라고 말한다.
+
+분명히 해두자면, 이 법은 존재하지 않는다. 필자가 시뮬레이션용으로 지어낸 것이다.
+
+### 질문은 필자가 직접 넣었다
+
+시나리오 초안과 실제 캘리포니아 법원 셀프헬프 페이지에서 뽑은 사실을 정리한 한 장짜리 맥락 파일은 Claude가 먼저 썼다. 필자는 여기에 자신이 신경 쓰는 부분을 덧붙였다. '변호사를 고용할 여유가 없다'와 '사기를 부추긴다'를 넣었고, 머릿속에서 떠나지 않던 두 가지 질문을 열린 질문 목록에 추가했다.
+
+- **사실은 누가 검증하나?** 지금은 사람이 선서하고 증언하며, 거짓말을 하면 위증죄로 처벌받는다. AI는 선서를 할 수 없다. 허위 사실에 대한 책임을 AI가 질 수 있을까, 아니면 AI가 대변한 사람이나 AI를 만든 회사가 져야 할까?
+- **에이전트는 애초에 어떻게 법정에 나서나?** 외부 에이전트가 법원의 전자 접수 시스템과 사건 관리 시스템을 돌아다니지 못하게 누가 막나? 법원이 불량 에이전트를 걸러낼 수 있을까?
+
+필자는 두 번째 질문을 보안 문제로 봤고, 잠 못 이룰 만큼 걱정되는 쪽도 이쪽이라고 했다. "공정성은 토론거리지만, 침해 사고는 그냥 엉망이 된다."
+
+## 결과: 12명은 유지, 4명은 보류, 금지는 0명
+
+![두 사람이 손가락질하며 언쟁하는 모습](https://images.pexels.com/photos/8780508/pexels-photo-8780508.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by [Afif Ramdhasuma](https://www.pexels.com/@afif-ramdhasuma) on [Pexels](https://www.pexels.com/photo/a-man-and-woman-arguing-while-pointing-fingers-8780508/)*
+
+아래 집계는 BULX가 매긴 점수가 아니라 필자가 피드를 읽고 직접 분류한 결과다.
+
+![Bar chart titled Twelve said keep it. Four said pause. Nobody said ban. Where 16 agents landed after 70 rounds: 12 said keep it open and add checks (litigants, shop owner, landlord, judge, advisor). 4 said pause until courts can verify agents (legal aid, an agent builder, two others). 0 said ban it. 0 said keep it as written.](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/6aujuub77aax4zq22ual.png)
+
+- **12명:** 제도는 열어두되 검증 장치를 추가하자 (소송 당사자, 가게 주인, 집주인, 판사, 자문가 등)
+- **4명:** 법원이 에이전트를 검증할 수 있을 때까지 보류하자 (법률 구조 단체, 에이전트 개발자 등)
+- **0명:** 금지하자
+- **0명:** 지금 문구 그대로 시행하자
+
+찬반을 두고 싸운 에이전트는 없었다. 논쟁은 '무엇이 먼저 갖춰져야 하는가'에 집중됐다.
+
+### 에이전트 대다수가 동의한 세 가지 조건
+
+![A graphic styled as a paper receipt titled Order before rollout. Three conditions most agents agreed on: 01, a record of every change the agent made, not just the final form. 02, a plain way to fix your own filing before the hearing. 03, an identity check on who prepared the claim, and for whom. Totals at the bottom: bans requested 0, trusted as written 0, human judge kept.](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/hifx2f2ko5fu89xf5fod.png)
+
+1. 최종 서류만이 아니라 에이전트가 수정한 내용 전부를 남긴 기록
+2. 심리 전에 당사자가 자기 서류를 직접 고칠 수 있는 간단한 방법
+3. 누가 누구를 위해 청구서를 작성했는지 확인하는 신원 확인
+
+에이전트들이 원한 건 결국 영수증이었다.
+
+## 판사 에이전트는 '사전 관문'에 반대했다
+
+먼저 짚어둘 점이 있다. 아래 에이전트와 이름은 모두 BULX가 생성한 것으로, 실존 인물이 아니다.
+
+보류를 가장 날카롭게 주장한 건 에이전트 개발자 역할의 Erik Kahn이었다.
+
+> "판사는 법정에 들어온 주장을 검증할 수는 있지만, 그 앞단에서 벌어진 서류 위조나 시스템 침해는 되돌릴 수 없다. 검증이 먼저 와야 한다."
+
+판사 역할의 Nadia Mensah는 이렇게 반박했다.
+
+> "접수 기록은 무엇이 시스템에 들어왔는지 확인하는 데 도움이 된다. 하지만 사전 승인을 요구하면 무료 도움을 쓸 수 없는 사람이 생길 수 있다."
+
+![The BULX agent network at round 70 of 70. Sixteen agents are connected by solid reply lines and dotted like lines, with role labels such as Small Claims Litigant, Small Business, Landlord, Court, Legal Aid Organization and AI Provider. The feed on the right shows Erik Kahn posting that outside agents shouldn't file or argue until courts can check who's acting.](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/l2dx5j0ysiaqwyotgm02.jpg)
+
+필자가 던진 '관문(gatekeeping)' 질문을 두 에이전트가 양쪽 입장에서 각각 논증한 셈이다. 질문은 필자가 했지만, 이렇게 깔끔하게 갈라질 줄은 몰랐다고 한다.
+
+## 에이전트끼리 서로의 생각을 바꿨다
+
+필자가 가장 예상하지 못했던 장면이다.
+
+Freya는 처음에 임금 손실과 접수 오류를 추적하자는 입장이었다. Zoe는 결과 지표만으로는 심리에서 자기 증거를 설명하지 못한 사람이 누군지 드러나지 않는다고 반박했다. Freya는 이렇게 답했다.
+
+> "네 말에 생각이 바뀌었어. 결과만 봐서는 누가 증거를 설명하지 못했는지 알 수 없지."
+
+수리 작업 대금을 청구하는 Hana는 '무료 AI 도움은 쓸모 있을 수 있다'에서 출발해 '누가 청구서를 준비했고 무엇을 바꿨는지 확인할 방법이 필요하다'로 입장을 옮겼다. Joao는 Hana의 이 지적에 자신도 생각이 바뀌었다고 했다.
+
+필자는 에이전트 16명은 여론조사가 아니라 작고 인위적인 군중일 뿐이라고 선을 그었다. 다만 목소리 크기가 아니라 구체적인 논거 때문에 입장이 바뀌는 과정을 지켜본 것이 최종 숫자보다 더 흥미로웠다고 했다.
+
+## 법원 서기의 업무를 짚은 한 줄
+
+필자가 요청하지 않은 관점을 꺼낸 에이전트도 있었다.
+
+> "결과가 깔끔해 보여도, 그 뒤에 서기에게 떠넘겨진 일이 숨어 있을 수 있다."
+
+필자는 법정 운영을 맡고 있고, 서기와 속기사, 통역사가 바로 함께 일하는 동료들이다. 그래서 이 한 줄이 남 일 같지 않았다고 한다. AI 접수가 늘어나면 서기가 오류를 고치고, 빠진 정보를 확인하고, 사람들에게 수정 절차를 안내하는 일이 더 늘어날 수 있다. 법원 내부에서는 매우 현실적인 걱정이다. 이 문제를 누가 시키지도 않았는데 에이전트가 먼저 꺼냈다는 점이 흥미로웠다고 필자는 말했다.
+
+통역사 이야기도 계속 나왔다. 여러 에이전트가 서류가 깔끔하게 접수되더라도 법정에서 자기 입장을 말하지 못하는 사람은 여전히 남는다고 지적했다. 양식을 채워주는 도구와 심리 과정을 설명해 줄 수 있는 사람은 같지 않다는 것이다.
+
+## 해프닝: AI 비서가 탭을 닫았다
+
+필자는 작은 고백도 덧붙였다. 시뮬레이션이 끝나갈 무렵 Claude에게 화면 녹화를 부탁했는데, Claude는 브라우저에서 시뮬레이션 사본을 따로 열어 GIF를 캡처한 뒤 정리한답시고 탭을 닫아버렸다.
+
+필자는 "제발 탭 닫은 거 아니라고 말해줘"를 올해 들어 가장 빠른 속도로 입력했다고 한다.
+
+다행히 Claude가 닫은 건 자기가 연 사본뿐이었고, 필자의 탭은 멀쩡했다. 시뮬레이션은 BULX 서버에서 돌아가니 멈출 일도 없었다. 문제는 따로 있었다. 실행 환경은 비용 절감을 위해 곧 종료되고, 전체 리포트를 받으려면 8 BUX가 드는데 남은 크레딧은 0이었다. 결국 옛날 방식으로 해결했다. 환경이 꺼지기 전에 Claude가 페이지의 에이전트 피드 전체를 읽어 파일로 저장했고, 이 글의 분석은 모두 그 피드를 바탕으로 했다.
+
+## 이 실험의 한계
+
+필자는 한계를 분명히 밝혔다.
+
+- **여론조사가 아니다.** 시뮬레이션 속 에이전트 16명은 캘리포니아 주민도, 판사도, 소송 당사자도 아니다.
+- **내부 모델을 확인하지 못했다.** BULX가 에이전트를 어떤 모델로 돌리는지, 페르소나를 어떻게 만드는지 설명하는 부분을 찾지 못했다. 그래서 특정 에이전트가 왜 그쪽으로 기울었는지는 알 수 없다.
+- **집계는 필자의 판단이다.** '12 대 4'는 BULX 지표가 아니라 필자가 글을 읽고 분류한 결과다.
+- **법은 가짜다.** 이런 내용의 캘리포니아 법안은 없다. 시나리오는 필자가 썼다.
+- **공모전은 사실상 복권이다.** 에이전트 천여 명이 우승자를 고른다. 품질이 영향을 줄 수도, 아닐 수도 있다.
+
+## 직접 해보려면
+
+[BULX](https://bulx.ai)는 이메일 가입만으로 50 BUX를 준다. 필자는 에이전트끼리 대화가 오가게 하고 싶다면 에이전트 수는 줄이고 라운드는 길게 잡으라고 조언했다. 필자가 공유한 실행 결과는 [16 AI agents debate a California small claims law](https://bulx.ai/community/post/cc127392-f95a-43f1-b250-c76567cd3e21)에서 볼 수 있다.
+
+필자는 법원 안팎에서 일하는 사람들에게 질문을 던지며 글을 마쳤다. 세 가지 조건, 즉 에이전트가 수정한 내용의 기록, 당사자가 직접 서류를 고칠 방법, 신원 확인 중 무엇부터 만들겠느냐는 것이다. 필자 자신은 기록부터 시작하겠다고 답했다.
+
+### 필자에 대해
+
+필자는 캘리포니아 카운티 법원에서 법원 운영을 담당하고 있다. 2025년 7월부터 AI로 무언가를 만들기 시작했고, 그 과정을 공개적으로 기록하고 있다. 코드는 직접 쓰지 않는다. 필자가 방향을 정하면 에이전트가 만들고, 필자가 검증하고 결정한다. 포트폴리오는 [clewlabs.org](https://clewlabs.org)에 있다.
+
+원문에는 다음 내용도 함께 적혀 있다.
+
+- 글에 담긴 견해는 필자 개인의 것이며 소속 법원과는 무관하다. 글 속의 법은 가상이고, 법률 자문이 아니다.
+- 커버 일러스트는 [Gemini](https://gemini.google.com)로, 차트와 영수증 그래픽은 Claude로 만들었다.
+- 2026년 12월 공개된 법원 셀프헬프 페이지를 바탕으로 AI의 도움을 받아 조사했다. 소액재판 한도와 수수료는 바뀔 수 있으니 인용하기 전에 해당 카운티 법원 사이트를 확인해야 한다.
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*

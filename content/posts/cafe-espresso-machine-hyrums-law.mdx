@@ -1,0 +1,185 @@
+﻿---
+title: "카페가 에스프레소 머신을 바꿨더니 아무도 커피를 못 찾았다: 하이럼의 법칙 이야기"
+description: "문서에 없던 동작도 사용자가 많아지면 누군가는 반드시 거기에 기대게 됩니다. 가상의 카페 이야기로 하이럼의 법칙을 풀고, 이런 숨은 의존성을 관리하는 다섯 가지 습관을 코드와 함께 소개합니다."
+date: "2026-12-04"
+published_at: "2026-12-09"
+category: "news"
+tags: []
+slug: "cafe-espresso-machine-hyrums-law"
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fniwufvr84g2r576tqwrm.jpg"
+coverAlt: "The Café Replaced Its Espresso Machine. Then Nobody Could Find Their Coffee"
+source_id: "devto-5184648"
+source_url: "https://dev.to/thethirdcup/the-cafe-replaced-its-espresso-machine-then-nobody-could-find-their-coffee-1j9k"
+source_title: "The Café Replaced Its Espresso Machine. Then Nobody Could Find Their Coffee"
+source_author: "Shubhra Pokhariya"
+source_published: "2026-12-04"
+---
+
+<LinkCard url="https://dev.to/thethirdcup/the-cafe-replaced-its-espresso-machine-then-nobody-could-find-their-coffee-1j9k" author="Shubhra Pokhariya" date="2026-12-04" />
+
+## 개요
+
+API를 쓰는 사람이 충분히 많아지면 문서에 뭐라고 적혀 있든 상관없어집니다. 겉으로 드러나는 동작이라면 누군가는 반드시 거기에 기대게 됩니다. 이 현상을 **하이럼의 법칙(Hyrum's Law)**이라고 부릅니다.
+
+개발자 Shubhra Pokhariya는 이 법칙을 가상의 카페 이야기로 풀어냈습니다. 고장 난 에스프레소 머신의 '꽥' 소리가 어쩌다 손님 호출 시스템이 됐고, 새 머신으로 바꾸자 카페가 엉망이 됐다는 이야기입니다. 글 후반부에서는 이런 숨은 의존성을 미리 찾아내고 안전하게 걷어내는 다섯 가지 습관을 파이썬 코드와 함께 소개합니다.
+
+## 꽥 소리로 돌아가던 카페
+
+이 카페의 에스프레소 머신 이름은 제럴드(Gerald)였습니다. 버튼 하나만 누르면 원두를 갈고, 추출하고, 우유 스팀까지 알아서 끝내는 전자동 머신입니다. 그런데 제럴드에게는 문제가 하나 있었습니다.
+
+음료를 다 만들 때마다 안쪽의 낡은 밸브에서 '꽥' 소리가 났습니다. 서류 작성을 요구받은 거위처럼 크고, 축축하고, 기분 나쁜 소리였습니다. 설명서에는 없는 동작이었고, 기사는 고장이니 언젠가 고쳐 주겠다고만 했습니다.
+
+단골들은 일주일 만에 눈치챘습니다. *꽥 소리가 나면 내 음료가 나온 거다.* 누가 공지한 것도, 안내문을 붙인 것도 아니었습니다. 그런데 한 달쯤 지나자 카페 전체가 이 소리로 돌아갔습니다. 꽥 소리가 나면 손님들이 카운터로 와서 컵을 들고 돌아갔습니다. 번호표도, 이름 부르기도, 진동벨도 없었습니다. 순전히 우연으로 만들어진, 사용률 100%짜리 알림 시스템이었습니다.
+
+필자는 이 카페가 지어낸 이야기라고 밝힙니다. 하지만 이 패턴은 실제로 존재하고, 이름도 있으며, 읽는 사람 대부분이 한 번쯤 직접 일으켜 봤을 거라고 말합니다.
+
+![High angle shot of a cup of coffee](https://images.pexels.com/photos/12039010/pexels-photo-12039010.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by [onehundredseventyfive .](https://www.pexels.com/photo/high-angle-shot-of-a-cup-of-coffee-12039010/) on [Pexels](https://www.pexels.com/photo/high-angle-shot-of-a-cup-of-coffee-12039010/)*
+
+## 더 좋은 머신을 들였을 뿐인데
+
+사장은 새 머신을 샀습니다. 조용하고 빠르고, 사양표만 보면 제럴드가 초라해 보일 정도였습니다. 예열이 빨라졌고, 맛은 고르게 나왔고, 물도 덜 썼습니다. 문서에 적힌 동작은 하나같이 나아졌습니다. 다만 꽥 소리는 나지 않았습니다. 사장은 인수 점검표의 항목을 모두 체크하고 흡족하게 퇴근했습니다.
+
+월요일 아침, 카운터 앞에는 열두 명이 서로 어깨 너머로 고개를 내밀며 바리스타에게 "이거 제 거예요?"라고 묻고 있었습니다.
+
+플랫화이트 한 잔은 픽업대에서 6분 동안 식어 갔습니다. 주문한 손님은 겨우 두 발짝 떨어진 곳에 서 있었는데, 음료가 나왔다고 알려 주는 게 아무것도 없었기 때문입니다. 누군가 새 머신이 고장 났냐고 물었습니다. 고장은 아니었습니다. 완벽하게 작동하고 있었고, 바로 그게 문제였습니다.
+
+수요일이 되자 데니스라는 단골이 스스로 꽥 소리 역할을 맡았습니다. 창가 자리에 앉아 있다가 음료가 나올 때마다 "꽥!" 하고 외쳤습니다. 손님들은 음료를 찾아갔고 줄도 다시 줄어들었습니다.
+
+데니스에게 돈을 주는 사람은 없었습니다. 필자의 표현을 빌리면 데니스는 "라테를 즐기는 호환성 레이어(compatibility layer)"였고, 그 건물에서 가장 중요한 엔지니어였습니다.
+
+사장은 그제야 자신이 무엇을 배포했는지 깨달았습니다. 기능 하나를 없앤 겁니다. 그게 기능인 줄 몰랐을 뿐입니다. 어떤 목록에도 올라간 적이 없었으니까요.
+
+## 하이럼의 법칙이란
+
+구글의 소프트웨어 엔지니어 하이럼 라이트(Hyrum Wright)는 한 가지 사실을 발견했습니다. 인터페이스를 쓰는 사람이 충분히 많아지면 문서가 무엇을 약속하는지는 더 이상 중요하지 않습니다. 관찰할 수 있는 동작이라면 어딘가의 누군가가 반드시 거기에 의존합니다. 이 관찰에 이름을 붙인 사람은 동료인 타이터스 윈터스(Titus Winters)이고, 『Software Engineering at Google』에도 실려 있습니다. 원래 문장은 [hyrumslaw.com](https://www.hyrumslaw.com)에서 볼 수 있고, 개발자라면 한 번쯤 주고받았을 [xkcd 만화](https://xkcd.com/1172/)도 있습니다.
+
+![Users depend on what you never promised, illustrating the central idea behind Hyrum's Law](https://lfekpouqwpiysgtdelwd.supabase.co/storage/v1/object/public/public-assets/blog-images/inline-statement-users-depend-on-what-you-never-promised.png)
+
+제럴드의 꽥 소리는 겉으로 드러났고, 약속된 적이 없었고, 카페 운영을 통째로 떠받치고 있었습니다. 필자는 여러분의 소프트웨어에도 이런 꽥 소리가 있다며 예를 듭니다.
+
+- 순서를 보장하지 않는다고 문서에 적은 엔드포인트가 실제로 돌려주는 결과 순서
+- 에러 메시지의 정확한 문구 (지금도 누군가의 정규식이 그 문장을 읽고 있습니다)
+- 가격을 숫자 `4.5`가 아니라 문자열 `"4.50"`으로 돌려주는 것
+- 응답 시간. 엔드포인트가 느린 덕분에 다른 작업이 먼저 끝나서, 그래서 겨우 돌아가는 누군가의 크론 잡이 있을 수 있습니다
+- 특이한 엣지 케이스 하나에서 돌려주는 상태 코드
+- 누군가의 브라우저 확장 프로그램이 찾고 있는 버튼의 CSS 클래스
+
+이 중 문서화된 계약에 들어 있는 것은 하나도 없습니다. 그래도 사람들은 전부 여기에 의존합니다.
+
+![Diagram showing how an observable software quirk becomes a repeated behaviour and eventually an implicit dependency](https://lfekpouqwpiysgtdelwd.supabase.co/storage/v1/object/public/public-assets/blog-images/inline-diagram-quirk-to-dependency-dark.png)
+
+## 큰 조직에도 제럴드가 있다
+
+**Go.** Go 1 이전에는 맵 순회 순서가 정의돼 있지 않았고, 실제로도 하드웨어 플랫폼마다 달랐습니다. 그런데도 개발자들은 눈에 보이는 순서에 기대기 시작했습니다. [Go 1 릴리스 노트](https://go.dev/doc/go1)에 따르면 그 결과 어떤 테스트는 한 기기에서 통과하고 다른 기기에서 실패했습니다. 그래서 Go 1은 같은 맵을 두 번 순회해도 순서가 달라지도록 일부러 예측할 수 없게 만들었습니다. 순서에 기대는 코드가 늦게가 아니라 일찍 깨지도록 한 겁니다. Go 팀은 제럴드의 꽥 소리에 기대기 훨씬 어렵게 만든 셈입니다.
+
+**엑셀.** 로터스 1-2-3은 1900년을 윤년으로 처리했지만, 실제로는 윤년이 아닙니다. 마이크로소프트는 엑셀을 만들 때 로터스 스프레드시트를 불러와도 날짜가 똑같이 나오도록 이 실수까지 그대로 따라 했습니다. 엑셀은 지금도 1900년 2월 29일을 입력값으로 받습니다. [마이크로소프트 지원 페이지](https://learn.microsoft.com/en-us/troubleshoot/microsoft-365-apps/excel/wrongly-assumes-1900-is-leap-year)는 기술적으로 고칠 수는 있지만 얻는 것보다 비용이 크다고 판단한다고 설명합니다. 1900년 3월 1일 이전 날짜에서는 `WEEKDAY` 함수가 틀린 값을 돌려준다는 점도 밝혀 두었습니다. 40년 넘게 이어진 버그 호환(bug-for-bug compatibility)입니다. 필자는 엑셀을 "단골들이 아침 일과를 그 소리에 맞춰 버려서 고장 난 밸브를 그냥 둔 카페"에 비유합니다.
+
+## 꽥 소리를 막을 순 없지만 대가는 줄일 수 있다
+
+필자는 사장의 끔찍한 월요일을 막을 수 있었던 다섯 가지 습관을 소개합니다. 코드는 그대로 복사해서 바로 돌려 볼 수 있습니다.
+
+### 1. 꽥 소리 점검 (The Honk Audit)
+
+제럴드를 내보내기 전에 누군가 아침 한나절 동안 노트를 들고 카페에 서서, 아무도 시키지 않았는데 손님들이 하는 행동을 적어 두었어야 했습니다. API에도 똑같이 하면 됩니다. 실제 응답 하나를 놓고, 약속하지 않았는데 내주고 있는 게 무엇인지 따져 보는 겁니다. 처음 보는 사람의 눈으로 읽어야 하고, 정규식을 들고 원한까지 품은 사람이라면 더 좋습니다. 필드 순서, 숫자 형식, 공백, 헤더 대소문자, 정렬 순서, 에러 문구까지. 이 하나하나가 모두 제럴드가 될 수 있습니다.
+
+### 2. 골든 테스트 (The Golden Test)
+
+특성화 테스트(characterization test)는 코드가 지금 실제로 하는 일을 기록합니다. 골든 마스터(또는 승인) 테스트는 그런 동작을 붙잡아 두는 방법 중 하나입니다. 출력을 저장해 두고, 이후 출력을 거기에 비교합니다. 꽥 소리 점검 때 적은 노트를 코드로 옮긴 셈입니다. 쓸모가 있을까 싶을 만큼 단순해 보입니다.
+
+```python
+import json
+
+def render_order(order):
+    return json.dumps({
+        "id": order["id"],
+        "status": order["status"],
+        "total": order["total"],
+    })
+
+def test_order_json_is_exactly_what_clients_have_always_seen():
+    # "4.50" is a string. Somewhere, a spreadsheet is relying on that.
+    order = {"id": 7, "status": "ready", "total": "4.50"}
+    assert render_order(order) == '{"id": 7, "status": "ready", "total": "4.50"}'
+```
+
+![Golden test comparison showing the string value "4.50" versus the numeric value 4.5](https://lfekpouqwpiysgtdelwd.supabase.co/storage/v1/object/public/public-assets/blog-images/inline-golden-test-string-vs-number.png)
+
+이제 누군가 코드를 정리하겠다며 `total`을 제대로 된 숫자로 바꾸는 PR을 올렸다고 해 봅시다. 출력은 `4.5`가 되고 테스트는 빨갛게 실패합니다. 리뷰어는 멈춰서 가장 중요한 질문을 던져야 합니다. *이걸 누가 파싱하고 있지?* 필자는 이렇게 멈추게 만드는 것이 핵심이라고 말합니다. 테스트는 변경을 금지하지 않고, 변경이 슬쩍 끼어들지 못하게 막을 뿐입니다. 이 특이한 동작에 기대는 사람이 아무도 없다고 확인되면 그때 의도적으로 테스트를 없애면 됩니다.
+
+### 3. 셔플 (The Shuffle)
+
+Go가 쓴 방법입니다. 카페로 치면 아무도 그 소리를 기다리지 못하게 아무 때나 꽥 소리를 내는 머신입니다. 문서에 목록 순서를 보장하지 않는다고 적었다면, 운 좋게 맞아떨어지는 순서를 내주지 말라는 겁니다.
+
+```python
+import os
+import random
+
+def ready_orders(rows):
+    rows = list(rows)
+    if os.environ.get("APP_ENV") != "production":
+        random.shuffle(rows)  # the docs promise no order, so don't provide one
+    return rows
+```
+
+개발 환경과 CI에서 순서를 섞으면 특정 순서를 가정한 코드를 고객에게 닿기 전에 찾아낼 수 있습니다. 프로덕션에서는 순서를 건드리지 않고, 입력 리스트 자체도 바꾸지 않습니다. 한계도 있습니다. 외부 파트너는 여러분의 테스트 모드를 돌리지 않습니다. 그들에게 이 방법은 문제를 감지하는 도구일 뿐, 막아 주는 방패는 아닙니다. Go는 프로덕션에서도 순서를 예측할 수 없게 유지하는데, 필자는 이를 훨씬 과감한 선택이라고 평가합니다.
+
+주의할 점이 하나 더 있습니다. 무작위로 섞으면 숨어 있던 순서 의존성이 '가끔 실패하는(flaky)' 테스트처럼 보일 수 있습니다. 그러니 재현할 수 있게 만들어야 합니다. pytest를 쓴다면 [pytest-randomly](https://github.com/pytest-dev/pytest-randomly) 플러그인이 실행할 때마다 기본 시드를 출력하고, 이 시드에서 테스트별로 반복 가능한 시드를 뽑아냅니다. 셔플 때문에 테스트가 실패했다면 `pytest --randomly-seed=<printed-seed>`로 같은 실행을 다시 돌려 볼 수 있습니다.
+
+### 4. 일몰 예고 (The Sunset)
+
+어떤 동작을 없애야 한다면 어느 화요일에 갑자기 사라지게 해서는 안 됩니다. 제럴드도 한 달 전에 문에 안내문을 붙여 줬어야 했습니다. *제럴드는 30일에 은퇴합니다. 앞으로는 이렇게 음료가 나왔음을 알려 드립니다.* HTTP에는 이런 안내문 역할을 하는 헤더가 두 개 있습니다. 2025년에 발행된 `Deprecation`([RFC 9745](https://www.rfc-editor.org/rfc/rfc9745.html))과 `Sunset`([RFC 8594](https://www.rfc-editor.org/rfc/rfc8594))입니다. 아래는 두 헤더를 함께 만들어 주는 작은 헬퍼 함수입니다.
+
+```python
+from datetime import datetime, timezone
+from email.utils import format_datetime
+
+def deprecation_headers(deprecated_at, sunset_at, doc_url):
+    for moment in (deprecated_at, sunset_at):
+        if moment.utcoffset() is None:
+            raise ValueError("use timezone-aware datetimes")
+    deprecated_at = deprecated_at.astimezone(timezone.utc)
+    sunset_at = sunset_at.astimezone(timezone.utc)
+    if sunset_at < deprecated_at:
+        raise ValueError("sunset can't come before deprecation")
+    return {
+        "Deprecation": f"@{int(deprecated_at.timestamp())}",
+        "Sunset": format_datetime(sunset_at, usegmt=True),
+        "Link": f'<{doc_url}>; rel="deprecation"; type="text/html"',
+    }
+
+headers = deprecation_headers(
+    datetime(2026, 12, 3, tzinfo=timezone.utc),
+    datetime(2027, 6, 30, 23, 59, 59, tzinfo=timezone.utc),
+    "https://example.com/docs/order-total-is-becoming-a-number",
+)
+# Deprecation: @1796256000
+# Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+```
+
+첫 번째 헤더에는 지원 중단 날짜를 유닉스 타임스탬프로, 두 번째 헤더에는 종료 날짜를 일반 HTTP 날짜 형식으로 담습니다. 링크는 무엇을 해야 하는지 설명하는 페이지를 가리킵니다. RFC 9745는 종료일이 지원 중단일보다 앞설 수 없다고 정하고 있어서, 함수도 그런 조합은 만들지 않습니다. 시간대 정보가 없는 datetime은 거부하고, 다른 시간대는 이 헤더들이 요구하는 UTC로 바꿉니다. 다만 `Sunset`은 예고일 뿐 차단 스위치가 아닙니다. RFC 8594는 클라이언트가 이 헤더를 보장이 아닌 힌트로 받아들여야 한다고 적고 있습니다.
+
+헤더는 클라이언트가 실제로 반응해야 의미가 있는데, 반응하지 않는 클라이언트가 많습니다. 그래서 필자는 예전 경로로 들어오는 요청마다 고정된 클라이언트 식별자를 로그로 남기고, 이 로그를 클라이언트별로 집계하라고 권합니다. 원시 클라이언트 ID를 메트릭 레이블로 쓰는 건 피해야 합니다. 서로 다른 값이 수천 개 생기면 메트릭 비용이 크게 늘어납니다. 이렇게 하면 누가 아직 그 요청을 보내는지, 그래서 누구에게 메일을 보내야 하는지 알 수 있습니다. 경고를 봤는지까지는 알 수 없지만요.
+
+더 나아가 예전 동작을 정해진 시간에 몇 분씩 꺼 두는 팀도 있습니다. 이른바 '브라운아웃(brownout)'입니다. 아직 그 동작에 기대는 사람이 마지막 날이 아니라 미리 고객지원 메일함에 나타나게 하려는 겁니다. 카페로 치면 금요일에 10분쯤 꽥 소리를 끄고 누가 어리둥절하게 서 있는지 지켜보는 셈입니다.
+
+### 5. 진동벨 (The Buzzer)
+
+카페는 끝내 제럴드의 꽥 소리를 되찾지 못했습니다. 데니스가 일주일을 버텨 준 뒤, 사장은 저렴한 주문 진동벨을 들였습니다. 이번에는 일부러 들여놓은, 문서화된 기능이었고 배터리도 달려 있었습니다.
+
+여러분의 시스템에서 데니스를 발견한다면, 즉 아무도 적어 두지 않은 동작을 누군가 혼자 떠받치고 있다면, 그가 빠뜨린 계약을 문서로 써 주라고 필자는 말합니다. 꽥 소리에 이름을 붙이고, 테스트를 만들고, 문서에 한 줄 적어 두는 겁니다. 거위 모양 밸브보다 낭만은 덜해도, 월요일 아침을 망칠 가능성은 훨씬 낮습니다.
+
+![Close-up of espresso coffee with rich crema](https://images.pexels.com/photos/36192953/pexels-photo-36192953.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by [Gizem Gökce](https://www.pexels.com/photo/close-up-of-espresso-coffee-with-rich-crema-36192953/) on [Pexels](https://www.pexels.com/photo/close-up-of-espresso-coffee-with-rich-crema-36192953/)*
+
+## 맺으며
+
+고장 난 밸브를 그리워하는 사람은 없습니다. 거위 소리를 그리워하는 사람은 몇 명 있을지도 모르지만요. 제럴드는 은퇴했고, 데니스는 공짜 커피 한 잔과 직함 하나를 제안받았지만 직함은 사양했습니다.
+
+필자는 이렇게 정리합니다. 설명서에는 여러분이 의도한 것이 적혀 있지만, 사용자는 여러분이 실제로 한 일에 의존합니다(The manual says what you meant. Your users depend on what you did).
+
+글 끝에서 필자는 독자들에게 묻습니다. 여러분 시스템의 제럴드는 무엇인가요? '정리'했다가 알고 보니 건물을 떠받치고 있던 것, 혹은 지금도 건드리기 무서운 것이 있다면 댓글로 들려 달라고, 특히 데니스 이야기가 듣고 싶다고 합니다.
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*

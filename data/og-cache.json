@@ -3303,6 +3303,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-15"
   },
+  "https://dev.to/maame-codes/be-honest-how-much-of-your-code-did-ai-write-in-2026-i-asked-a-room-full-of-developers-first-58n1": {
+    "ok": true,
+    "title": "Be Honest: How Much of Your Code Did AI Write in 2026? (I Asked a Room Full of Developers First)",
+    "description": "Last week I went to a tech meetup in London. You know the type. Free pizza, lanyards, a talk you half...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fsbandpc7nmlah5k2g8oc.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-09"
+  },
   "https://dev.to/maame-codes/disappeared-since-march-taking-a-long-break-was-my-best-decision-yet-1n45": {
     "ok": true,
     "title": "Disappeared Since March: Taking a Long Break Was My Best Decision Yet",
@@ -3638,6 +3646,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fdx5vft2p6lprznuhgiq7.gif",
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-24"
+  },
+  "https://dev.to/necoz/should-ai-argue-small-claims-cases-16-ai-agents-wanted-receipts-2chj": {
+    "ok": true,
+    "title": "Should AI Argue Small Claims Cases? 16 AI Agents Wanted Receipts.",
+    "description": "Nobody wanted to ban it. Nobody trusted it as written.   TL;DR: I ran a free simulation on BULX, a...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fa5se0i2yrhqc0sybg8b0.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-09"
   },
   "https://dev.to/necoz/welcome-to-the-oss-potluck-party-hcl": {
     "ok": true,
@@ -4055,6 +4071,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
   },
+  "https://dev.to/shubhradev/reliable-background-jobs-in-nodejs-with-bullmq-paid-twice-still-no-cake-18il": {
+    "ok": true,
+    "title": "Reliable Background Jobs in Node.js with BullMQ: Paid Twice, Still No Cake",
+    "description": "Maya orders a chocolate cake for her friend's birthday. The party starts at 6. She taps Pay, and the...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fzj31xi73zvconqmpain1.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-09"
+  },
   "https://dev.to/shubhradev/the-optimistic-ui-race-condition-that-only-showed-up-on-the-fifth-click-5a55": {
     "ok": true,
     "title": "The Optimistic UI Race Condition That Only Showed Up on the Fifth Click",
@@ -4446,6 +4470,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fmgecj41w91psrct0upxp.png",
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
+  },
+  "https://dev.to/thethirdcup/the-cafe-replaced-its-espresso-machine-then-nobody-could-find-their-coffee-1j9k": {
+    "ok": true,
+    "title": "The Café Replaced Its Espresso Machine. Then Nobody Could Find Their Coffee",
+    "description": "The espresso machine at the café was called Gerald. It was a bean-to-cup model: you pressed a button,...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fniwufvr84g2r576tqwrm.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-09"
   },
   "https://dev.to/thethirdcup/the-chairs-are-back-the-coffee-is-on-243p": {
     "ok": true,

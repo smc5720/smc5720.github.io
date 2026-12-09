@@ -1,0 +1,431 @@
+﻿---
+title: "BullMQ로 만드는 신뢰할 수 있는 Node.js 백그라운드 잡: 결제는 두 번, 케이크는 없음"
+description: "BullMQ, PostgreSQL, 가짜 결제사로 만든 실험실에서 백그라운드 잡을 일곱 가지 방식으로 일부러 망가뜨렸습니다. 중복 결제, 유실된 잡, 재고 초과 판매가 어디서 생기고 무엇으로 막는지 실험 결과로 정리했습니다."
+date: "2026-12-02"
+published_at: "2026-12-09"
+category: "news"
+tags: []
+slug: "reliable-background-jobs-nodejs-bullmq-paid-twice"
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fzj31xi73zvconqmpain1.png"
+coverAlt: "Reliable Background Jobs in Node.js with BullMQ: Paid Twice, Still No Cake"
+source_id: "devto-5168317"
+source_url: "https://dev.to/shubhradev/reliable-background-jobs-in-nodejs-with-bullmq-paid-twice-still-no-cake-18il"
+source_title: "Reliable Background Jobs in Node.js with BullMQ: Paid Twice, Still No Cake"
+source_author: "Shubhra Pokhariya"
+source_published: "2026-12-02"
+---
+
+<LinkCard url="https://dev.to/shubhradev/reliable-background-jobs-in-nodejs-with-bullmq-paid-twice-still-no-cake-18il" author="Shubhra Pokhariya" date="2026-12-02" />
+
+## 개요
+
+Maya라는 고객이 친구 생일 파티에 쓸 초콜릿 케이크를 주문합니다. 파티는 6시에 시작합니다. 결제 버튼을 누르자 화면에 "편히 기다리세요"라는 문구가 뜹니다. 5시 15분, 결제 완료 알림이 옵니다. 곧 한 번 더 옵니다. 결제는 두 번 됐고 케이크는 없는데, 파티까지 45분 남았습니다.
+
+그런데 서버 대시보드에는 아무 문제도 보이지 않습니다.
+
+Shubhra Pokhariya는 이 장면이 백그라운드 잡 문제의 핵심이라고 말합니다. 잡은 완료됐고 DB에는 "paid"라고 적혀 있어도 고객은 두 번 결제됐을 수 있습니다. 그래서 저자는 작은 베이커리 시스템을 만들고, 주문 하나가 흘러가는 경로를 **일곱 가지 방식으로 일부러 망가뜨렸습니다.** 결제 결과는 워커 로그가 아니라 가짜 결제사가 따로 남긴 원장(ledger)으로 판정했습니다. 실험은 모두 명령어 하나로 직접 재현할 수 있습니다.
+
+예제는 BullMQ, PostgreSQL, 가짜 결제사로 만들었지만, 대부분의 교훈은 Node.js에서 백그라운드 잡을 돌리는 어떤 큐에도 해당합니다.
+
+## 한눈에 보기
+
+시간이 없다면 이 표만 봐도 됩니다. 한 줄이 실패 사례 하나입니다.
+
+| 무엇이 잘못되나 | 무엇이 도움이 되나 |
+| --- | --- |
+| 워커가 잡 도중 죽고 잡이 다시 실행됨 | 모든 잡을 두 번 실행해도 안전하게 작성한다. 큐는 잡을 전달할 뿐, 한 번만 실행된다고 보장하지 않는다 |
+| 결제사가 1분간 다운됨 | 일시적 오류는 지수 백오프와 지터로 재시도한다. 카드 거절은 재시도하지 않는다 |
+| 결제는 됐는데 응답이 유실됨 | 결제사가 지원하는 멱등성 키를 모든 시도에 같이 보낸다 |
+| 주문은 저장됐는데 잡이 큐에 안 들어감 | 트랜잭셔널 아웃박스 + 주문 ID를 잡 ID로 사용 |
+| 워커 두 개가 마지막 슬롯을 동시에 가져감 | 읽고 쓰기 대신 `UPDATE ... WHERE remaining > 0` 한 문장으로 처리 |
+| 배포 중 워커가 잡 도중에 멈춤 | `SIGTERM`을 처리하고 `worker.close()`를 호출해 하던 일을 끝낸다 |
+| 파티가 시작된 뒤에야 잡이 성공함 | 잡 시작 시 마감 시간 확인 + 늦어질 작업에 대한 알림 |
+
+## 왜 이 실험을 했나
+
+저자는 앞서 Node.js 취소·리소스 관리 시리즈에서 [AbortController가 서버 작업을 취소하는지](https://shubhra.dev/tutorials/does-abortcontroller-cancel-server-work), [AbortSignal이 DB 쿼리를 취소하는지](https://shubhra.dev/tutorials/does-abortsignal-cancel-nodejs-database-query)를 실험했습니다. 결론은 같았습니다. 요청을 중단해도 그 뒤의 작업은 멈추지 않습니다. 클라이언트가 떠나도 서버는 계속 일했고, `pg`, `mysql2`, `mariadb`는 쿼리가 도는 동안 시그널을 무시했습니다.
+
+백그라운드 잡은 그 반대편 문제입니다. 잡이 재시도될 때 첫 시도가 이미 무언가를 바꿔 놓았을 수 있는데, 재시도는 그 사실을 모릅니다. 저자는 자기 로그를 믿는 대신 실제로 일어난 일을 세어 보고 싶었다고 말합니다.
+
+## 실험실 구성: 작은 베이커리
+
+![카운터, 주문 장부, 티켓 레일, 주방 도우미, 결제 창구, 아웃박스로 이루어진 베이커리 시스템 다이어그램](https://lfekpouqwpiysgtdelwd.supabase.co/storage/v1/object/public/public-assets/tutorial-images/reliable-background-jobs-nodejs-bullmq-bakery-architecture.png)
+
+| 베이커리에서 | 코드에서 | 역할 |
+| --- | --- | --- |
+| 카운터 | API | 주문을 받고 빠르게 응답 |
+| 주문 장부 | PostgreSQL | 주문과 상태 보관 |
+| 티켓 레일 | Redis 위의 BullMQ | 대기 중인 잡을 들고 있다가 워커에 넘김 |
+| 주방 도우미 | 워커 프로세스 | 카드 결제 후 주문을 paid로 표시 |
+| 결제 창구 | 가짜 결제사 | 모든 결제를 자체 원장에 기록 |
+
+전체를 관통하는 규칙은 하나입니다. Redis는 진행 중인 작업을, PostgreSQL은 주문을, 결제사는 실제로 청구된 기록을 갖고 있습니다. Redis와 PostgreSQL이 주문에 대해 다르게 말하면 주문 장부가 이깁니다. Maya가 결제됐는지를 따질 때는 결제사 원장이 이깁니다.
+
+BullMQ 공식 문서를 보면 BullMQ 6부터는 [PostgreSQL](https://docs.bullmq.io/guide/postgresql) 위에서도 돌아갑니다. 그래도 저자가 Redis를 쓴 이유는 6 이전까지 BullMQ가 Redis만 지원해서 기존 앱 대부분이 Redis를 쓰기 때문입니다. 이 실험은 백엔드 선택이 아니라 잡의 동작을 다룹니다. 참고로 BullMQ 6은 더 이상 `ioredis`를 자동으로 설치하지 않으므로, 저장소에 별도 의존성으로 넣어 두었습니다.
+
+### 직접 돌려보기
+
+Docker(Compose v2)와 Git만 있으면 됩니다. 로컬에 Node는 필요 없습니다.
+
+```bash
+git clone https://github.com/shubhrapokhariya/nodejs-bullmq-background-jobs.git
+cd nodejs-bullmq-background-jobs
+docker compose run --rm lab
+```
+
+PostgreSQL 18과 Redis 7을 띄우고, 리눅스 컨테이너 안에서 lockfile 기준으로 의존성을 설치한 뒤 일곱 가지 실험을 모두 실행합니다. 결과는 `results/RESULTS.md`에 남습니다. 설치 중에 `node-abort-controller` 관련 deprecation 경고가 뜨는데, BullMQ 의존성에서 나오는 것이라 실험에는 영향이 없습니다. 굳이 컨테이너를 쓰는 이유도 있습니다. Windows에서는 Node가 자식 프로세스에 `SIGTERM`을 잡을 수 있는 시그널로 전달하지 못하는데, 6번 실험이 여기에 의존합니다.
+
+숫자를 믿기 전에 알아둘 점이 있습니다.
+
+- 결제사는 저자가 직접 만든 시뮬레이션입니다. 성공한 결제를 저장했다가 같은 `Idempotency-Key`가 다시 오면 그 결과를 돌려주고, 결제 후 응답을 버리거나, 일시적 `503`이나 카드 거절용 `402`를 반환할 수 있습니다. 실제 결제사가 하는 파라미터 비교, 오류 캐싱, 키 만료는 구현하지 않았습니다. Stripe가 아니니, 동작을 따라 하기 전에 쓰는 결제사 문서를 꼭 확인하세요.
+- 모든 것이 한 머신에서 돌아갑니다. 프로덕션 벤치마크가 아니라 실험실 결과입니다.
+- 버전은 Node 22.23.5, BullMQ 6.7.10, ioredis 6.1.0, pg 8.23.1, PostgreSQL 18.7, Redis 7.4.12로 고정했습니다.
+- 같은 실험 코드로 세 번 돌렸습니다. 첫 실행은 이전 버전의 리포트 포맷을 썼지만 실험 자체는 같았습니다. 1, 3, 4, 7번은 매번 결과가 같았고, 2, 5, 6번은 조금씩 달라 범위로 표기했습니다. 아래 표는 세 번째 실행 결과입니다.
+
+## 실험 1: 같은 티켓이 두 도우미에게 간다 (stalled 잡)
+
+도우미가 Maya의 케이크를 만들기 시작합니다. 정전이 됩니다. 다른 도우미가 같은 티켓을 집어 들고 처음부터 다시 만듭니다.
+
+BullMQ는 at-least-once 처리를 목표로 합니다. 잡이 두 번 이상 처리될 수 있다는 뜻입니다. 워커는 잡에 락을 걸고 일정 주기로 갱신하는데, 기본 주기는 `lockDuration`의 절반입니다. 락이 만료되면 잡은 stalled로 간주돼 다시 시작됩니다. 이때 `stalled` 이벤트가 발생하고, `maxStalledCount`(기본값 1)가 잡을 복구할 수 있는 횟수를 제한합니다. 자세한 내용은 BullMQ의 [stalled jobs 가이드](https://docs.bullmq.io/guide/workers/stalled-jobs)에 있고, 기본값(`lockDuration`, `stalledInterval` 모두 30초)은 [WorkerOptions 레퍼런스](https://docs.bullmq.io/api/interfaces/v6.WorkerOptions.html)에서 확인할 수 있습니다.
+
+실험에서는 30초를 기다리지 않도록 `lockDuration`을 2초로 줄였습니다. 4초짜리 잡을 넣고 워커 1을 별도 OS 프로세스로 띄운 뒤, 잡 본문이 시작되는 순간 `SIGKILL`을 보냅니다. 정상 종료가 아니라 크래시입니다. 이후 워커 2가 떠서 stalled 잡을 검사합니다. 기본값 `maxStalledCount` 1과 0으로 각각 돌렸습니다.
+
+```js
+const worker = new Worker(queueName, processor, {
+  connection: redisConnection({ maxRetriesPerRequest: null }),
+  lockDuration: 2000,
+  stalledInterval: 1000,
+  maxStalledCount: 1, // try 0 to see the difference
+});
+worker.on("stalled", (jobId) => log(`STALLED job ${jobId}`));
+```
+
+| 조건 | 주방 작업 시작 | 주방 작업 완료 | 최종 잡 상태 | stalled 이벤트 | 실패 사유 |
+| --- | --- | --- | --- | --- | --- |
+| maxStalledCount 1 (기본값) | 2 | 1 | completed | 1 | - |
+| maxStalledCount 0 | 1 | 0 | failed | 1 | job stalled more than allowable limit |
+
+기본값에서는 잡 본문이 두 번 시작해 한 번 끝났고, 잡은 completed로 마무리됐습니다. `maxStalledCount`가 0이면 한 번 시작해 끝나지 못했고, "job stalled more than allowable limit"으로 실패했습니다. 기본값 쪽 로그는 거의 아무 일도 없었던 것처럼 보입니다. stalled 이벤트 한 번, 완료된 잡 하나. 그런데 부수 효과는 두 번 일어났습니다.
+
+어떤 설정으로도 at-least-once를 exactly-once로 바꿀 수는 없습니다. `maxStalledCount`를 0으로 두면 조용한 반복이 눈에 보이는 실패로 바뀝니다. 반복이 위험하고 사람이 실패를 처리할 수 있는 잡에 맞는 방식입니다. 나머지 잡은 두 번 실행해도 안전하게 만들어야 하고, 그 방법은 3~5번 실험에서 다룹니다.
+
+하나 더 조심할 점이 있습니다. CPU를 많이 쓰는 동기 작업이 이벤트 루프를 막으면 워커가 락 갱신을 놓칩니다. 멀쩡한 워커가 죽은 것처럼 보이고 잡이 다시 처리됩니다. BullMQ 가이드는 이벤트 루프에 제어권을 자주 돌려주라고 권합니다. `lockDuration`을 늘리면 긴 멈춤을 견딜 여유가 생기지만, 워커가 진짜 죽었을 때 복구도 그만큼 늦어집니다.
+
+## 실험 2: 카드 단말기가 말을 안 듣는다 (재시도, 백오프, 지터)
+
+이번엔 결제사 상태가 1분간 나쁩니다. 어떤 실패는 저절로 풀리고, 어떤 실패는 영원히 안 풀립니다.
+
+BullMQ의 내장 백오프는 `fixed`와 `exponential` 두 종류이고, 둘 다 지연을 무작위로 흩뜨리는 `jitter` 옵션을 받습니다. `attempts` 없이 추가한 잡은 한 번만 실행되고, 예외가 나면 바로 failed가 됩니다. `UnrecoverableError`를 던지면 남은 시도를 건너뜁니다([Stop retrying jobs](https://docs.bullmq.io/patterns/stop-retrying-jobs), [Retrying failing jobs](https://docs.bullmq.io/guide/retrying-failing-jobs) 참고).
+
+주문 두 개를 워커에 보냈습니다. `cake-503`은 `503`을 두 번 받은 뒤 성공하고, `cake-declined`는 `402`를 받습니다. 둘 다 시도 4회, 200ms 지수 백오프입니다.
+
+```js
+await queue.add(
+  "bake",
+  { orderId, amount: 1200 },
+  {
+    jobId: orderId,
+    attempts: 4,
+    backoff: { type: "exponential", delay: 200 },
+  },
+);
+```
+
+```js
+if (response.status === 402) throw new UnrecoverableError("card declined");
+if (!response.ok) throw new Error(`provider answered ${response.status}`);
+```
+
+| 주문 | 결제사 요청 수 | 요청 간격(ms) | 최종 잡 상태 | 실패 사유 |
+| --- | --- | --- | --- | --- |
+| cake-503 | 3 | 240, 488 | completed | - |
+| cake-declined | 1 | - | failed | card declined |
+
+`cake-503`은 결제사에 세 번 요청했습니다. 두 번은 `503`, 마지막은 성공이었습니다. 간격은 대략 두 배씩 늘었습니다(세 번의 실행에서 240~266ms, 464~506ms). `cake-declined`는 시도가 4회 남아 있었는데도 한 번 요청하고 바로 실패했습니다.
+
+저자가 겪은 작은 함정도 있습니다. 첫 실행 리포트에서 completed로 끝난 `cake-503`의 실패 사유가 "provider answered 503"으로 찍혔습니다. 앞선 시도에서 실패할 때 설정된 `failedReason`이 성공한 뒤에도 남아 있었던 겁니다. `failedReason`을 읽기 전에 잡 상태부터 확인해야 합니다. 이 첫 리포트는 저장소에 `results/RESULTS-run1.md`로 남아 있습니다.
+
+### 잡 40개가 동시에 실패하면
+
+결제사가 모두에게 다운되고 잡 40개가 같은 순간 실패했다고 해 봅시다. 지터 없는 지수 백오프에서는 재시도도 한꺼번에 돌아옵니다. 회복하려는 서비스에 일제히 요청 파도를 보내는 셈입니다(그 서비스를 운영하는 입장이라면 429, 503, `Retry-After`를 다룬 저자의 글 [API는 어떻게 거절해야 하나](https://shubhra.dev/blog/api-overload-refusal)가 반대편 이야기입니다). 지터는 각 지연을 무작위로 만들어 재시도를 흩어 놓지만, 주어진 범위 안에서만 그렇습니다. 실험은 기본 지연 3초로 지터 없음, 0.5, 1을 비교했습니다.
+
+| 백오프 | 관측된 재시도 | 첫 재시도~마지막 재시도 | 가장 붐빈 100ms 구간 |
+| --- | --- | --- | --- |
+| exponential, 지터 없음 | 40 | 57ms | 40 |
+| exponential, 지터 0.5 | 40 | 1412ms | 7 |
+| exponential, 지터 1 | 40 | 2820ms | 5 |
+
+세 번의 실행에서 지터가 없으면 재시도 40개가 55~95ms 안에 몰렸고, 매번 전부 100ms 구간 하나에 들어갔습니다(구간은 첫 재시도부터 시작하는 고정 100ms 칸입니다). 지터 0.5에서는 1315~1429ms에 걸쳐 퍼졌고 구간당 최대 6~7개, 지터 1에서는 2820~2880ms에 걸쳐 최대 5개였습니다. 지터 0.5는 기본 지연 3초의 절반쯤을, 지터 1은 거의 전부를 사용했습니다.
+
+한도를 정하기 전에 오류부터 분류해야 합니다. 영구적인 오류를 재시도하면 시도만 낭비하고 진짜 실패가 늦게 드러납니다. 일시적인 오류를 영구적으로 취급하면 작업을 잃습니다. 구분이 안 될 때는 반복 호출이 안전할 때만 재시도하세요. 예를 들어 멱등성 키를 실어 보내는 경우입니다. 바로 다음 실험입니다.
+
+## 실험 3: 두 번 결제됐다 (멱등성 키)
+
+![워커가 결제를 요청하고, 결제사가 청구하고, 응답이 유실되고, 재시도가 다시 청구하는 타임라인](https://lfekpouqwpiysgtdelwd.supabase.co/storage/v1/object/public/public-assets/tutorial-images/reliable-background-jobs-nodejs-bullmq-paid-twice-timeline.png)
+
+첫 장면의 사고입니다. 워커가 결제사에 Maya의 결제를 요청하고, 결제사는 청구합니다. 그런데 응답이 오지 않거나, 워커가 "paid"를 기록하기 전에 죽습니다. 재시도는 그 결제를 전혀 모릅니다.
+
+저자는 주문 ID를 BullMQ 잡 ID로 썼습니다. 잡이 남아 있는 동안 같은 주문이 큐에 두 번 들어가는 건 막아 주지만, 결제사 쪽에는 아무 효과가 없습니다. 재시도는 같은 ID의 같은 잡이고, 결제 창구에는 여전히 새 요청을 보냅니다.
+
+결제사 쪽 해법은 멱등성 키입니다. Stripe API v1에서는 어떤 키로 들어온 첫 요청의 상태와 본문을 저장해 두고, 같은 키로 오는 이후 요청에는 저장된 결과를 돌려줍니다([idempotent requests](https://docs.stripe.com/api/idempotent_requests)). 같은 키를 다른 파라미터로 재사용하면 오류이고, 키는 24시간 뒤 삭제될 수 있습니다. 재시도 후에도 결과를 알 수 없으면, [Stripe 오류 처리 가이드](https://docs.stripe.com/error-low-level)는 작업을 반복하기 전에 객체를 조회하고, 대시보드에서 요청을 확인하고, 웹훅 이벤트로 대사(reconcile)하고, 그래도 모르겠으면 고객지원에 문의하라고 안내합니다. API v2는 30일 창을 쓰는 등 동작이 조금 다르니 쓰는 API의 문서를 보세요. 저자의 가짜 결제사는 첫 번째 동작만 흉내 냅니다. 성공한 결제를 저장하고 같은 키에 대해 재생합니다.
+
+실험은 네 가지 조건을 각각 깨끗한 원장에서 돌렸습니다.
+
+1. 응답 유실, 키 없음
+2. 응답 유실, 키 `order-maya-cake-charge` 사용
+3. 응답 도착 직후 워커 강제 종료, 키 없음
+4. 같은 크래시, 키 사용
+
+응답 유실 조건에서는 잡이 실패하고 300ms 고정 백오프 뒤에 BullMQ가 재시도합니다. 크래시 조건에서는 1번 실험처럼 두 번째 워커가 stalled 잡 감지로 잡을 가져갑니다.
+
+```js
+const headers = { "content-type": "application/json" };
+if (process.env.USE_KEY === "1") {
+  // the keyed variants only
+  headers["idempotency-key"] = `order-${orderId}-charge`;
+}
+
+const response = await fetch(`${PROVIDER_URL}/charges`, {
+  method: "POST",
+  headers,
+  body: JSON.stringify({ orderId, amount }),
+  signal: AbortSignal.timeout(3000),
+});
+```
+
+키는 시도(attempt)가 아니라 비즈니스 작업(이 주문의 결제)에서 만들어야 합니다. 시도마다 랜덤 키를 만들면 재시도는 새 키를 받고, 결제사는 또 청구합니다.
+
+반대 방향의 함정도 있습니다. Stripe 가이드는 키를 만드는 흔한 방법으로 UUID v4 같은 랜덤 토큰과, 장바구니 ID처럼 이미 있는 객체에서 파생한 키 두 가지를 소개합니다. 이 실험의 키는 후자입니다. API v1에서는 요청이 실행을 시작한 뒤라면 성공이든 실패든 저장된 결과를 재생합니다. 그래서 `order-X-charge` 같은 결정적 키는 카드 거절도 그대로 재생합니다. 고객이 다른 카드로 다시 시도한다면 그건 새 작업이므로 새 키가 필요합니다. 예를 들어 주문 ID에 결제 시도 번호를 붙이는 식입니다. 무엇을 "같은 작업"으로 볼지 의도적으로 정해야 합니다.
+
+| 조건 | 결제사 원장의 청구 수 | 주문 상태 | 잡 상태 | 판정 |
+| --- | --- | --- | --- | --- |
+| 응답 유실, 키 없음 | 2 | paid | completed | 2회 청구 |
+| 응답 유실, 키 사용 | 1 | paid | completed | 1회 청구 |
+| 결제 후 크래시, 키 없음 | 2 | paid | completed | 2회 청구 |
+| 결제 후 크래시, 키 사용 | 1 | paid | completed | 1회 청구 |
+
+키가 없으면 응답 유실과 결제 직후 크래시 모두 결제사에 청구가 두 건 남았습니다. 키가 있으면 둘 다 정확히 한 건이었습니다. 가운데 열도 눈여겨보세요. 모든 잡은 completed, 모든 주문은 paid였습니다. 내 DB 어디에도 Maya가 두 번 결제됐다는 흔적이 없습니다. 오직 결제사 원장에만 있습니다.
+
+그래서 믿어야 할 기록은 원장입니다. 로그는 워커가 믿은 것을 말하고, 결제사 기록은 실제로 일어난 일을 말합니다. 둘이 다를 때 그 사실을 Maya가 아니라 쿼리로 알아내야 합니다.
+
+키가 못 하는 일도 기억해야 합니다. 키는 그 키를 실은 호출만 보호합니다. 그 뒤에 보내는 이메일, 내 DB에서 줄이는 재고, 다른 곳으로 쏘는 웹훅은 보호하지 못합니다. 부수 효과마다 별도의 보호가 필요하고, 그게 다음 실험들의 주제입니다.
+
+비슷한 문제는 부분 실패 후 Promise 묶음을 재시도할 때도 나타납니다. 저자의 [Promise.all() 실험](https://shubhra.dev/tutorials/does-promise-all-cancel-other-promises)에서 묶음 전체를 재시도하자 이미 성공한 쓰기가 반복됐고, 안정적인 멱등성 키가 이를 막았습니다.
+
+## 실험 4: 도착하지 않은 티켓 (트랜잭셔널 아웃박스)
+
+![자물쇠](https://images.pexels.com/photos/706500/pexels-photo-706500.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by Gnist Design on [Pexels](https://www.pexels.com/photo/black-metal-padlock-706500/)*
+
+카운터가 Maya의 주문을 장부에 적고, 티켓을 레일에 걸러 갑니다. 그 사이 불이 나갑니다. 주문은 있는데 티켓이 없습니다. 아무도 케이크를 굽지 않습니다.
+
+이 실패는 조용합니다. 재시도도 없고 알림도 없이, Maya는 그냥 기다립니다.
+
+주문 20건으로 두 가지 방식을 돌렸습니다. 첫 번째는 주문을 저장한 뒤 `queue.add()`를 호출하고, 다섯 번째 요청마다 두 쓰기 사이에서 예외를 던집니다.
+
+```js
+await pool.query(`insert into orders (id, status) values ($1, 'received')`, [
+  id,
+]);
+// a crash here leaves an order with no job
+await queue.add("bake", { orderId: id, amount: 1200 }, { jobId: id });
+```
+
+두 번째는 트랜잭셔널 아웃박스입니다. 요청 처리 중에는 Redis와 아예 통신하지 않습니다. 주문과 "이거 발행해 주세요" 행을 PostgreSQL 트랜잭션 하나로 쓰고, 별도 디스패처가 나중에 그 행들을 발행합니다.
+
+```js
+await client.query("begin");
+await client.query(`insert into orders (id, status) values ($1, 'received')`, [
+  id,
+]);
+await client.query(`insert into outbox (order_id, payload) values ($1, $2)`, [
+  id,
+  payload,
+]);
+await client.query("commit");
+```
+
+```js
+await client.query("begin");
+const { rows } = await client.query(
+  `select id, order_id, payload from outbox
+   where sent_at is null order by id limit 50 for update skip locked`,
+);
+for (const row of rows) {
+  await queue.add("bake", row.payload, { jobId: row.order_id });
+  await client.query("update outbox set sent_at = now() where id = $1", [
+    row.id,
+  ]);
+}
+await client.query("commit");
+```
+
+`for update skip locked`는 트랜잭션 안에서만 제 역할을 합니다. 행 락이 `commit`까지 유지되기 때문입니다. 덕분에 디스패처 여러 개가 같은 행을 잡지 않고 동시에 돌 수 있습니다. 실험 코드는 예제를 짧게 하려고 Redis와 통신하는 동안 트랜잭션을 열어 두는데, 프로덕션에서는 배치를 작게 잡아 트랜잭션을 짧게 유지하라고 저자는 권합니다.
+
+디스패처도 `add()` 직후, 행을 발행 완료로 표시하기 전에 죽을 수 있습니다. 실험은 `cake-7`에서 실제로 한 번 이렇게 만든 뒤 디스패처를 다시 돌립니다. 프로세스를 죽이는 대신 두 지점 사이에서 예외를 던지지만, DB와 큐는 실제 크래시 후와 같은 상태가 됩니다.
+
+| 방식 | 저장된 주문 | 큐에 들어간 잡 | 잡 없는 주문 | add() 호출 수 |
+| --- | --- | --- | --- | --- |
+| 단순: 주문 저장 후 잡 추가 | 20 | 16 | 4 | n/a |
+| 아웃박스: 주문과 아웃박스 행을 한 트랜잭션으로 | 20 | 20 | 0 | 27 |
+
+단순한 방식은 주문 20건을 저장하고 잡 16개만 넣었습니다. 주문 4건은 오지 않을 티켓을 기다리게 됐습니다. 아웃박스 방식은 주문 20건, 잡 20개로 끝났습니다. `add()` 호출 27회는 디스패처가 죽기 전 7회(cake-1~cake-7)와 두 번째 패스의 20회를 더한 값이고, 중복 호출은 무시됐습니다.
+
+두 번째 발행이 무해한 이유는 같은 ID의 잡이 이미 있으면 BullMQ가 `add()`를 무시하기 때문입니다. BullMQ [Job Ids 가이드](https://docs.bullmq.io/guide/jobs/job-ids)는 커스텀 ID에 제약도 둡니다. `:`를 포함하면 안 되고, 숫자로만 된 문자열도 안 됩니다. `order:123`이나 `123` 말고 `order-123` 같은 형태를 쓰세요. BullMQ에는 Deduplication 가이드에 설명된 내장 중복 제거 기능도 있지만, 아웃박스에는 단순한 방식이면 충분해서 저자는 일반 잡 ID를 썼습니다.
+
+이 보호는 원래 잡이 남아 있는 동안에만 유효합니다. 완료된 잡을 지운 뒤 같은 이벤트가 다시 오면 비교할 대상이 없습니다. 주문이나 부수 효과에 유니크 제약을 거는 식으로 PostgreSQL에 영속적인 기록을 남겨야 합니다.
+
+아웃박스는 at-least-once 발행을 보장하므로, 잡 ID와 멱등한 워커는 여전히 필요합니다. 실행하고 감시해야 할 디스패처라는 부품도 하나 늘어납니다. 저장소의 `sql/stuck-orders.sql`에는 너무 오래 대기 중인 아웃박스 행을 찾는 쿼리가 들어 있습니다.
+
+## 실험 5: 마지막 케이크 슬롯은 누구에게 (경쟁 조건)
+
+토요일, 베이커리에 굽기 슬롯이 세 개 남았습니다. 주문 20건이 동시에 들어옵니다. 도우미 둘이 슬롯 수를 보고, 둘 다 "1개 남음"을 확인하고, 둘 다 약속합니다.
+
+실험은 슬롯 3개로 시작하는 테이블에 예약 시도 20건을 동시에 보냅니다.
+
+```js
+// Read, think, write back. Two helpers can read the same number.
+const { rows } = await pool.query("select remaining from slots where id = 1");
+if (rows[0].remaining <= 0) return false;
+await sleep(5); // stands in for a network call or any other pause
+await pool.query("update slots set remaining = $1 where id = 1", [
+  rows[0].remaining - 1,
+]);
+```
+
+```js
+// Let the database decide in one statement.
+const result = await pool.query(
+  "update slots set remaining = remaining - 1 where id = 1 and remaining > 0 returning remaining",
+);
+return result.rowCount > 0;
+```
+
+첫 번째 버전은 읽기와 쓰기 사이에 5ms를 기다립니다. 네트워크 호출이나 캐시 조회 같은 실제 지연을 대신하는 겁니다. 이 틈은 실제 코드에도 원래 있고, 실험은 노트북에서 보일 만큼 넓혔을 뿐입니다.
+
+| 방식 | 가용 슬롯 | 동시 시도 | 승인된 예약 | 테이블에 남은 슬롯 | 초과 판매 |
+| --- | --- | --- | --- | --- | --- |
+| 단순: 읽고 나서 쓰기 | 3 | 20 | 20 | 1 | 17 |
+| 원자적: UPDATE ... WHERE remaining > 0 | 3 | 20 | 3 | 0 | 0 |
+
+읽고 쓰는 버전은 모든 실행에서 슬롯 3개에 예약 20건을 승인했습니다. 17건 초과 판매로, 20건 중 3슬롯에서 나올 수 있는 최댓값입니다. 실행 후 테이블에는 두 번은 0, 한 번은 1이 남아 있었습니다. 그 숫자만 봐서는 고객 20명에게 케이크를 약속했다는 걸 알 수 없습니다. 원자적 버전은 매번 정확히 3건만 승인했습니다.
+
+이 패턴은 DB 하나의 카운터 하나에 해당합니다. 여러 행에 걸친 결정이라면 유니크 제약이나 `FOR UPDATE` 행 락으로 같은 효과를 낼 수 있습니다. 리소스가 다른 시스템에 있다면 그 시스템이 결정해야 합니다. 예를 들면 만료 시간이 있는 리스(lease)입니다. 원리는 같습니다. 결정은 한 곳에서, 한 단계로 내리게 하세요.
+
+## 실험 6: 주문 도중 주방이 문을 닫는다 (graceful shutdown)
+
+5시 30분에 새 버전을 배포합니다. 오케스트레이터가 기존 워커 전부에 `SIGTERM`을 보내는데, 그중 하나는 Maya의 케이크를 절반쯤 만들고 있습니다.
+
+HTTP 쪽 이야기는 저자의 [Node.js Graceful Shutdown Tested on 4 Servers](https://shubhra.dev/blog/nodejs-graceful-shutdown)에서 다뤘습니다. 워커에도 워커 나름의 같은 문제가 있습니다.
+
+실험은 3초짜리 잡이 도는 동안 `SIGTERM`을 보내고, 그다음 교체 워커를 띄웁니다. 첫 번째는 시그널 핸들러가 없고, 두 번째는 실행 중인 잡을 기다리는 `worker.close()`를 호출합니다.
+
+```js
+process.on("SIGTERM", async () => {
+  await worker.close(); // stop taking new jobs, wait for the active one
+  await pool.end();
+  process.exit(0);
+});
+```
+
+| 조건 | 기존 워커 종료까지 | 주방 작업 시작 | 주방 작업 완료 | 잡 상태 | SIGTERM 후 잡 완료까지 |
+| --- | --- | --- | --- | --- | --- |
+| SIGTERM 핸들러 없음 | 15ms | 2 | 1 | completed | 5499ms |
+| 핸들러에서 worker.close() 호출 | 2935ms | 1 | 1 | completed | 3343ms |
+
+핸들러가 없으면 기존 워커가 5~16ms 만에 종료됐고, 잡 본문은 두 번 시작했으며, 테스트 하네스는 `SIGTERM` 후 5477~5499ms에 잡 완료를 관측했습니다. `worker.close()`를 쓰면 기존 워커가 3초짜리 잡을 끝내느라 종료까지 2935~2947ms가 걸렸고, 본문은 한 번만 시작했으며, 완료는 `SIGTERM` 후 3343~3352ms에 관측됐습니다.
+
+이 값은 잡이 끝난 시각이 아니라 하네스가 관측한 시각입니다. graceful 쪽에는 교체 워커 기동 시간 약 0.4초가 포함됩니다. 교체 워커가 기존 워커 종료 후에야 뜨기 때문입니다. 핸들러 없는 쪽은 교체 워커가 바로 떠서 이 지연이 없습니다. 그래서 두 행의 차이는 관측 기준 약 2.1초, 기존 워커 종료 시점 기준 약 2.5초입니다. 어느 쪽이든 1번 실험의 2초 락에 stalled 검사 대기를 더한 값과 맞아떨어집니다.
+
+graceful shutdown에도 마감이 있습니다. 대부분의 플랫폼은 유예 기간이 지나면 `SIGKILL`을 보내므로, 그보다 긴 잡은 결국 잘립니다. 긴 잡은 재개 가능한 단계로 쪼개거나 체크포인트를 둬야 합니다. graceful 워커는 끝낼 수 있을 만큼 짧은 잡에만 도움이 되고, 멱등성을 대신하지 못합니다.
+
+## 실험 7: 파티가 끝난 뒤 완성된 케이크 (마감 시간)
+
+주문이 몰려 큐가 밀렸습니다. Maya의 주문은 기다렸다가 처리되고, 결제되고, paid로 표시됩니다. 6시 20분에요. 파티는 6시에 시작했습니다.
+
+모든 대시보드는 잡이 성공했다고 말합니다. Maya에게는 실패입니다. 코드에 잘못된 곳은 없는데도, 잡은 너무 늦게 성공해서 비즈니스적으로는 실패할 수 있습니다.
+
+실험에서는 주문 5건이 밀린 큐에서 5초를 기다립니다. 3건은 마감이 4초, 2건은 30초입니다. 한 워커는 마감 확인을 하지 않고, 다른 워커는 남은 시간이 부족하면 잡을 거부합니다.
+
+```js
+if (Date.now() > deliverBy - MIN_BAKE_MS) {
+  await pool.query(
+    `update orders set status = 'expired', updated_at = now() where id = $1`,
+    [orderId],
+  );
+  throw new UnrecoverableError(
+    `order ${orderId} can no longer be ready in time`,
+  );
+}
+```
+
+이 가드는 설명용입니다. 잡 시작 시점에 한 번, 작업에 1초가 걸린다는 고정 추정치로만 확인합니다.
+
+| 조건 | 결제된 주문 | 마감 후 결제 | 만료된 주문 | 결제사 청구 수 |
+| --- | --- | --- | --- | --- |
+| 마감 확인 없음 | 5 | 3 | 0 | 5 |
+| 잡 시작 시 마감 확인 | 2 | 0 | 3 | 2 |
+
+가드가 없으면 5건 모두 결제됐고, 그중 3건은 마감 뒤에 paid로 표시됐으며, 원장에는 청구 5건이 남았습니다. 가드가 있으면 2건만 결제되고 3건은 만료됐습니다. 늦게 결제된 주문은 없었고, 원장의 청구도 2건이라 만료된 주문은 청구되지 않았습니다. 가드 없는 실행에서는 실패한 잡도 오류도 전혀 없었습니다. 늦게 결제된 주문 세 건만 있었을 뿐입니다.
+
+가드는 도착할 수 없는 케이크 값을 받는 대신 잡을 눈에 보이게 실패시킵니다. 그래도 누군가는 Maya에게 알려야 합니다. 알림이나 환불, 사과, 픽업 제안 같은 보상 단계가 필요한 지점입니다. 더 나은 해법은 상류에 있습니다. 큐 나이(가장 오래 기다린 잡의 대기 시간)를 감시해서, 주문이 늦어진 뒤가 아니라 늦어지기 전에 호출을 받아야 합니다.
+
+## Maya가 전화하기 전에 알아차리려면
+
+![화면에 표시된 컬러풀한 코드](https://images.pexels.com/photos/41390008/pexels-photo-41390008.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by Dan Davison on [Pexels](https://www.pexels.com/photo/close-up-of-colorful-computer-code-on-screen-41390008/)*
+
+일곱 가지 실패를 보고 나면 결국 "어떻게 알아챌 것인가"가 남습니다. 저자는 먼저 해볼 만한 저렴한 방법 네 가지를 꼽습니다.
+
+1. 모든 `stalled`, `failed` 이벤트를 잡 ID, 주문 ID와 함께 기록한다. stalled 이벤트는 보통 잡이 곧 다시 처리된다는 신호다.
+2. 큐 길이만이 아니라 큐 나이로 알림을 건다. 10초 된 대기 잡 10개는 괜찮지만, 10분 된 잡 하나는 문제다.
+3. 멈춘 행을 쿼리한다. `sql/stuck-orders.sql`은 `charging`에 멈춘 주문, 아무도 발행하지 않은 아웃박스 행, 마감이 임박한 미결제 주문을 찾는다.
+4. 실패한 잡을 읽을 수 있을 만큼 오래 보관한다. 단, 보관 중인 실패 잡은 잡 ID를 계속 점유하므로, 같은 ID의 `add()`는 그 잡을 지울 때까지 무시될 수 있다.
+
+```sql
+select id, status, updated_at, now() - updated_at as stuck_for
+from orders
+where status = 'charging' and updated_at < now() - interval '2 minutes';
+```
+
+## 큐냐, 워크플로 엔진이냐
+
+어느 쪽이든 맞는 선택일 수 있습니다. 큐에 위 패턴들을 더하면 의존성은 작게, 통제권은 크게 유지할 수 있습니다. 대신 아웃박스, 멱등성 규칙, 데드레터 처리, 대시보드를 직접 책임져야 합니다.
+
+Temporal이나 Inngest 같은 durable workflow 도구는 각 단계의 결과를 기록해 두고, 재시도 시 마지막으로 끝난 단계 이후부터 재개합니다. 버그 한 부류가 사라지는 대신 배워야 할 플랫폼이 하나 생깁니다. 외부 서비스 호출은 결과가 기록되기 직전에 성공할 수도 있으니, 이런 도구를 써도 멱등성 키는 여전히 필요합니다.
+
+저자는 이 도구들을 직접 테스트하지 않았으므로 비교 결과는 말할 수 없다고 밝힙니다. 대략적인 기준으로, 잡이 짧고 적고 서로 독립적이면 큐와 약간의 규율로 충분할 수 있습니다. 배포를 견뎌야 하는 길고 여러 단계로 된 프로세스가 있다면 durable execution을 살펴볼 만합니다.
+
+## 프로덕션 체크리스트
+
+저장소 문서에 복사해 두고, 해당 없는 항목은 지우라고 저자는 권합니다.
+
+- [ ] 모든 잡은 두 번 실행해도 안전하다. 그렇지 못하면 눈에 보이게 실패한다.
+- [ ] 무언가를 바꾸는 외부 호출은 반복해도 안전하다. 결제사가 멱등성 키를 지원하면 비즈니스 작업 기준으로 만든 키를 쓰고, 아니면 작업의 영속 기록을 남겨 결제사와 대사한다.
+- [ ] 일시적 오류는 지수 백오프와 지터로 재시도한다. 영구적 오류는 즉시 실패시킨다.
+- [ ] 주문과 잡은 아웃박스로 생성한다. 아니면 그 틈을 감수하고 모니터링한다.
+- [ ] 잡 ID는 비즈니스 ID에서 만들고 `:`를 피한다.
+- [ ] 공유 카운터는 원자적 문장 하나로 바꾼다.
+- [ ] 워커는 `SIGTERM`을 처리하고 짧은 잡을 끝낸다. 긴 잡은 재개할 수 있다.
+- [ ] 이벤트 루프를 오래 막는 잡이 없고, `lockDuration`은 피할 수 없는 멈춤을 감당할 여유가 있다.
+- [ ] 비싸거나 되돌릴 수 없는 작업 전에 마감 시간을 확인한다.
+- [ ] stalled, failed 이벤트를 기록하고 큐 나이로 알림을 건다.
+- [ ] Redis 백엔드라면 BullMQ [going to production 가이드](https://docs.bullmq.io/guide/going-to-production) 권장대로 영속성(AOF)을 켜고 `maxmemory-policy`를 `noeviction`으로 둔다.
+- [ ] 누군가 대사 쿼리를 돌려 결제사가 실제로 무엇을 기록했는지 볼 수 있다.
+
+## 이 실험이 말해주지 못하는 것
+
+- 결제사는 시뮬레이션입니다. 실제 결제사는 키 보관 기간이나, 다른 파라미터로 재사용된 키에 대한 응답 등이 다를 수 있습니다. 샌드박스에서 테스트하세요.
+- 머신 하나, Redis 하나, Postgres 하나입니다. 네트워크 분할, Redis 페일오버, 시계 오차는 테스트하지 않았습니다.
+- 동시성 규모가 작습니다. 경쟁 조건이 존재한다는 건 보여주지만, 실제 트래픽에서 얼마나 자주 일어나는지는 알려주지 않습니다.
+- 버전에 따라 결과가 달라집니다. 위 결과는 명시한 버전과 `results/RESULTS.md`에 기록된 버전 기준이고, 큐 라이브러리는 계속 바뀌니 업그레이드 후 다시 돌려볼 만합니다.
+
+## 다시 카운터로
+
+Maya의 주문을 다시 실험실에 흘려보내면 결과가 달라집니다. 재시도가 키를 들고 가니 결제는 한 번만 기록됩니다. 주문과 메모를 함께 썼으니 티켓도 있습니다. 마지막 슬롯은 도우미 한 명에게만 가고, 배포가 케이크를 떨어뜨리지도 않습니다. 주방이 너무 밀려 파티에 맞출 수 없다면, Maya가 스스로 알아채기 전에 누군가 먼저 알려줍니다.
+
+실험 저장소는 [github.com/shubhrapokhariya/nodejs-bullmq-background-jobs](https://github.com/shubhrapokhariya/nodejs-bullmq-background-jobs)에 있습니다. 저자는 직접 돌려본 결과가 자기 표와 다르면 알려 달라고 덧붙였습니다.
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*
