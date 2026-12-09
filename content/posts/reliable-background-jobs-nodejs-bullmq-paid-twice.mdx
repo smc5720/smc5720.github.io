@@ -4,7 +4,7 @@ description: "BullMQ, PostgreSQL, 가짜 결제사로 만든 실험실에서 백
 date: "2026-12-02"
 published_at: "2026-12-09"
 category: "news"
-tags: []
+tags: ["node","javascript","backend","database","tutorial"]
 slug: "reliable-background-jobs-nodejs-bullmq-paid-twice"
 cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fzj31xi73zvconqmpain1.png"
 coverAlt: "Reliable Background Jobs in Node.js with BullMQ: Paid Twice, Still No Cake"
@@ -343,7 +343,7 @@ graceful shutdown에도 마감이 있습니다. 대부분의 플랫폼은 유예
 
 주문이 몰려 큐가 밀렸습니다. Maya의 주문은 기다렸다가 처리되고, 결제되고, paid로 표시됩니다. 6시 20분에요. 파티는 6시에 시작했습니다.
 
-모든 대시보드는 잡이 성공했다고 말합니다. Maya에게는 실패입니다. 코드에 잘못된 곳은 없는데도, 잡은 너무 늦게 성공해서 비즈니스적으로는 실패할 수 있습니다.
+대시보드는 하나같이 잡이 성공했다고 말하지만, Maya에게는 실패입니다. 코드에 버그가 없어도 너무 늦게 성공한 잡은 비즈니스 관점에서 실패일 수 있습니다.
 
 실험에서는 주문 5건이 밀린 큐에서 5초를 기다립니다. 3건은 마감이 4초, 2건은 30초입니다. 한 워커는 마감 확인을 하지 않고, 다른 워커는 남은 시간이 부족하면 잡을 거부합니다.
 
