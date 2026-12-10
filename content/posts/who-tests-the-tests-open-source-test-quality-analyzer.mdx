@@ -1,0 +1,221 @@
+﻿---
+title: "테스트는 누가 검증하나? 오픈소스 테스트 품질 분석기 TQF 제작기"
+description: "AI 덕분에 테스트는 쉽게 늘어나지만 품질까지 보장되지는 않습니다. DORA 지표를 참고해 테스트 자체의 품질을 정적·동적으로 분석하는 오픈소스 도구 TQF의 설계와 구조, 한계를 정리했습니다."
+date: "2026-12-07"
+published_at: "2026-12-10"
+slug: "who-tests-the-tests-open-source-test-quality-analyzer"
+category: "news"
+tags: []
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fhlpawwbotmb5qhjdqyuu.png"
+coverAlt: "Who Tests the Tests? Building an Open Source Test Quality Analyzer"
+source_id: "devto-5208629"
+source_url: "https://dev.to/m4rri4nne/who-tests-the-tests-building-an-open-source-test-quality-analyzer-1hm4"
+source_title: "Who Tests the Tests? Building an Open Source Test Quality Analyzer"
+source_author: "Alicia Marianne Gonçalves"
+source_published: "2026-12-07"
+---
+
+<LinkCard url="https://dev.to/m4rri4nne/who-tests-the-tests-building-an-open-source-test-quality-analyzer-1hm4" author="Alicia Marianne Gonçalves" date="2026-12-07" />
+
+## 개요
+
+코드 품질을 검사하는 도구는 많습니다. 그런데 테스트 코드의 품질은 무엇으로 재야 할까요? 개발자 Alicia Marianne Gonçalves는 이 질문에서 출발해 테스트 품질 분석기 **TQF**를 만들고 오픈소스로 공개했습니다.
+
+예전에는 우선순위나 복잡도 때문에 자동화 테스트를 만드는 일 자체가 어려웠습니다. AI가 등장하면서 테스트 작성은 훨씬 쉬워졌지만, 이번엔 다른 문제가 생겼습니다. 올바른 패턴을 따르지 않는 테스트, 느린 테스트, 별다른 설명 없이 skip 처리된 테스트가 늘어난 것입니다. TQF는 이런 문제를 찾아내 앞으로 생길 사고를 막으려는 도구입니다.
+
+## 무엇을 측정할 것인가
+
+작성자는 코딩을 시작하기 전에 Claude와 대화하며 측정 대상부터 정했습니다. 일반적인 코드 품질 도구는 보안, 신뢰성, 유지보수성, 커버리지, 중복을 봅니다. 테스트에는 다른 기준이 필요하다고 보고, [DORA capabilities](https://dora.dev/capabilities/)를 참고했습니다.
+
+### 테스트 실행 후에 얻는 지표
+
+[지속적 통합](https://dora.dev/capabilities/continuous-integration/)과 [테스트 자동화](https://dora.dev/capabilities/test-automation/) 항목을 보면, 테스트는 개발자에게 빠르게 피드백을 줘야 하고 로컬이든 파이프라인이든 10분 안에 끝나야 합니다. 여기서 아래 지표가 나왔습니다.
+
+- `suite_duration`: 전체 테스트 실행 시간의 합
+- `slow_tests`: 느린 테스트 개수
+- `self_sufficient_tests_pct`: 데이터 때문에 막히지 않고 실행되는 테스트 비율. 테스트 데이터는 필요할 때 바로 구할 수 있어야 한다는 원칙을 반영했습니다.
+- `data_blocked_tests`: 파일·테이블·데이터셋이 없거나 연결이 거부되는 등 데이터나 환경 문제로 막힌 테스트 개수
+
+### 코드만 보고 잡아내는 규칙
+
+실행하기 전에 코드만 보고도 찾을 수 있는 문제가 있습니다.
+
+- assertion이 하나도 없는 테스트
+- 의미 없는 assertion: 상수(`assert True`), 자기 자신과의 비교, "null이 아님"만 확인하는 경우
+- 이유 없이 붙은 skip·xfail, 또는 이유를 적을 수 없는 마커
+
+### DORA 핵심 지표
+
+여기에 DORA의 대표 지표 네 가지도 더했습니다.
+
+- `deployment_frequency`: 주당 성공한 워크플로 실행 수
+- `change_failure_rate`: 실패한 워크플로 실행 비율
+- `lead_time_for_changes`: 커밋부터 성공한 실행이 끝날 때까지 걸린 시간의 중앙값
+- `time_to_restore`: 실패 후 다음 성공까지 걸린 시간의 중앙값
+
+## 프로젝트 구조
+
+측정 대상이 정해지자 구현은 단순해졌습니다. 글 작성 시점의 디렉터리 구조는 다음과 같습니다.
+
+```bash
+quality-gate-frame/
+├── src/tqf/
+│   ├── cli.py                      # Entry point: `tqf analyze` and `tqf rules`
+│   │
+│   ├── core/                       # Language-agnostic domain
+│   │   ├── engine.py               # Orchestrates adapters -> rules -> analyzers -> Report
+│   │   ├── models.py               # TestCase, Finding, Metric, Run, Report, AgentReview
+│   │   ├── context.py              # RunContext: maps test results back to the source tests
+│   │   └── rule.py                 # Base class for static rules
+│   │
+│   ├── adapters/                   # Input layer: turns files into core models
+│   │   ├── base.py                 # Adapter contract (find_files, parse_file)
+│   │   ├── paths.py                # File-system helpers and ignored directories
+│   │   ├── _xml.py                 # Shared helpers for the result parsers
+│   │   ├── python/                 # pytest / unittest discovery (ast)
+│   │   │   ├── adapter.py          #   finds the tests
+│   │   │   └── facts.py            #   extracts assertions and skip markers
+│   │   ├── csharp/                 # NUnit / xUnit / MSTest discovery (tree-sitter)
+│   │   │   ├── adapter.py
+│   │   │   ├── facts.py
+│   │   │   ├── nunit.py            #   NUnit 3 result parser
+│   │   │   └── xunit.py            #   xUnit.net v2 result parser
+│   │   ├── typescript/             # Playwright / Jest / Vitest / Mocha discovery (tree-sitter)
+│   │   │   ├── adapter.py
+│   │   │   └── facts.py
+│   │   └── results/                # Detects the result format and loads the runs
+│   │       └── junit.py            #   JUnit XML parser
+│   │
+│   ├── analyzers/                  # Analysis layer
+│   │   ├── base.py                 # Dynamic analyzer contract
+│   │   ├── static/
+│   │   │   └── rules.py            # TQ001, TQ002, TQ004, TQ005
+│   │   ├── dynamic/                # Needs test results
+│   │   │   ├── duration.py         # TQ101, TQ102, suite_duration, slow_tests
+│   │   │   └── data_constraint.py  # TQ110, self_sufficient_tests_pct, data_blocked_tests
+│   │   ├── delivery.py             # DORA metrics from GitHub Actions history (--dora)
+│   │   └── agent.py                # Strands + Gemini review of the findings (--agent)
+│   │
+│   └── reporters/
+│       └── console.py              # Colored terminal report and agent verdicts
+│
+├── tests/                          # TQF's own test suite
+├── examples/                       # Demo tests (Python, C#, TypeScript) and result files
+├── .github/workflows/
+│   └── test-quality.yml            # CI: runs the examples and analyzes each suite
+└── pyproject.toml                  # Dependencies; `agent` is an optional extra
+```
+
+전체 동작 흐름은 아래 그림과 같습니다.
+
+![How it works](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/qo9zdagr1h31qyw75mhh.png)
+
+분석은 두 갈래로 나뉩니다.
+
+- **정적 분석:** 테스트 코드 자체를 읽고 모범 사례를 지키는지 확인합니다.
+- **동적 분석:** 테스트 실행 결과를 분석합니다. 여러 언어와 프레임워크에서 공통으로 쓰는 JUnit 리포트를 입력으로 택했습니다.
+
+설계의 핵심은 언어별 파싱과 평가를 분리한 점입니다. 각 어댑터가 코드를 언어 중립 형식인 `TestFacts`(assertion과 skip 정보)로 바꾸고, 규칙은 이 형식만 읽습니다. 분석이 끝나면 리포트를 만들어 콘솔에 출력하며, 선택 옵션으로 `--dora`와 `--agent`가 있습니다.
+
+## 모듈별로 살펴보기
+
+시작점은 `cli.py`입니다. `tqf analyze` 명령으로 분석을 실행합니다.
+
+![Analysis](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/5ia0w5x5qwi37iu640yl.png)
+
+`tqf rules`를 실행하면 사용 가능한 정적 규칙 목록이 나옵니다.
+
+![rules](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/gt93suce7l9yjku16asg.png)
+
+### core
+
+- `models.py`: TestCase(테스트), Finding(발견된 문제), Metric(스위트 지표), Run(실행), Report 같은 공용 구조체를 정의합니다.
+- `engine.py`: 전체 흐름을 조율합니다. 테스트를 찾고, 규칙을 적용하고, 결과를 불러와 분석기를 돌립니다. 읽을 수 없는 파일이 있어도 분석을 멈추지 않고 리포트에 오류로 남깁니다.
+- `context.py`: XML 결과를 코드 속 테스트와 연결합니다. 도구마다 테스트 이름을 붙이는 방식이 달라서, 애매하면 TQF는 아예 연결하지 않는 쪽을 택합니다.
+- `rule.py`: 규칙의 기본 클래스입니다.
+
+### adapters
+
+언어마다 테스트를 쓰는 방식이 다르니, 어댑터가 저장소의 파일을 읽어 core 모듈이 이해하는 형태로 바꿉니다. 현재 지원 범위는 다음과 같습니다.
+
+- Python: pytest, unittest
+- C#: NUnit, xUnit, MSTest
+- TypeScript: Playwright, Jest, Vitest, Mocha
+
+실행 결과는 JUnit XML, NUnit 3, xUnit.net v2 형식을 읽을 수 있고, 파일의 루트 엘리먼트를 보고 형식을 판별합니다.
+
+### analyzers — 정적 규칙
+
+규칙은 팀의 상황과 패턴에 맞게 정의할 수 있습니다. 이 프로젝트에 들어 있는 규칙은 아래 네 가지입니다.
+
+| 규칙 | 심각도 | 감지 대상 | 왜 문제인가 |
+| ----- | -------- | ------------------------------------------------------------ | ------------------------------------------------ |
+| TQ001 | error | assertion이 없는 테스트 | 동작이 틀려도 실패하지 않음 |
+| TQ002 | warn | 의미 없는 assertion(`assert True`, `x == x`, "not null"만 확인) | 검증하는 척하지만 실제로는 아무것도 확인하지 않음 |
+| TQ004 | warn | 이유 없는 skip | 언제 다시 테스트를 켜야 할지 아무도 모름 |
+| TQ005 | info | assertion이 10개 초과 | 한 테스트가 너무 많은 것을 다룬다는 신호 |
+
+### analyzers — 동적 규칙
+
+- **TQ101, 느린 테스트:** 1초부터 경고, 10초부터 오류로 표시합니다.
+- **TQ102, 실행 시간 회귀:** 해당 테스트의 중앙값보다 두 배 이상 느려지고, 증가 폭이 0.5초 이상일 때 잡아냅니다. 이전 실행 기록이 세 번 이상 있어야 합니다.
+- **TQ110, 데이터 누락:** `FileNotFoundError`나 "connection refused" 같은 메시지와 함께 skip되거나 실패한 테스트를 찾습니다.
+
+스위트 지표로는 10분 예산과 비교한 전체 실행 시간, 그리고 데이터에 막히지 않고 실행된 테스트 비율(최소 기준 90%)을 봅니다.
+
+### delivery
+
+`--dora` 옵션을 켜면 최근 30일, 최대 100건의 GitHub Actions 기록으로 배포 빈도, 변경 실패율, 리드 타임, 복구 시간을 추정합니다. 메인 브랜치에 push한 뒤 워크플로가 성공하면 배포 한 건으로 세는 근사치입니다.
+
+### agent.py
+
+`--agent` 옵션을 켜면 AWS의 오픈소스 SDK인 [Strands Agents](https://strandsagents.com)로 만든 에이전트가 발견 사항을 검토합니다. 작성자는 에이전트를 만들기 쉽고 여러 AI 모델과 연동하기 간단하다는 이유로 Strands를 골랐습니다. 이 프로젝트에서는 Gemini 모델이 각 항목을 유효(valid), 오탐(false positive), 불확실(uncertain) 중 하나로 분류하고 근거와 수정 제안을 붙입니다. 에이전트에 관해서는 몇 가지를 알아둬야 합니다.
+
+- **참고용입니다.** 발견 사항을 추가하거나 지우거나 바꾸지 않습니다.
+- 헬퍼 함수를 확인하려고 프로젝트 파일을 읽을 수 있지만, 숨김 파일은 읽지 않습니다.
+- 소스 코드를 모델 제공자에게 전송하므로, 비공개 프로젝트라면 사용 여부를 따져봐야 합니다.
+
+![Agent](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/o6lu1o3aliif6xgfo6la.png)
+
+## CI 파이프라인에 붙이기
+
+CI에 통합할 때 가장 고민되는 부분은 언제, 어디서 돌릴지입니다. 분석 도구인 만큼 작성자는 예제에서 파이프라인을 막지 않도록 구성했습니다. 이 부분은 프로젝트 사정에 따라 달라질 수 있습니다. 예제 파이프라인은 다음과 같습니다.
+
+![Github actions](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/7cv6yc15o5mflm7dfj31.png)
+
+저장소에 세 언어의 테스트 예제가 있어서, 파이프라인은 이를 실행한 뒤 Python, C#, Vitest, Playwright 스위트를 각각 따로 분석합니다. DORA 지표는 GitHub 파이프라인 실행 기록에 의존하므로, 워크플로를 수동으로 실행할 때 `--dora`를 켤 수 있게 했습니다.
+
+## 알아둬야 할 한계
+
+작성자가 직접 밝힌 한계는 다음과 같습니다.
+
+- **정적 분석이 모든 것을 보지는 못합니다.** 헬퍼 함수나 page object 안의 assertion, TQF가 모르는 assertion 라이브러리는 인식하지 못해 오탐이 생길 수 있습니다.
+- **assertion이 맞는지는 판단하지 않습니다.** 약하거나 빠진 흔적만 찾습니다.
+- **결과와 연결되지 않는 테스트가 있습니다.** 기본 클래스에서 상속받은 C# 테스트나, 런타임에 제목이 만들어지는 TypeScript 테스트가 그렇습니다.
+- **모든 형식을 지원하지는 않습니다.** NUnit 2와 xUnit v3 네이티브 결과 형식은 읽지 못하고, JavaScript 테스트 파일은 아직 찾지 못합니다.
+- **일부 검사에는 기록이 필요합니다.** 실행 시간 회귀 규칙은 이전 결과 파일이 있어야 하는데, 예제 파이프라인은 실행 사이에 이를 보관하지 않습니다.
+- **DORA 지표는 근사치입니다.** 실제 배포 정보를 읽지 않으며, GitHub Actions 안에서만 동작합니다.
+- **파이프라인을 막지 않습니다.** 문제를 보고만 하고, 대응은 팀이 정합니다.
+- **에이전트에는 비용이 듭니다.** Gemini API 키가 필요하고, 소스 코드가 Google로 전송됩니다.
+
+## 앞으로의 계획
+
+작성자가 구상 중인 개선 방향입니다.
+
+- **시각적 리포트:** 지금은 결과가 콘솔에만 나옵니다. 발견 사항을 둘러보고 테스트 품질 추이를 따라갈 수 있는 프런트엔드 리포트를 만들고 싶다고 합니다.
+- **기존 리포트와 연동:** 분석 결과를 JSON이나 SARIF로 내보내면 GitHub code scanning 같은 도구에 붙이거나, 이미 쓰는 테스트 리포트 옆에 띄울 수 있습니다.
+- **PR 피드백:** 요약 코멘트를 달아 리뷰가 이뤄지는 곳으로 결과를 가져옵니다.
+- **품질 점수:** 코드상 각 발견 사항에는 이미 감점 값이 있어서, 이를 스위트 점수로 바꾸는 것이 다음 단계입니다.
+- **선택형 품질 게이트:** 팀마다 임계값을 정해 파이프라인을 실패시킬 수 있게 합니다.
+- **CI에서 기록 보관:** 실행 시간 회귀 규칙이 현재 실행을 이전 기록과 비교할 수 있도록 합니다.
+- **에이전트 모델 확대:** Strands가 지원하는 Amazon Bedrock 모델 등을 추가합니다.
+
+## 정리
+
+AI 덕분에 테스트를 만들기는 훨씬 쉬워졌지만, 테스트가 많다고 좋은 테스트가 되지는 않습니다. 파이프라인이 초록불이어도 assertion 없는 테스트, 아무도 기억 못 하는 skip, 매주 조금씩 느려지는 스위트가 숨어 있을 수 있습니다. 작성자는 TQF를 이런 문제를 드러내려는 시도라고 설명합니다. 지금은 콘솔에만 결과가 나오지만, 앞으로는 시각적 리포트나 PR처럼 팀이 이미 보는 곳으로 가져가 테스트 품질의 변화를 추적할 계획입니다.
+
+TQF는 [GitHub](https://github.com/m4rri4nne/quality-gate-frame)에 공개되어 있습니다. 작성자는 자신의 저장소에 직접 적용해 보고, 이슈를 열거나 새 규칙을 제안하고, 다른 언어 지원을 추가하는 등 기여를 환영한다고 밝혔습니다. 그리고 독자에게 이렇게 묻습니다. "여러분은 테스트 품질을 어떻게 측정하고 있나요?"
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*
