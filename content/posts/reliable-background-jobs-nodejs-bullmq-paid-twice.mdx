@@ -316,7 +316,7 @@ return result.rowCount > 0;
 
 5시 30분에 새 버전을 배포합니다. 오케스트레이터가 기존 워커 전부에 `SIGTERM`을 보내는데, 그중 하나는 Maya의 케이크를 절반쯤 만들고 있습니다.
 
-HTTP 쪽 이야기는 저자의 [Node.js Graceful Shutdown Tested on 4 Servers](https://shubhra.dev/blog/nodejs-graceful-shutdown)에서 다뤘습니다. 워커에도 워커 나름의 같은 문제가 있습니다.
+HTTP 쪽 이야기는 저자의 [Node.js Graceful Shutdown Tested on 4 Servers](https://shubhra.dev/blog/nodejs-graceful-shutdown)에서 다뤘습니다. 워커도 결이 같은 문제를 겪습니다.
 
 실험은 3초짜리 잡이 도는 동안 `SIGTERM`을 보내고, 그다음 교체 워커를 띄웁니다. 첫 번째는 시그널 핸들러가 없고, 두 번째는 실행 중인 잡을 기다리는 `worker.close()`를 호출합니다.
 
