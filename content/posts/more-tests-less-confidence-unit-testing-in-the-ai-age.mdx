@@ -1,0 +1,213 @@
+﻿---
+title: "테스트는 늘었는데 확신은 줄었다: AI 시대의 단위 테스트 (More Tests, Less Confidence)"
+description: "AI가 단위 테스트를 몇 분 만에 수십 개씩 만들어 주면서 커버리지 숫자는 쉽게 오르지만, 그만큼 믿을 수 있게 됐는지는 따로 따져봐야 합니다. Daniel Balcarek은 구현 세부보다 비즈니스 동작을 검증하고, 대부분의 시나리오를 컴포넌트 테스트에서 다루자고 제안합니다."
+date: "2026-12-10"
+published_at: "2026-12-11"
+category: "news"
+tags: []
+slug: "more-tests-less-confidence-unit-testing-in-the-ai-age"
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F7djg1qj9yd2pl6mxgp66.png"
+coverAlt: "More Tests, Less Confidence: Unit Testing in the AI Age"
+source_id: "devto-5207716"
+source_url: "https://dev.to/gramli/more-tests-less-confidence-unit-testing-in-the-ai-age-40gp"
+source_title: "More Tests, Less Confidence: Unit Testing in the AI Age"
+source_author: "Daniel Balcarek"
+source_published: "2026-12-10"
+---
+
+<LinkCard url="https://dev.to/gramli/more-tests-less-confidence-unit-testing-in-the-ai-age-40gp" author="Daniel Balcarek" date="2026-12-10" />
+
+## 개요
+
+지금은 AI에게 프롬프트 한 줄만 주면 단위 테스트 수십 개가 몇 분 만에 나옵니다. 코드 커버리지 80~100%도 어렵지 않게 채웁니다. 하지만 개발자 Daniel Balcarek은 이렇게 묻습니다. SonarQube 대시보드에 초록색 100%가 떠 있다고 해서 우리 코드를 정말 더 믿게 됐을까요?
+
+그의 답은 "꼭 그렇지는 않다"입니다. 단위 테스트는 여전히 필요합니다. 다만 지금처럼 많이 만들어야 하는지는 의문이라고 말합니다. 테스트를 쓰는 비용은 크게 줄었지만 유지보수 비용은 그만큼 줄지 않았기 때문입니다. 그래서 그는 테스트 개수와 커버리지 수치 대신 **실제로 검증하려는 동작**을 기준으로 삼자고 제안합니다.
+
+## AI가 만든 테스트에서 보이는 문제
+
+저자가 직접 겪은 사례부터 보겠습니다.
+
+- AI 에이전트에게 단위 테스트를 만들라고 했더니, 테스트가 실패하자 테스트가 아니라 **원래 알고리즘을 고쳐 버렸습니다**.
+- 실패한 테스트를 반복해서 고치는 동안 에이전트는 코드를 버리고 새로 짜지 않았습니다. 이미 지저분한 코드 위에 지저분한 코드를 계속 얹었습니다. 저자는 이 현상이 테스트에만 해당하지 않고, 알고리즘이나 비즈니스 로직을 생성할 때도 똑같이 나타난다고 덧붙입니다.
+
+### 구현 세부를 테스트하는 습관
+
+구현 세부(implementation details)를 테스트하는 문제는 AI가 만든 게 아닙니다. 개발자들도 오래전부터 그래 왔습니다. 의존성을 목(mock)으로 바꾸고 메서드 호출을 확인하면 테스트를 쉽게 쓸 수 있으니까요.
+
+물론 구현 방식을 확인하는 게 결과만큼 중요할 때도 있습니다. 저자가 든 예시입니다.
+
+```csharp
+[Fact]
+public void PlaceOrder_ShouldChargeDiscountedAmountOnce()
+{
+    // Arrange
+    var paymentGateway = new Mock<IPaymentGateway>();
+
+    var service = new OrderService(
+        new DiscountCalculator(),
+        paymentGateway.Object);
+
+    // Act
+    var result = service.PlaceOrder([100m, 200m]);
+
+    // Assert
+    Assert.Equal(270m, result);
+
+    paymentGateway.Verify(
+        x => x.Charge(270m), Times.Once());
+
+    paymentGateway.VerifyNoOtherCalls();
+}
+```
+
+여기서는 결제 게이트웨이가 정확히 한 번 호출됐는지 확인하는 게 맞습니다. 고객에게 두 번 결제하면 안 되니까요. 하지만 다른 테스트에서 호출 횟수를 세거나 "다른 메서드는 호출되지 않았다"를 확인한다면, 의미 있는 동작이 아니라 구현 세부를 고정하는 것일 수 있습니다.
+
+AI 덕분에 이런 테스트를 예전에는 상상하기 어려운 규모로 만들 수 있게 됐습니다. 그런데 구현에 묶인 테스트가 수천 개 쌓인 상태에서 리팩터링을 하면, 비즈니스 동작은 그대로인데도 테스트를 대량으로 고쳐야 합니다. AI가 고쳐 줄 수는 있지만, 그 변경을 리뷰하는 건 결국 사람입니다.
+
+### 버그를 지켜 주는 테스트
+
+커버리지 수치가 왜 안심의 근거가 될 수 없는지 보여 주는 예시도 있습니다. 비즈니스 요구사항은 "주문 금액이 100달러 **이상**이면 무료 배송"입니다. 그런데 구현은 이렇게 되어 있습니다.
+
+```csharp
+public decimal CalculateShipping(decimal orderTotal)
+{
+    return orderTotal > 100m ? 0m : 10m;
+}
+```
+
+AI 에이전트가 기존 구현을 보고 테스트를 만들면 다음처럼 나올 수 있습니다.
+
+```csharp
+[Theory]
+[InlineData(50, 10)]
+[InlineData(99, 10)]
+[InlineData(100, 10)]
+[InlineData(101, 0)]
+[InlineData(150, 0)]
+public void CalculateShipping_ReturnsExpectedFee(
+    decimal orderTotal,
+    decimal expectedFee)
+{
+    Assert.Equal(
+        expectedFee,
+        CalculateShipping(orderTotal));
+}
+```
+
+이 테스트는 버그를 잡지 못할 뿐 아니라 **버그를 보호합니다**. 누군가 요구사항대로 구현을 고치면 오히려 테스트가 실패합니다. 사람도 같은 실수를 할 수 있습니다. 차이는 AI를 쓰면 무엇을 검증해야 하는지 따져보지 않은 테스트를 수백 개씩 쉽게 찍어낼 수 있다는 점입니다.
+
+저자는 커버리지 목표를 강제하는 것 자체가 AI 이전에도 별 의미가 없었다고 말합니다. 특정 수치를 채우는 게 목표가 되면 불필요한 구현 세부를 테스트하고, assertion을 허술하게 쓰고, 비즈니스 요구사항은 제대로 따져보지 않은 채 케이스만 늘리게 된다는 것입니다.
+
+그래서 저자는 **"가치가 있어서 테스트를 만드는가, 만들 수 있어서 만드는가?"** 라고 묻습니다. 그리고 점점 후자 쪽으로 가고 있다고 봅니다. 이런 테스트가 남기는 부담은 다음과 같습니다.
+
+- 코드 리뷰 부담 증가
+- 테스트 유지보수 비용 증가
+- 코드베이스 복잡도 증가
+
+## 어느 수준에서 테스트할 것인가
+
+저자는 API 서비스를 기준으로 테스트를 네 단계로 나눕니다. 팀이나 프로젝트마다 경계와 용어는 조금씩 다를 수 있다는 전제를 붙였습니다.
+
+![Type of tests](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/e55ltez8y31akiz3iqms.png)
+
+### 단위 테스트: 범위를 좁혀서
+
+AI가 코드 한 줄 한 줄을 다 덮는 단위 테스트를 만들 수 있게 된 지금, 테스트 노력 대부분을 격리된 단위 테스트에 쏟는 게 맞는지 저자는 확신하지 못합니다. 그래도 독립적인 알고리즘, 확장 메서드, 복잡한 계산에는 여전히 단위 테스트를 씁니다.
+
+계좌번호 형식을 맞추는 확장 메서드를 예로 듭니다.
+
+```csharp
+[Theory]
+[InlineData(null, 123456789L, 800, "123456789/0800")]
+[InlineData(19, 123456789L, 800, "19-123456789/0800")]
+public void FormatToAccountNumber_ShouldFormatBankAccount(
+    int? prefix,
+    long number,
+    int bankCode,
+    string expected)
+{
+    var account = number.FormatToAccountNumber(prefix, bankCode);
+
+    Assert.Equal(expected, account);
+}
+```
+
+짧고, 읽기 쉽고, 빠르고, 목적이 분명합니다. 저자는 이런 코드에서 단위 테스트가 가장 큰 가치를 낸다고 봅니다.
+
+### 컴포넌트 테스트: AI 시대의 주력
+
+저자가 가장 힘을 싣는 건 컴포넌트 테스트입니다. 클래스를 하나씩 떼어 테스트하지 않고, 함께 동작하는 여러 클래스를 묶어서 테스트합니다. 외부 의존성만 테스트 더블로 바꾸고, assertion은 의미 있는 비즈니스 동작에 맞춥니다.
+
+이렇게 하면 리뷰도 쉬워집니다. 개별 구현을 하나하나 이해할 필요 없이 비즈니스 시나리오 단위로 읽으면 되기 때문입니다. 할인 적용, 결제 처리, 결제 완료 주문 저장까지 이어지는 주문 성공 시나리오를 예로 듭니다.
+
+```csharp
+[Fact]
+public void PlaceOrder_WhenPaymentApproved_ShouldSavePaidOrder()
+{
+    // Arrange
+    var paymentGateway = new Mock<IPaymentGateway>();
+    var orderRepository = new Mock<IOrderRepository>();
+
+    paymentGateway
+        .Setup(x => x.Charge(270m))
+        .Returns(true);
+
+    var service = new OrderService(
+        new OrderValidator(),
+        new DiscountCalculator(),
+        paymentGateway.Object,
+        orderRepository.Object);
+
+    // Act
+    var result = service.PlaceOrder([100m, 200m]);
+
+    // Assert
+    Assert.Equal(OrderStatus.Paid, result.Status);
+    Assert.Equal(270m, result.Total);
+
+    orderRepository.Verify(
+        x => x.Save(It.Is<Order>(o =>
+            o.Status == OrderStatus.Paid &&
+            o.Total == 270m)),
+        Times.Once());
+}
+```
+
+내부 클래스(검증기, 할인 계산기)는 실제 구현을 쓰고, 외부 의존성(결제 게이트웨이, 저장소)만 목으로 바꿨습니다. 검증기나 할인 계산기가 몇 번 호출됐는지, 어떤 순서로 실행됐는지는 상관하지 않습니다. 비즈니스 요구사항만 충족하면 됩니다. 단위 테스트 여러 개로 나눠 확인하던 내용을 테스트 하나가 시나리오 단위로 확인하는 셈입니다. 결제 거절, 잘못된 주문, 다른 할인 규칙 같은 시나리오는 별도 테스트로 다뤄야 하지만, 기준은 클래스가 아니라 비즈니스 시나리오입니다.
+
+### 통합 테스트와 E2E 테스트
+
+**통합 테스트**는 여전히 필요합니다. 컴포넌트 테스트로는 실제 데이터베이스, 메시지 브로커, 외부 API와 제대로 연동되는지 보장할 수 없기 때문입니다. 다만 비즈니스 시나리오를 전부 이 단계로 올릴 필요는 없습니다. 컴포넌트 테스트로 충분히 검증되는 규칙이라면 인프라와 실행 비용을 더 들일 이유가 없습니다. 저자는 "물론 많은 '훌륭한' 엔터프라이즈 시스템처럼 비즈니스 로직이 DB 안에 잔뜩 들어 있다면 얘기가 다르다"고 꼬집기도 합니다.
+
+**E2E 테스트**는 사용자나 API 소비자 입장에서 애플리케이션 전체가 제대로 동작한다는 확신을 줍니다. 저자는 핵심 워크플로나 자주 쓰이는 흐름에만 E2E를 쓰고, 모든 시나리오를 덮으려 하지 않습니다. 실행, 유지보수, 디버깅 비용이 모두 크기 때문입니다. AI가 테스트 작성을 쉽게 해 줘도, 테스트가 돌아가는 환경의 복잡도까지 없애 주지는 않습니다.
+
+결론적으로 저자는 대부분의 비즈니스 시나리오를 **컴포넌트 테스트**로 다루는 게 맞다고 봅니다. 비즈니스 로직에 대한 확신, 테스트 유지보수성, AI가 만든 테스트를 리뷰하는 수고 사이에서 균형이 가장 좋기 때문입니다.
+
+## 에이전트용 테스트 지침도 바꿔야 한다
+
+2~3년 전부터 많은 팀이 AI에게 단위 테스트를 시키려고 프롬프트, 스킬, 지침을 써 왔습니다. 저자는 이제 그 지침을 다시 볼 때라고 말합니다. 목표를 "커버리지 최대화"에서 "적절한 수준에서 의미 있는 비즈니스 규칙을 검증"으로 바꿔야 한다는 것입니다.
+
+`AGENTS.md` 같은 파일에 넣을 첫 규칙으로 저자는 다음을 제안합니다.
+
+- 구현 세부보다 관찰 가능한 비즈니스 동작을 우선한다.
+- 메서드 호출이나 내부 상호작용을 불필요하게 검증하지 않는다.
+- 내부 의존성을 불필요하게 목으로 바꾸지 않는다.
+- 비즈니스 시나리오는 컴포넌트 테스트로 다룬다.
+- 입력값 조합을 전부 만들지 말고, 의미 있는 엣지 케이스를 다룬다.
+- 새 버그나 놓친 시나리오를 발견하면 회귀 테스트를 추가한다. 테스트 스위트는 시간이 지나며 자연스럽게 커진다.
+- 의존성이 거의 없는 알고리즘, 확장 메서드, 비즈니스 규칙에는 격리된 단위 테스트를 쓴다.
+- 기대 결과는 기존 구현만 보고 정하지 말고 비즈니스 요구사항이나 문서화된 동작에서 끌어낸다. 모호한 부분은 보고한다.
+
+저자가 가장 중요하게 꼽는 규칙은 이것입니다. **"생성한 테스트를 통과시키려고 애플리케이션 코드를 수정하지 않는다."**
+
+생성한 테스트가 실패하면 에이전트는 먼저 테스트 자체에 문제가 있는지 확인해야 합니다. 테스트가 애플리케이션 코드의 버그를 드러냈다면, 명시적인 승인 없이 고치지 말고 보고해야 합니다. 그래야 에이전트가 원래 맡은 일에 집중하고, 애플리케이션 코드를 바꿀지는 개발자가 정합니다. 저자는 프로젝트마다 사정이 다르니 이 규칙을 각자의 테스트 전략에 맞게 고쳐 쓰라고 덧붙입니다.
+
+## 정리
+
+AI 덕분에 테스트를 쓰기는 그 어느 때보다 쉬워졌습니다. 하지만 무엇을 테스트할지 정하는 일은 여전히 엔지니어링의 몫입니다. 테스트 수와 커버리지가 늘었다고 소프트웨어를 더 믿을 수 있게 되는 건 아닙니다. 저자는 의미 있는 비즈니스 동작을 검증하고, 구현 세부와 불필요하게 엮이지 않게 하고, 알맞은 테스트 수준을 고르자고 강조합니다.
+
+저자가 보기에 AI 시대에 얻을 진짜 기회는 테스트를 더 많이 만드는 데 있지 않습니다. 어떤 테스트를 만들지 더 신중하게 고르는 데 있습니다. 저자는 글 끝에서 독자들에게 AI 때문에 테스트 전략이 바뀌었는지, 아니면 예전 원칙과 커버리지 목표를 그대로 따르는지 묻습니다.
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*
