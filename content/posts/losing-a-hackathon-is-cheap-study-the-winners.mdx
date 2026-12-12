@@ -1,0 +1,90 @@
+﻿---
+title: "해커톤에서 떨어져도 손해는 적다, 우승작을 뜯어보면 (Losing a Hackathon Is Cheap: Study the Winners)"
+description: "Presage SmartSpectra SDK 챌린지에서 떨어진 개발자 Daniel Nwaneri가 같은 부문 우승작 3개를 읽고 자기 프로젝트와 무엇이 달랐는지 정리했습니다. 우승작은 모두 일상의 문제에서 출발해 신호를 실제 기능에 썼고, 검증 결과로 그 효과를 보여줬습니다."
+date: "2026-12-11"
+published_at: "2026-12-12"
+slug: "losing-a-hackathon-is-cheap-study-the-winners"
+category: "news"
+tags: []
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F70mj06icwoxipkdgdevu.jpeg"
+coverAlt: "Losing a Hackathon Is Cheap: Study the Winners"
+source_id: "devto-5236300"
+source_url: "https://dev.to/dannwaneri/losing-a-hackathon-is-cheap-study-the-winners-25ig"
+source_title: "Losing a Hackathon Is Cheap: Study the Winners"
+source_author: "Daniel Nwaneri"
+source_published: "2026-12-11"
+---
+
+<LinkCard url="https://dev.to/dannwaneri/losing-a-hackathon-is-cheap-study-the-winners-25ig" author="Daniel Nwaneri" date="2026-12-11" />
+
+## 개요
+
+12월 10일 DEV가 [Presage SmartSpectra SDK 챌린지](https://dev.to/devteam/congrats-to-the-presage-smartspectra-sdk-challenge-winners-563b) 수상작을 발표했습니다. 이 챌린지에 참가한 개발자 Daniel Nwaneri는 수상 명단에 들지 못했습니다.
+
+그는 올봄 [OpenClaw 챌린지](https://dev.to/dannwaneri/openclaw-burned-5600-of-api-credits-in-one-month-heres-the-spec-habit-that-prevents-it-34lf), 10월 [Sanity 챌린지](https://dev.to/dannwaneri/10-internal-inconsistencies-in-3-published-groundwater-surveys-4634)에서 우승했습니다. 그래도 이긴 대회보다 진 대회가 훨씬 많다고 말합니다. 이번에는 자신이 참가한 'Best Thoughtful Real-World Use' 부문 수상작 3개를 모두 읽고 자기 프로젝트와 비교했습니다. 그가 내린 결론은 단순합니다. 우승자가 나보다 어디서 더 잘했는지 제대로 들여다본다면, 해커톤에서 떨어져도 잃는 건 거의 없다는 겁니다.
+
+## 본문
+
+### 같은 부문 우승작 3개
+
+그가 분석한 수상작은 다음 세 개입니다.
+
+- [CrossRoads: A Mirror, Not a Verdict — 어려운 결정을 SmartSpectra로 들여다보기 →](https://dev.to/pawan003/crossroads-a-mirror-not-a-verdict-exploring-difficult-decisions-with-smartspectra-2pck)
+- [Breathmarks: 친구들은 너무 착해서 3장이 늘어진다고 말해주지 않는다 →](https://dev.to/ryujiishiguro/breathmarks-your-friends-are-too-kind-to-tell-you-chapter-3-drags-their-breathing-isnt-p0c)
+- [Drift: 졸면 멈추고, 놓친 지점으로 되감는 강의 플레이어 →](https://dev.to/lahd/drift-a-lecture-player-that-pauses-when-you-doze-off-and-rewinds-to-where-you-stopped-following-3fac)
+
+다른 부문에서도 [Zwischenzug](https://dev.to/priyanshu_jha_eee132b17e5/zwischenzug-your-next-lichess-game-unlocks-when-your-pulse-settles-4d44)나 [Glassbreath](https://dev.to/anishisbusy/glassbreath-blow-a-glass-vessel-with-your-own-breathing-pgi) 같은 재미있는 작품이 나왔다고 소개했습니다.
+
+### 승부를 가른 건 동의 절차도, 카메라 품질도 아니었다
+
+먼저 개인정보 동의 절차는 차이가 아니었습니다. DEV 팀은 수상작 발표에서 전체 참가작을 두고 "많은 참가자가 영상을 기기 안에만 두고 텔레메트리를 껐다"고 했습니다. Nwaneri도 자기 프로젝트 [Wrist vs Camera](https://dev.to/dannwaneri/wrist-vs-camera-can-i-trust-a-camera-pulse-on-my-own-laptop-4g3o)에 동의 섹션을 넣었습니다.
+
+카메라 문제도 마찬가지였습니다. 우승자들도 그와 똑같이 낮은 프레임 레이트에 시달렸습니다.
+
+- CrossRoads는 초당 10프레임으로 시작했습니다.
+- Breathmarks는 어두운 방에서 실패해 다음 날 아침에 다시 녹화했습니다.
+- Drift는 역광에서 초당 15프레임까지 떨어졌습니다.
+
+![체스판 위의 체크메이트 장면](https://images.pexels.com/photos/139392/checkmate-chess-resignation-conflict-139392.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by Pixabay on [Pexels](https://www.pexels.com/photo/black-white-and-brown-chess-board-game-139392/)*
+
+### 무엇이 달랐나
+
+Nwaneri가 꼽은 차이는 네 가지입니다.
+
+**카메라 문제에 붙잡히지 않았다.** 우승자들은 카메라 문제를 해결하고 원래 만들려던 것을 계속 만들었습니다. 반면 그는 그 문제에 빠져서 '카메라로 잰 맥박을 믿을 수 있는가'를 묻는 앱을 만들었습니다. 사용자의 삶이 아니라 도구 쪽으로 사용자를 끌고 간 셈입니다.
+
+**첫 장면이 일상이었다.** 우승작들은 모두 일상적인 상황에서 시작합니다. 어려운 결정을 앞둔 순간, 내 이야기가 "재밌었다"고만 말해주는 친구, 늦은 강의에서 스르르 감기는 눈 같은 장면입니다. 그의 프로젝트 첫 문장은 "내 노트북 카메라는 초당 10프레임이었다"였습니다.
+
+**신호를 실제로 썼다.** Drift는 강의를 멈췄고, Breathmarks는 원고에 메모를 달았습니다. CrossRoads는 몸이 더 차분하게 반응한 선택지를 짚어줬습니다.
+
+**검증 결과가 좋았다.** Drift는 눈을 감은 구간 10개를 오탐 없이 모두 잡아냈습니다. CrossRoads는 '차 vs 커피' 대조 실험을 돌렸고, 예상대로 중립 결과가 나왔습니다. 반면 Nwaneri의 테스트에서는 카메라 맥박과 손목 맥박이 그가 정한 ±5bpm 기준 안에서 한 번도 맞지 않았습니다.
+
+### 새로운 아이디어가 필요한 건 아니다
+
+그는 계속 다시 배우게 되는 교훈이 있다고 말합니다. Sanity 프로젝트를 제출하지 말까 망설였던 이유도 이 교훈을 잊었기 때문이었습니다. 눈에 띄려고 번뜩이는 새 아이디어를 낼 필요는 없다는 겁니다. 평범한 문제라도 앞서 시도한 사람들보다 더 신경 쓰고 더 잘 해내면 특별한 결과물이 됩니다. 올해 그가 살펴본 우승작은 그의 작품까지 포함해 모두 이미 있던 문제를 다뤘습니다. 완전히 새로운 종류의 문제를 찾아낸 사람은 없었지만, 다들 특정한 문제 하나를 깊이 파고들었습니다.
+
+### 앞으로 남은 세 번의 기회
+
+Nwaneri는 지금 세 개의 대회를 앞두고 있습니다.
+
+**Sentry Agent Tracing Challenge** — 12월 27일까지 진행합니다. 올해 초 Sentry 해커톤에서 떨어졌기 때문에 다시 도전하려 합니다.
+[챌린지 안내 보기 →](https://dev.to/devteam/join-the-sentry-agent-tracing-challenge-3000-in-prizes-across-three-winners-45a4)
+
+**Presage SmartSpectra 2라운드** — Presage가 같은 SDK로 새 상금을 걸고 두 번째 라운드를 열었습니다. 마감은 12월 27일입니다. 방금 떨어졌으니 다시 내볼 생각이라고 합니다.
+[챌린지 안내 보기 →](https://dev.to/devteam/join-the-presage-smartspectra-sdk-challenge-round-two-3000-in-prizes-across-10-winners-196j)
+
+**Relate by Neo4j 해커톤(Devpost)** — 12월 11일에 프로젝트를 제출했습니다. 주제는 "Context, connected"입니다. 나이지리아 아도에키티(Ado-Ekiti)에서 발표된 지하수 조사 보고서를 Relate 그래프에 넣고, 보고서에 실린 표가 조사 자체 데이터와 맞는지 확인하는 프로젝트입니다. 수상작은 12월 17일에 발표합니다.
+[프로젝트 보기 →](https://dannwaneri.github.io/relate-ves/)
+
+### 해커톤에 나가는 이유
+
+그도 다른 사람들처럼 AI로 제품을 만듭니다. 그가 해커톤에 나가는 이유도 여기에 있습니다. 에이전트는 자기가 푸는 문제만큼만 좋은데, 그 문제를 자기가 얼마나 이해하고 있는지 확인하는 방법이 해커톤이라는 겁니다.
+
+그는 올해를 몇 번의 우승과 그보다 많은 낙선으로 정리합니다. 그리고 12월 10일에 함께 떨어진 사람들에게 우승작을 꼭 읽어보라고 권합니다. 모두 공개되어 있습니다.
+
+[Presage SmartSpectra SDK 챌린지 수상작 발표 보기 →](https://dev.to/devteam/congrats-to-the-presage-smartspectra-sdk-challenge-winners-563b)
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*

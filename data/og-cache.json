@@ -823,6 +823,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-10-13"
   },
+  "https://dev.to/dannwaneri/losing-a-hackathon-is-cheap-study-the-winners-25ig": {
+    "ok": true,
+    "title": "Losing a Hackathon Is Cheap: Study the Winners",
+    "description": "On December 10, the winners of the Presage SmartSpectra SDK Challenge were announced, and let's just...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F70mj06icwoxipkdgdevu.jpeg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-12"
+  },
   "https://dev.to/dannwaneri/my-ai-coding-session-burns-more-power-than-the-average-nigerian-gets-all-day-3l87": {
     "ok": true,
     "title": "my ai coding session burns more power than the average nigerian gets all day.",
@@ -1230,6 +1238,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fig8gi4bw1h7vk0z76krk.png",
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-06"
+  },
+  "https://dev.to/devteam/congrats-to-the-presage-smartspectra-sdk-challenge-winners-563b": {
+    "ok": true,
+    "title": "Congrats to the Presage SmartSpectra SDK Challenge Winners!",
+    "description": "We are excited to announce the winners of the Presage SmartSpectra SDK Challenge!  We asked you to...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F9d65jcki5n0s7onlqe7z.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-12"
   },
   "https://dev.to/devteam/fixing-delicate-cache-mismatches-in-a-brownfield-spa-a-pragmatic-solution-dk9": {
     "ok": true,
@@ -3622,6 +3638,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F6gxz9dnt2ges3ky0jtpb.gif",
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-17"
+  },
+  "https://dev.to/necoz/cozy-bytes-rusthow-long-can-i-borrow-your-cat-405i": {
+    "ok": true,
+    "title": "Cozy Bytes 🍺 | Rust::How Long Can I Borrow Your Cat? 🐈🦀",
+    "description": "Hoi hoi! 😸  Let's learn another tiny bit of Rust! 🍻  Last time, we learned who owns the cat and how...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fcdfd0rf7mzfz6xr8ayj1.gif",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-12"
   },
   "https://dev.to/necoz/i-built-a-vs-code-extension-to-replace-paid-ai-coding-agents-by-exploiting-free-chatbots-366d": {
     "ok": true,

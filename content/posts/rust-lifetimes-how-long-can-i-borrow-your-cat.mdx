@@ -1,0 +1,270 @@
+﻿---
+title: "Rust 라이프타임, 고양이를 얼마나 오래 빌릴 수 있을까? (Cozy Bytes: Rust::How Long Can I Borrow Your Cat?)"
+description: "고양이와 게(Ferris) 비유로 Rust의 스코프, 라이프타임, NLL(Non-Lexical Lifetimes), 라이프타임 표기와 생략 규칙을 차근차근 정리한 입문 글입니다."
+date: "2026-12-09"
+published_at: "2026-12-12"
+category: "news"
+tags: []
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fcdfd0rf7mzfz6xr8ayj1.gif"
+coverAlt: "Cozy Bytes 🍺 | Rust::How Long Can I Borrow Your Cat? 🐈🦀"
+slug: "rust-lifetimes-how-long-can-i-borrow-your-cat"
+source_id: "devto-5216285"
+source_url: "https://dev.to/necoz/cozy-bytes-rusthow-long-can-i-borrow-your-cat-405i"
+source_title: "Cozy Bytes 🍺 | Rust::How Long Can I Borrow Your Cat? 🐈🦀"
+source_author: "nyaomaru"
+source_published: "2026-12-09"
+---
+
+<LinkCard url="https://dev.to/necoz/cozy-bytes-rusthow-long-can-i-borrow-your-cat-405i" author="nyaomaru" date="2026-12-09" />
+
+## 개요
+
+Rust를 가볍게 한 입씩 배워 보는 'Cozy Bytes' 시리즈가 새 편을 올렸습니다. 지난 편은 Brain Buffering 팀이 맡아 **"고양이의 주인은 누구이고, 어떻게 빌리는가"**, 즉 소유권과 빌림을 다뤘습니다. 이번 편은 Necoz 팀이 이어받아 그다음 질문을 던집니다.
+
+> 남의 고양이를 얼마나 오래 빌릴 수 있을까? 영원히?
+
+답은 **라이프타임(lifetime)** 에 있습니다. 글은 스코프에서 시작해 라이프타임, NLL(Non-Lexical Lifetimes), 라이프타임 표기(annotation), 라이프타임 생략(elision)까지 짧은 예제로 하나씩 짚어 갑니다. 라이프타임이 헷갈릴 때마다 Rust 마스코트인 게의 영혼이 잠깐 빠져나간다는 설정도 곁들였습니다.
+
+[이전 편 보기: Cozy Bytes — Rust::Who Owns the Cat? →](https://dev.to/_yourbrainbuffer_/cozy-bytes-rustwho-owns-the-cat-13ch)
+
+## 스코프: 고양이가 집을 나갔다
+
+먼저 작은 집 하나를 지어 봅니다.
+
+```rust
+{
+    let cat = String::from("cat");
+    println!("{cat}"); // ✅
+}
+
+println!("{cat}"); // ❌ Compile error!
+```
+
+여기서 중괄호 `{}`가 스코프를 만듭니다. 스코프를 벗어나면 `cat`에 더는 접근할 수 없고, `cat`이 소유하던 `String`도 해제(drop)됩니다. 고양이가 집을 나가 버린 셈입니다.
+
+## 라이프타임: 그 고양이, 아직 쓰다듬을 수 있나요?
+
+그렇다면 집을 나갈 고양이를 미리 빌려 두면 어떻게 될까요?
+
+```rust
+let borrowed_cat;
+
+{
+    let cat = String::from("cat");
+    borrowed_cat = &cat;
+}
+
+println!("{borrowed_cat}"); // ❌ Compile error!
+```
+
+이미 사라진 고양이를 쓰다듬으려 한 꼴이라 컴파일러가 막아 섭니다. 규칙은 하나입니다. **참조는 자신이 가리키는 데이터보다 오래 살아 있으면 안 됩니다.**
+
+Rust는 라이프타임으로 참조를 쓰는 시점마다 그 참조가 유효한지 확인합니다. 덕분에 댕글링 참조(dangling reference), 다시 말해 '상상 속 고양이'가 생기지 않습니다.
+
+## NLL: 다 쓰다듬었으면 비켜 주세요
+
+지난 편에서 배운 빌림 규칙을 다시 떠올려 봅시다.
+
+- 공유 참조(`&`)는 여러 개를 동시에 만들 수 있습니다.
+- 가변 참조(`&mut`)는 독점 접근이 필요합니다.
+
+이 규칙대로라면 아래 코드는 어떨까요?
+
+```rust
+let mut cat = String::from("cat");
+
+let a = &cat;
+println!("{a}");
+
+let b = &mut cat;
+b.push_str(" is fluffy");
+
+println!("{b}");
+```
+
+놀랍게도 컴파일이 됩니다.
+
+```text
+cat
+cat is fluffy
+```
+
+`a`와 `b`가 같은 스코프에 있는데도 게가 화를 내지 않는 이유는 **Non-Lexical Lifetimes(NLL)** 덕분입니다. Rust는 빌림이 언제까지 유지돼야 하는지 판단할 때 중괄호만 보지 않습니다. 참조가 실제로 어디까지 쓰이는지도 분석합니다.
+
+```rust
+let mut cat = String::from("cat");
+
+let a = &cat;
+println!("{a}"); // 👈 Last use of a
+
+// The shared borrow can end here!
+
+let b = &mut cat;
+b.push_str(" is fluffy");
+```
+
+A가 고양이를 다 쓰다듬었으니 B가 빗질을 시작해도 됩니다. 굳이 방을 나갈 필요가 없습니다.
+
+### 잠깐, 아직 안 끝났어요!
+
+여기에 딱 한 줄만 더해 보겠습니다.
+
+```rust
+let mut cat = String::from("cat");
+
+let a = &cat;
+println!("{a}");
+
+let b = &mut cat; // ❌ Compile error!
+b.push_str(" is fluffy");
+
+println!("{a}"); // 👈 Now this is the last use of a
+```
+
+이번에는 `a`의 마지막 사용 지점이 뒤로 밀렸습니다. 공유 빌림은 `a`를 마지막으로 쓰는 곳까지 유효해야 하므로, 그 사이에 끼어든 가변 빌림을 Rust가 거부합니다. 두 상황을 나란히 놓으면 차이가 분명해집니다.
+
+```text
+✅ Valid
+
+Shared borrow:  |------|
+Mutable borrow:          |------|
+
+
+❌ Invalid
+
+Shared borrow:  |---------------|
+Mutable borrow:      |------|
+```
+
+핵심은 두 참조 변수가 같은 스코프에 있느냐가 아닙니다. **두 빌림이 살아 있는 구간이 서로 겹치느냐**입니다.
+
+원문은 작은 단서도 덧붙입니다. NLL은 실제로 제어 흐름 분석(control-flow analysis)에 기반하지만, 이 정도로 단순한 예제에서는 '참조를 마지막으로 쓰는 지점'만 생각해도 충분하다고 설명합니다.
+
+## 라이프타임 표기: 이건 누구네 고양이죠?
+
+두 고양이 중 하나를 고르는 함수를 작성해 봅니다.
+
+```rust
+fn choose_cat(a: &str, b: &str) -> &str {
+    if a.len() >= b.len() {
+        a
+    } else {
+        b
+    }
+}
+```
+
+또 컴파일 오류가 납니다. 게가 묻고 싶은 건 이것입니다. 돌려주는 참조가 첫 번째 고양이를 빌린 걸까요, 두 번째 고양이를 빌린 걸까요? 둘 다 가능합니다. 그런데 함수 시그니처만 봐서는 입력 참조와 반환 참조의 라이프타임이 어떤 관계인지 알 수 없습니다.
+
+그래서 관계를 직접 적어 줍니다.
+
+```rust
+fn choose_cat<'a>(a: &'a str, b: &'a str) -> &'a str {
+    if a.len() >= b.len() {
+        a
+    } else {
+        b
+    }
+}
+```
+
+낯선 `'a`는 **제네릭 라이프타임 매개변수(generic lifetime parameter)** 입니다.
+
+- `<'a>`: 라이프타임 매개변수를 선언합니다.
+- `&'a str`: 그 라이프타임과 연결된 참조입니다.
+- `-> &'a str`: 같은 라이프타임과 연결된 참조를 반환합니다.
+
+즉 "반환된 참조는 두 입력 참조가 모두 유효한 범위 안에서만 쓸 수 있다"고 Rust에 알려 주는 것입니다. 이제 실행해 보면,
+
+```rust
+let cat1 = String::from("Mimi");
+let cat2 = String::from("Winston");
+
+let chosen_cat = choose_cat(&cat1, &cat2);
+
+println!("{chosen_cat}");
+```
+
+```text
+Winston
+```
+
+이름이 더 긴 Winston이 뽑혔습니다.
+
+### 표기만 하면 고양이가 영원히 살까?
+
+아쉽게도 라이프타임 표기는 마법이 아닙니다.
+
+```rust
+let cat1 = String::from("Mimi");
+let chosen_cat;
+
+{
+    let cat2 = String::from("Winston");
+
+    chosen_cat = choose_cat(&cat1, &cat2);
+}
+
+println!("{chosen_cat}"); // ❌ Compile error!
+```
+
+`cat1`은 아직 남아 있지만 `cat2`는 이미 사라졌습니다. 반환된 참조는 둘 중 어느 쪽을 가리킬지 모르므로, 두 입력이 모두 허용하는 범위를 넘어서 쓸 수 없습니다.
+
+라이프타임 표기가 하는 일과 하지 않는 일을 정리하면 이렇습니다.
+
+- 값의 수명을 늘리지 않습니다.
+- 값을 살려 두지 않습니다.
+- 참조들 사이의 관계를 **설명할 뿐**입니다.
+
+오늘 불멸의 고양이는 없습니다.
+
+## 라이프타임 생략: 게는 이미 알고 있다
+
+그렇다고 매번 라이프타임을 적어야 하는 건 아닙니다.
+
+```rust
+fn pet_cat(cat: &str) -> &str {
+    cat
+}
+```
+
+이 함수는 문제없이 컴파일됩니다. Rust가 **라이프타임 생략 규칙(lifetime elision rules)** 을 적용해 빠진 관계를 스스로 추론하기 때문입니다. 위 코드는 사실상 아래와 같습니다.
+
+```rust
+fn pet_cat<'a>(cat: &'a str) -> &'a str {
+    cat
+}
+```
+
+입력 라이프타임이 하나뿐이니 반환 참조를 그쪽과 연결하면 됩니다. 고양이 한 마리 쓰다듬는 데 서류 작업까지 할 필요는 없습니다.
+
+## 한 입 정리
+
+![Cozy morning with laptop and coffee on bed](https://images.pexels.com/photos/31846250/pexels-photo-31846250.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by [Helin Gezer](https://www.pexels.com/@helin-gezer) on [Pexels](https://www.pexels.com/photo/cozy-morning-with-laptop-and-coffee-on-bed-31846250/)*
+
+| 개념 | 고양이 비유 |
+| --- | --- |
+| `Scope` | 고양이에게 접근할 수 있는 공간 |
+| `Lifetime` | 고양이를 가리키는 참조가 유효한 기간 |
+| `NLL` | 빌림을 끝내려고 방을 나갈 필요가 없음 |
+| `LifetimeAnnotation` | 빌린 고양이들의 라이프타임 관계를 Rust에 알려 줌 |
+| `LifetimeElision` | 일부 관계는 게가 알아서 추론함 |
+
+세 개념의 역할을 한 줄씩 나누면 더 선명해집니다.
+
+- **소유권**은 고양이의 주인이 누구인지 알려 줍니다.
+- **빌림**은 누가 고양이에게 접근할 수 있는지 알려 줍니다.
+- **라이프타임**은 그 접근이 언제까지 유효한지 알려 줍니다.
+
+`'a` 같은 기호가 여기저기 보이기 시작하면 Rust가 무섭게 느껴질 수 있습니다. 원문 작성자는 게도 가끔 영혼이 빠져나가지만 다시 돌려놓으면 된다며, 작은 걸음과 쉬운 설명으로 한 입씩 배우자는 말로 글을 마무리합니다.
+
+### 더 읽을거리
+
+- [이전 편: Cozy Bytes — Rust::Who Owns the Cat?](https://dev.to/_yourbrainbuffer_/cozy-bytes-rustwho-owns-the-cat-13ch)
+- [The Rust Book — Validating References with Lifetimes](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html)
+- [The Rust Blog — Non-lexical lifetimes (NLL) fully stable](https://blog.rust-lang.org/2022/08/05/nll-by-default/)
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*
