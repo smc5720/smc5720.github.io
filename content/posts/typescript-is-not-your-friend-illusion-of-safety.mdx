@@ -1,0 +1,211 @@
+﻿---
+title: "TypeScript는 당신 편이 아니다: 타입 안전성이라는 착각 (TypeScript Is Not Your Friend)"
+description: "컴파일이 통과했다고 런타임까지 안전한 것은 아닙니다. any, as, !, 커스텀 타입 가드, 구조적 타이핑, 배열 공변성까지 TypeScript가 막아 주지 못하는 함정을 코드 예제로 정리했습니다."
+slug: "typescript-is-not-your-friend-illusion-of-safety"
+date: "2026-12-11"
+published_at: "2026-12-13"
+category: "news"
+tags: []
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fgixavd8ux7lg5yb6hiry.png"
+coverAlt: "TypeScript Is Not Your Friend: The Illusion of Safety"
+source_id: "devto-5234801"
+source_url: "https://dev.to/sylwia-lask/typescript-is-not-your-friend-the-illusion-of-safety-5d58"
+source_title: "TypeScript Is Not Your Friend: The Illusion of Safety"
+source_author: "Sylwia Laskowska"
+source_published: "2026-12-11"
+---
+
+<LinkCard url="https://dev.to/sylwia-lask/typescript-is-not-your-friend-the-illusion-of-safety-5d58" author="Sylwia Laskowska" date="2026-12-11" />
+
+## 개요
+
+TypeScript를 쓰면 코드가 안전해진다고 믿기 쉽습니다. 프론트엔드 개발자 Sylwia Laskowska는 이 믿음이 생각보다 허술하다고 지적합니다. TypeScript는 결국 JavaScript로 컴파일되고, **타입 시스템은 런타임에 존재하지 않습니다.** 컴파일러가 아무 말 하지 않았다고 해서 프로그램이 제대로 돈다는 보장은 없다는 이야기입니다.
+
+필자는 베를린 AI Coding Summit 발표를 마치고 돌아와 쓴 이번 글에서, 최근 2주 동안 실제 코드에서 직접 본 패턴들을 예제로 보여 줍니다. 그중 상당수는 코딩 에이전트가 만든 코드였고, 꽤 괜찮다는 평을 듣는 에이전트도 예외가 아니었다고 합니다.
+
+| ![AI Coding Summit in Berlin](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/gapl5dv6354c9jg1jv4v.jpg) | ![AI Coding Summit in Berlin](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/tijpglfesclhxwt6bwq9.jpg) | ![Drinking mulled wine with my mom!](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/cwdspkxx69nl5kx3ei5u.jpg) |
+| :---: | :---: | :---: |
+
+## 본문
+
+### 출발점: 타입은 컴파일 시점에만 있다
+
+JavaScript는 약타입이면서 동적 타입 언어입니다. 업무에서는 이 성질이 발목을 잡는 일이 많아서, JSDoc을 쓰는 사람도 있지만 대부분은 TypeScript를 택합니다.
+
+필자는 초보자는 물론 중급 개발자도 자주 놓치는 기본 사실부터 짚습니다. TypeScript는 JavaScript의 상위 집합(superset)이고, 컴파일하면 평범한 JavaScript가 됩니다. 런타임 검증이 필요하면 Zod 같은 도구를 따로 붙여야 합니다. 런타임 타입 검사도, 수학적으로 완전한(sound) 타입 시스템도 TypeScript의 [설계 목표](https://github.com/microsoft/TypeScript/wiki/TypeScript-Design-Goals)에 처음부터 들어 있지 않습니다. 빠진 기능이 아니라 애초에 그런 철학으로 만든 언어라는 뜻입니다.
+
+JavaScript의 상위 집합이다 보니 JavaScript의 온갖 별난 동작도 품어야 합니다. 일부는 strict 컴파일 옵션과 린트 규칙으로 막을 수 있지만, 일부는 의도적인 설계상 절충이라 피할 방법이 없습니다.
+
+![MacBook Pro로 코드를 작성하는 모습](https://images.pexels.com/photos/136320/pexels-photo-136320.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by [Digital Buggu](https://www.pexels.com/@digitalbuggu) on [Pexels](https://www.pexels.com/photo/macbook-pro-close-up-photo-136320/)*
+
+### `any`: 순수 JavaScript로 돌아가는 문
+
+가장 뻔한 탈출구는 `any`입니다. 어떤 값이든 넣을 수 있고, 아무 속성에나 접근해도 컴파일러가 잠자코 있습니다. 더 큰 문제는 `any`가 조용히 퍼져 나간다는 점입니다.
+
+```typescript
+const data: any = { name: 42 };
+
+const name: string = data.name;
+
+name.toUpperCase(); // Runtime error!
+```
+
+상류 어딘가에 `any`가 하나 끼어 있으면 아래쪽에서 아무리 꼼꼼하게 타입을 붙여도 소용이 없습니다. 필자는 최근 코딩 에이전트가 PoC용으로 만든 TypeScript 코드를 봤는데, `any`가 잔뜩 들어 있었다고 합니다. 코드 품질 요구 사항까지 분명히 적어 주지 않으면 LLM을 써도 이 문제는 그대로 남습니다.
+
+### `as`: "날 믿어, 내가 알아서 할게"
+
+주니어 개발자와 일부 AI 모델이 특히 즐겨 쓰는 것이 타입 단언 `as`입니다.
+
+```typescript
+const data: unknown = { name: 42 };
+
+const user = data as { name: string };
+
+user.name.toUpperCase(); // Runtime error!
+```
+
+타입 단언은 값을 변환하지도, 검증하지도 않습니다. 컴파일러에게 "내가 맞다"고 우기는 것일 뿐입니다. 한 번으로 모자라면 이중 단언까지 동원할 수 있는데, 미래의 런타임 오류를 만드는 데는 이만한 게 없습니다.
+
+```typescript
+const amount = "42" as unknown as number;
+
+amount.toFixed(2); // Runtime error!
+```
+
+### `!`: 긍정적 사고의 힘
+
+더 흔한 것은 non-null 단언 `!`입니다. 필자는 이를 "긍정적 사고의 힘"이라고 부릅니다. 값이 `null`이나 `undefined`가 아닐 거라고 그냥 믿어 버리는 셈이니까요.
+
+```typescript
+const users = [{ id: 1, name: "Steve" }];
+
+const user = users.find(u => u.id === 2)!;
+
+console.log(user.name); // Runtime error!
+```
+
+Angular에서 특히 자주 보이는 사촌, 확정 할당 단언(definite assignment assertion)도 위험하기는 마찬가지입니다.
+
+```typescript
+class UserComponent {
+  name!: string;
+
+  greet() {
+    return this.name.toUpperCase();
+  }
+}
+
+new UserComponent().greet(); // Runtime error!
+```
+
+속성이 사용 전에 어떻게든 초기화될 거라고 컴파일러에게 약속하는 문법입니다. 필자는 TypeScript가 초기화하지 않은 속성을 별다른 표시 없이 받아 주던 시절을 기억한다며, 오래된 습관은 쉽게 사라지지 않는다고 덧붙입니다.
+
+### `@ts-ignore`, `@ts-nocheck`: 그냥 무시해 버리기
+
+필자는 바이브 코딩으로 만든 오픈소스 프로젝트에서 `@ts-ignore`와 `@ts-nocheck`가 유난히 자주 보인다고 말합니다.
+
+```typescript
+// @ts-ignore
+const name: string = 42;
+
+name.toUpperCase(); // Runtime error!
+```
+
+`@ts-nocheck`는 파일 하나 전체의 타입 검사를 꺼 버립니다. 물론 정당하게 쓸 곳도 있습니다. 하지만 컴파일만 통과시키려고 컴파일러 입을 막는 것은 좋은 용도가 아닙니다.
+
+### 오리처럼 생겼으면 오리다: 구조적 타이핑
+
+여기까지는 타입 시스템을 대놓고 우회하는 방법이었습니다. 그런데 TypeScript를 제대로 이해하고 올바르게 써도 언어 자체의 동작 방식 때문에 문제가 생기기도 합니다.
+
+대표적인 예가 구조적 타이핑(structural typing), 흔히 덕 타이핑이라 부르는 방식입니다. 생김새가 같으면 컴파일러는 같은 타입으로 봅니다. 비즈니스 로직상 말이 되는지는 따지지 않습니다.
+
+```typescript
+interface User {
+  id: number;
+  name: string;
+}
+
+interface Product {
+  id: number;
+  name: string;
+}
+
+function deleteUser(user: User) {
+  console.log(`Deleting user ${user.id}`);
+  // Actual deletion logic...
+}
+
+const product: Product = {
+  id: 42,
+  name: "Laptop"
+};
+
+deleteUser(product); // Perfectly valid TypeScript!
+```
+
+두 인터페이스의 구조가 같으니 호환됩니다. 컴파일러는 만족하지만, 사용자 입장에서는 전혀 반갑지 않은 결과입니다.
+
+### 커스텀 타입 가드: 더 그럴듯하게 거짓말하기
+
+커스텀 타입 가드는 구현이 제대로 되어 있다면 분명 애플리케이션을 더 안전하게 만듭니다. 문제는 TypeScript가 타입 서술어(type predicate)를 선언한 그대로 믿고, 구현이 그 선언을 뒷받침하는지는 확인하지 않는다는 점입니다.
+
+```typescript
+interface User {
+  name: string;
+}
+
+function isUser(value: unknown): value is User {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "name" in value
+  );
+}
+
+const data: unknown = { name: 42 };
+
+if (isUser(data)) {
+  data.name.toUpperCase(); // Runtime error!
+}
+```
+
+`name` 속성이 있는지만 봤지, 그 타입이 문자열인지는 확인하지 않았습니다. 그래도 TypeScript는 `User`라는 말을 그대로 받아들입니다. 필자는 이를 "겉보기에 훨씬 그럴듯한 타입 단언"이라고 표현합니다.
+
+### 속이지 않아도 터진다
+
+컴파일러를 속일 필요조차 없는 경우도 있습니다.
+
+```typescript
+const names: string[] = [];
+
+names[0].toUpperCase(); // Runtime error!
+```
+
+이 코드는 strict 모드에서도 컴파일됩니다. 필자에 따르면 strict 모드는 TypeScript 6.0부터 기본값으로 켜져 있지만, 이 문제를 잡으려면 `noUncheckedIndexedAccess` 옵션을 따로 켜야 합니다.
+
+배열 공변성(covariance)과 가변 참조가 겹치면 숫자에 문자열 메서드를 호출하는 상황도 만들어집니다.
+
+```typescript
+const strings: string[] = ["hello"];
+
+const mixed: (string | number)[] = strings;
+
+mixed.push(42);
+
+for (const value of strings) {
+  value.toUpperCase(); // Runtime error!
+}
+```
+
+`any`도, 타입 단언도, 무시한 컴파일 오류도 없습니다. 문법상 완벽하게 올바른 TypeScript입니다. `readonly`도 불변성을 보장하지 않습니다. 다른 가변 참조를 거치면 객체는 얼마든지 바뀔 수 있습니다.
+
+### 결국 문제는 우리 자신
+
+필자는 TypeScript 없이 일하는 건 상상할 수 없다고 말합니다. 다만 모든 실수를 막아 주는 평생 친구는 아니라는 것입니다. 솔직히 말하면 길을 잃게 만드는 건 TypeScript가 아니라 지름길을 택하거나 코딩 에이전트를 무작정 믿는 우리 자신이라고 덧붙입니다.
+
+컴파일된다고 해서 올바른 코드는 아닙니다. 코딩 에이전트가 "타입 검사를 모두 통과했다"고 보고해도, 그게 애플리케이션이 실제로 동작한다는 뜻은 아닙니다.
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*

@@ -135,6 +135,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-10-27"
   },
+  "https://dev.to/akhourianmolkumar/my-two-dev-badges-wont-stop-fighting-which-one-is-your-favourite-1g3k": {
+    "ok": true,
+    "title": "My two DEV badges won’t stop fighting 🥺 Which one is YOUR favourite?",
+    "description": "Hiii DEV fam!! 👋✨  I have a very serious problem.  My two favourite badges are fighting. 😤  🎨 CSS...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fl1t09mfhapfjfjil1d6r.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-13"
+  },
   "https://dev.to/akhourianmolkumar/removebg-is-shutting-down-heres-a-free-no-upload-alternative-4ebo": {
     "ok": true,
     "title": "remove.bg Is Shutting Down — Here's a Free, No-Upload Alternative",
@@ -1966,6 +1974,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fk5ny0p6dlpyj34uadzo8.png",
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
+  },
+  "https://dev.to/gde/reuse-recreate-or-clone-give-each-browser-ai-task-the-right-session-5a5k": {
+    "ok": true,
+    "title": "Reuse, Recreate, or Clone? Give Each Browser AI Task the Right Session",
+    "description": "Two event briefs pass through the same browser AI feature. The first mentions a venue and date. The...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F4sqlbt8ffb5dy9v88lef.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-13"
   },
   "https://dev.to/gde/reviving-open-source-giants-how-i-brought-weave-scope-back-with-multi-platform-docker-support-in-cmo": {
     "ok": true,
@@ -4438,6 +4454,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fu6u8k29samaiiw35red7.png",
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
+  },
+  "https://dev.to/sylwia-lask/typescript-is-not-your-friend-the-illusion-of-safety-5d58": {
+    "ok": true,
+    "title": "TypeScript Is Not Your Friend: The Illusion of Safety",
+    "description": "Is TypeScript really a reliable tool that will protect us from all the evil in the universe? Let's...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fgixavd8ux7lg5yb6hiry.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-13"
   },
   "https://dev.to/sylwia-lask/were-building-ai-to-replace-ourselves-whats-the-plan-4oll": {
     "ok": true,
