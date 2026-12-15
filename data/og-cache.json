@@ -1615,6 +1615,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-09-16"
   },
+  "https://dev.to/earlgreyhot1701d/the-keynote-had-me-at-hello-enk": {
+    "ok": true,
+    "title": "The Keynote Had Me at Hello",
+    "description": "DevFest LA 2026. Ten questions, one hive of bees, and a to-do list for my builds.   TL;DR: At DevFest...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F4d9dh2rkpoz83fvlra3v.gif",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-15"
+  },
   "https://dev.to/elsie-rainee/i-tried-pair-programming-with-three-different-ai-tools-for-a-month-2nnc": {
     "ok": true,
     "title": "I Tried Pair Programming With Three Different AI Tools For a Month",
@@ -3079,6 +3087,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
   },
+  "https://dev.to/javz/the-dev-gift-exchange-2ob8": {
+    "ok": true,
+    "title": "The DEV Gift Exchange",
+    "description": "At the office we are doing Secret Santa this year with my colleagues!  Secret Santa is a holiday...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fi2xcxela3wrpiedfaivd.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-15"
+  },
   "https://dev.to/javz/what-kind-of-ai-assisted-developer-are-you-take-the-quiz-5253": {
     "ok": true,
     "title": "What Kind of AI-Assisted Developer Are You? Take the quiz.",
@@ -3726,6 +3742,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fnmpfwlsvrtynp0s1lm59.gif",
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-13"
+  },
+  "https://dev.to/necoz/music-monday-3ifp": {
+    "ok": true,
+    "title": "music monday",
+    "description": "Let's make our mondays a little more magical with music! 🎶 Sometimes a song can brighten our day,...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F2qv969r71pcq1pfxfq9e.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-15"
   },
   "https://dev.to/necoz/necoz-has-53-cats-and-still-no-house-2j8b": {
     "ok": true,
@@ -4590,6 +4614,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fmgecj41w91psrct0upxp.png",
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
+  },
+  "https://dev.to/thethirdcup/i-just-wanted-a-browser-translator-that-felt-right-4dki": {
+    "ok": true,
+    "title": "I Just Wanted a Browser Translator That Felt Right ☕",
+    "description": "An AI did most of the coding. I brought the ideas, tried each version, and kept asking for one more...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F73iuys24431onw4f0ed9.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-15"
   },
   "https://dev.to/thethirdcup/the-36-stratagems-beyond-the-final-page-1cg0": {
     "ok": true,

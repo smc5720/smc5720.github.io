@@ -1,0 +1,140 @@
+﻿---
+title: "DEV 커뮤니티판 시크릿 산타, 'The DEV Gift Exchange' (The DEV Gift Exchange)"
+description: "Julien Avezou가 DEV 커뮤니티용 시크릿 산타 서비스 'The DEV Gift Exchange'를 공개했습니다. 실물 선물 대신 자기가 쓴 DEV 글을 내고, 무작위로 매칭된 다른 개발자의 글을 선물로 받습니다."
+date: "2026-12-14"
+published_at: "2026-12-15"
+category: "news"
+tags: []
+slug: "the-dev-gift-exchange"
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fi2xcxela3wrpiedfaivd.png"
+coverAlt: "The DEV Gift Exchange"
+source_id: "devto-5244576"
+source_url: "https://dev.to/javz/the-dev-gift-exchange-2ob8"
+source_title: "The DEV Gift Exchange"
+source_author: "Julien Avezou"
+source_published: "2026-12-14"
+---
+
+<LinkCard url="https://dev.to/javz/the-dev-gift-exchange-2ob8" author="Julien Avezou" date="2026-12-14" />
+
+## 개요
+
+개발자 Julien Avezou가 DEV 커뮤니티에서 함께할 수 있는 연말 이벤트 'The DEV Gift Exchange'를 만들어 공개했습니다. 시크릿 산타(Secret Santa)를 온라인으로 옮겨 온 서비스인데, 주고받는 선물이 물건이 아니라 **자기가 쓴 DEV 글**입니다.
+
+시작은 회사였습니다. 올해 동료들과 시크릿 산타를 하기로 했는데, 같은 경험을 DEV 커뮤니티에서도 나눠 보면 어떨까 하는 생각이 들었다고 합니다. 시크릿 산타는 참가자마다 선물할 상대를 무작위로 한 명씩 정하고, 선물을 주고받는 날까지 누가 보냈는지 숨기는 연말 풍습입니다.
+
+참가할 때 로그인은 필요 없습니다. 작성자는 이 서비스가 DEV나 Forem과 관계없는 독립 커뮤니티 프로젝트라고 밝혔습니다.
+
+[The DEV Gift Exchange 바로가기 →](https://the-dev-gift-exchange.vercel.app)
+
+## 참여 방법
+
+![Image description](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/xbul3lxjetcsucuhcjkx.png)
+
+참여 과정은 네 단계입니다.
+
+1. 내가 쓴 DEV 글 하나를 제출합니다.
+2. 다른 개발자와 무작위로 짝이 지어집니다.
+3. 공개일에 다시 들어와 선물을 열어 봅니다.
+4. 평소라면 지나쳤을지도 모르는 글을 만납니다.
+
+참가자는 모두 글을 한 편씩 보내고, 한 편씩 받습니다.
+
+### 어떤 글을 보내면 좋을까
+
+![Image description](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/zimhrc7udeiq49cxp1cc.png)
+
+작성자의 기준은 하나입니다. **다른 사람이 읽어 줬으면 하는 글**이면 됩니다. 예로 든 글은 이렇습니다.
+
+- 특히 자랑스러운 글
+- 올해 새로 배운 내용
+- 실험해 본 기록
+- 개인적인 이야기
+
+### 일정
+
+- 🎁 제출 마감: 12월 22일
+- ✨ 공개일: 12월 23일 18:00 UTC (한국 시간 12월 24일 오전 3시)
+
+글을 내면 참가자 전용 공개 페이지가 생깁니다. 이 페이지를 북마크해 두었다가 공개일에 다시 들어가면 됩니다.
+
+![사무실에서 선물을 주고받는 동료들](https://images.pexels.com/photos/6690454/pexels-photo-6690454.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by [KATRIN BOLOVTSOVA](https://www.pexels.com/@ekaterina-bolovtsova) on [Pexels](https://www.pexels.com/photo/happy-colleagues-exchanging-presents-at-work-6690454/)*
+
+### 선물을 받은 뒤에는
+
+작성자는 선물을 열면 잠시 시간을 내 글을 읽어 달라고 부탁합니다. 마음에 들었다면 반응을 남기고 성의 있는 댓글도 달아 달라고 했습니다. 글마다 시간을 들여 자기 지식을 나눈 사람이 있고, 그 수고는 축하받을 만하다는 이유에서입니다.
+
+## 어떻게 만들었나
+
+### 기술 스택
+
+- Next.js
+- Tailwind
+- Supabase
+- DEV / Forem API
+- Vercel
+
+### 시스템 구성
+
+![Image description](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/336lyuj8qzxzu71oyizw.png)
+
+작성자가 설계에서 가장 신경 쓴 점은 **단순함, 마찰 없는 흐름, 사용자 경험**입니다.
+
+로그인 기능을 없앤 것도 그래서입니다. 로그인 대신 참가자마다 전용 공개 페이지를 줍니다. Next.js 동적 라우팅으로 페이지를 만들고, 요청이 오면 데이터베이스에서 해당 참가자를 찾아 보여 주는 방식입니다.
+
+![Image description](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/tn8nyiy4a25s1bqtgqxa.png)
+
+글 정보는 공개 Forem API로 가져옵니다. 사용자명과 슬러그만 있으면 공개 글을 바로 조회할 수 있습니다.
+
+`GET https://dev.to/api/articles/{username}/{slug}`
+
+스팸은 DEV 글 ID와 DEV 사용자 ID에 중복 제한을 걸어 막습니다.
+
+### 매칭 알고리즘
+
+매칭에는 참가자 목록을 섞은 뒤 원형으로 이어 붙이는 방식(shuffled circular assignment)을 씁니다. 이렇게 하면 아래 조건이 모두 지켜집니다.
+
+- 자기 글을 자기가 받는 일이 없습니다.
+- 한 사람이 글을 두 편 받는 일이 없습니다.
+- 제출된 글은 빠짐없이 받는 사람이 생깁니다.
+- 참가자 수가 홀수여도 됩니다.
+- 매칭 시간 복잡도는 O(n)입니다.
+
+```typescript
+import { randomInt } from "node:crypto";
+
+function generateMatches(participantIds: string[]) {
+  if (participantIds.length < 2) {
+    throw new Error("At least two participants required");
+  }
+
+  const shuffled = [...participantIds];
+
+  // Fisher-Yates shuffle
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [shuffled[i], shuffled[j]] =
+      [shuffled[j], shuffled[i]];
+  }
+
+  // Assign the next participant's article to each recipient
+  return shuffled.map((id, index) => ({
+    participantId: id,
+    matchedParticipantId:
+      shuffled[(index + 1) % shuffled.length],
+  }));
+}
+```
+
+Fisher-Yates 셔플로 순서를 무작위로 섞은 다음, 각 참가자에게 바로 다음 참가자의 글을 배정합니다. 마지막 참가자는 맨 앞 참가자의 글을 받으니 전체가 하나의 원이 됩니다. 난수는 Node.js `crypto` 모듈의 `randomInt`로 만듭니다.
+
+## 작성자의 연말 인사
+
+작성자는 한 해 동안 배운 것, 만든 것, 만난 사람들을 돌아보는 시기라며 글을 맺었습니다. 올해 이 커뮤니티에 올라온 글에서 생각지 못한 시각을 많이 만났고, 이 서비스가 한 해를 마무리하는 사람들에게 작은 영감이 되길 바란다고 했습니다. 참가자들이 어떤 글을 선물로 받았는지 듣고 싶다는 말도 덧붙였습니다.
+
+[DEV Gift Exchange 참여하기 →](https://the-dev-gift-exchange.vercel.app/)
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*
