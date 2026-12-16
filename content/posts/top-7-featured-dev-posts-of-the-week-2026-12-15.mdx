@@ -5,7 +5,7 @@ slug: "top-7-featured-dev-posts-of-the-week-2026-12-15"
 date: "2026-12-15"
 published_at: "2026-12-16"
 category: "news"
-tags: []
+tags: ["ai","webdev","programming","python","typescript","devops"]
 cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fw37imp3hsp5cxou17rum.jpg"
 coverAlt: "Top 7 Featured DEV Posts of the Week"
 source_id: "devto-5264967"
@@ -31,13 +31,13 @@ DEV 편집팀은 매주 지난주에 올라온 글 가운데 마음에 든 7편�
 
 @ravi07은 환불 도구가 실제로는 처리를 마쳤지만 오류를 반환하는 상황을 만들고 Claude 모델들의 반응을 살폈습니다. 시험 횟수는 930회입니다. 모델의 답변 대신 데이터베이스에 남은 환불 건수를 셌습니다.
 
-그 결과 포괄적인 오류 메시지 하나 때문에 한 모델이 환불을 두 번 실행했습니다. 글은 멱등성 키(idempotency key)가 필요한 이유를 설명하고 실험의 한계도 함께 밝힙니다.
+세어 보니 한 모델이 두루뭉술한 오류 메시지 하나 때문에 환불을 두 번 실행했습니다. 멱등성 키(idempotency key)가 왜 필요한지 설명하고 실험의 한계도 함께 밝힌 글입니다.
 
 [원문 보기 →](https://dev.to/ravi07/which-claude-models-refund-twice-when-a-refund-tool-call-fails-4fca)
 
 **한 줄을 추가했다는 AI, 변경 사항이 없는 브랜치**
 
-@uehara는 무인으로 실행한 AI 에이전트가 README에 한 줄을 추가했다고 보고했는데도 GitHub 브랜치에는 변경 사항이 하나도 없었던 이유를 추적했습니다. 원인은 위임 규칙과 일회성 실행, 커밋하지 않은 작업이 맞물린 지점에 있었습니다. 편집팀은 AI와 git, GitHub가 모두 동시에 옳을 수 있다는 점을 일깨우는 글이라고 소개했습니다.
+@uehara는 무인으로 실행한 AI 에이전트가 README에 한 줄을 추가했다고 보고했는데도 GitHub 브랜치에는 변경 사항이 하나도 없었던 이유를 추적했습니다. 원인은 위임 규칙과 일회성 실행, 커밋하지 않은 작업이 맞물린 지점에 있었습니다. 편집팀은 AI와 git, GitHub의 말이 동시에 다 맞을 수도 있다는 걸 일깨우는 글이라고 소개했습니다.
 
 [원문 보기 →](https://dev.to/uehara/the-ai-said-it-added-one-line-the-branch-had-zero-changes-1e98)
 
@@ -51,13 +51,13 @@ DEV 편집팀은 매주 지난주에 올라온 글 가운데 마음에 든 7편�
 
 **Rust로 다시 만든 피아노 앱 플레이어**
 
-@guillaume_fortin은 자신이 만든 피아노 앱의 플레이어를 신생 Rust GUI 프레임워크인 Native Shell로 다시 작성했습니다. 이어 기기 5대에서 Flutter와 속도를 비교했습니다. 첫 결과는 보기 좋았지만 잘못된 값이었습니다. 글로우 효과 하나가 기기마다 결과를 어떻게 바꿨는지 보여주고, 테스트의 한계도 분명히 적었습니다.
+@guillaume_fortin은 자신이 만든 피아노 앱의 플레이어를 신생 Rust GUI 프레임워크인 Native Shell로 다시 작성하고, 기기 5대에서 Flutter와 속도를 비교했습니다. 첫 결과는 보기 좋았지만 잘못된 값이었습니다. 글로우 효과 하나가 기기마다 결과를 어떻게 바꿨는지 보여주고, 테스트의 한계도 분명히 적었습니다.
 
 [원문 보기 →](https://dev.to/guillaume_fortin/native-shell-nsh-vs-flutter-my-piano-apps-player-rewritten-in-rust-and-timed-on-5-devices-a34)
 
 **우연보다 나을 게 없었던 예측기**
 
-@david_stojanovski_b366f18은 판타지 프리미어리그(FPL)의 선수 가격 변동 예측기를 만들어 실제 데이터로 검증했습니다. 예측 결과는 기저율(base rate)과 같은 수준에 그쳤습니다. 작성자는 이 결과를 숨기지 않고 예측기를 무엇으로 대체했는지 공개했습니다. 3주간의 채점으로 알림 기준값이 어떻게 달라졌는지도 설명합니다.
+@david_stojanovski_b366f18은 판타지 프리미어리그(FPL)의 선수 가격 변동 예측기를 만들어 실제 데이터로 검증했습니다. 예측 결과는 기저율(base rate)과 같은 수준에 그쳤습니다. 작성자는 이 결과를 숨기지 않았고, 예측기를 무엇으로 대체했는지도 공개했습니다. 3주 동안 채점하면서 알림 기준값이 어떻게 달라졌는지도 설명합니다.
 
 [원문 보기 →](https://dev.to/david_stojanovski_b366f18/i-built-an-fpl-price-change-predictor-and-it-was-no-better-than-chance-2fm2)
 

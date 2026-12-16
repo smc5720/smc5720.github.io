@@ -98,7 +98,7 @@ DevFest는 [Google Developer Groups](https://developers.google.com/community/dev
 
 에이전트 열 개가 실패한 단계를 동시에 재시도하면 비용이 몇 배로 뜁니다. 세로터가 내놓은 대책은 재시도를 끊는 서킷 브레이커, 지출 한도, 그리고 무작정 재시도하는 대신 이벤트가 생길 때만 깨어나는 에이전트였습니다.
 
-글쓴이가 멈칫한 문장은 슬라이드에 있던 이 말입니다. 에이전트는 "아직 언제 쉬고, 기다리고, 끝내야 할지 모른다(still don't know when to sleep, wait, or call it done)." 글쓴이가 [My Agents Never Get Tired. I Do](https://dev.to/earlgreyhot1701d/my-agents-never-get-tired-i-do-on-satisficing-1mb)에서 다룬 내용과 같습니다. 사람은 시간이 떨어지면 멈추지만 에이전트는 그렇지 않습니다. '완료'가 어떤 모습인지 누군가 알려 줘야 하고, 그 누군가는 바로 개발자 자신이라는 이야기입니다.
+글쓴이는 슬라이드의 한 문장에서 멈칫했습니다. 에이전트는 "아직 언제 쉬고, 기다리고, 끝내야 할지 모른다(still don't know when to sleep, wait, or call it done)." 글쓴이가 [My Agents Never Get Tired. I Do](https://dev.to/earlgreyhot1701d/my-agents-never-get-tired-i-do-on-satisficing-1mb)에서 다룬 내용과 같습니다. 사람은 시간이 떨어지면 멈추지만 에이전트는 그렇지 않습니다. '완료'가 어떤 모습인지 누군가 알려 줘야 하고, 그 누군가는 바로 개발자 자신이라는 이야기입니다.
 
 글쓴이가 두 번 밑줄 친 문장도 있습니다. "에이전트는 프로덕션에서 실패하지 않는다. 서서히 나빠진다(Agents don't fail in production, they degrade)."
 
@@ -121,11 +121,11 @@ DevFest는 [Google Developer Groups](https://developers.google.com/community/dev
 
 글쓴이는 이를 세로터 개인의 견해이자 꽤 큰 주장이라고 선을 그으면서도 계속 곱씹고 있다고 말합니다. 이미 [Grok](https://grok.com), [Claude Duet](https://www.vktr.com/ai-platforms/claude-duet-anthropic-previews-an-ai-agent-that-messages-you-first/), [ChatGPT Dots](https://www.tomsguide.com/ai/openai-gave-chatgpt-a-virtual-computer-to-run-errands-for-you) 같은 개인 에이전트에게 웹사이트 방문을 맡기고 있기 때문입니다. 에이전트가 클릭을 대신하면 프런트엔드를 볼 일이 없습니다.
 
-그렇다면 앞으로 가장 흔한 인터페이스는 내 개인 에이전트일까요, 당신의 웹 앱일까요? 글쓴이는 아직 모르겠다고 답합니다. 세로터는 저장소에 에이전트용 노트를 두라고도 했는데, 글쓴이에게 이 말은 파일 하나 이상의 의미로 다가왔습니다. 프런트엔드가 있든 없든 에이전트가 읽고 쓸 수 있는 소프트웨어를 만들라는 뜻이고, Agentis Lux가 존재하는 이유도 바로 거기에 있다고 합니다.
+그렇다면 앞으로 가장 흔한 인터페이스는 내 개인 에이전트일까요, 당신의 웹 앱일까요? 글쓴이는 아직 모르겠다고 답합니다. 세로터는 저장소에 에이전트용 노트를 두라고도 했는데, 글쓴이는 이 말을 파일 하나 추가하라는 얘기로만 듣지 않았습니다. 프런트엔드가 있든 없든 에이전트가 읽고 쓸 수 있는 소프트웨어를 만들라는 뜻으로 받아들였고, Agentis Lux를 만든 이유도 거기에 있다고 합니다.
 
 ### 빌드에 가져갈 과제 목록
 
-글쓴이가 노트에서 그대로 옮긴, 키노트에서 얻은 포인트와 다음 빌드에서 검토할 내용입니다.
+키노트에서 건진 포인트와 다음 빌드에서 검토할 내용을 글쓴이의 노트에서 그대로 옮겼습니다.
 
 | 세로터의 포인트 | 검토 중인 실천 |
 |---|---|
@@ -150,7 +150,7 @@ DevFest는 [Google Developer Groups](https://developers.google.com/community/dev
 
 글쓴이는 이 질문을 거창한 결론으로 만들지 않고, 책상 위에 붙여 둘 작업용 질문으로 삼았습니다. 그의 버전은 이렇습니다. "내 빌드에 온전히 책임질 수 있도록, 나는 에이전트의 선택에 어떤 영향을 주고 있는가?"
 
-글쓴이는 직접 코드를 쓰지 않는 바이브코딩 방식으로 빌드하기 때문에 이 질문이 더 무겁게 다가온다고 합니다. 스펙, 라벨, 가드레일, 어느 단계에 어떤 모델을 쓸지, 완료의 기준이 무엇인지가 모두 그의 몫입니다. 뭔가 잘못 배포됐을 때 "에이전트가 그랬어요"라고 답하고 싶지는 않다고 말합니다.
+글쓴이는 직접 코드를 쓰지 않는 바이브코딩 방식으로 빌드하다 보니 이 질문이 더 무겁게 들린다고 합니다. 스펙, 라벨, 가드레일, 어느 단계에 어떤 모델을 쓸지, 완료의 기준이 무엇인지가 모두 그의 몫입니다. 뭔가 잘못 배포됐을 때 "에이전트가 그랬어요"라고 답하고 싶지는 않다고 말합니다.
 
 키노트 뒤에 이어진 워크숍은 별도 글로 다룰 예정이며, 스스로 조립되는 화면을 만들었다고 예고했습니다. 글쓴이는 세로터의 질문을 독자에게 그대로 넘깁니다. 여러분은 에이전트의 선택에 어떤 영향을 주고 있나요? 그 자신도 아직 답을 찾는 중이라고 덧붙였습니다.
 
