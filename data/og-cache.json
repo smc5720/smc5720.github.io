@@ -1383,6 +1383,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-09-24"
   },
+  "https://dev.to/devteam/top-7-featured-dev-posts-of-the-week-3d91": {
+    "ok": true,
+    "title": "Top 7 Featured DEV Posts of the Week",
+    "description": "Welcome to this week's Top 7, where the DEV editorial team handpicks their favorite posts from the...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fw37imp3hsp5cxou17rum.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-16"
+  },
   "https://dev.to/devteam/top-7-featured-dev-posts-of-the-week-4pk2": {
     "ok": true,
     "title": "Top 7 Featured DEV Posts of the Week",
@@ -2758,6 +2766,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fq9wlxh67z9gebb2drssb.png",
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
+  },
+  "https://dev.to/hemapriya_kanagala/year-end-book-exchange-share-the-books-you-love-c4d": {
+    "ok": true,
+    "title": "📚 Year-End Book Exchange: Share the Books You Love!",
+    "description": "TL;DR  With the year coming to an end, let's exchange some book recommendations ❤️  What's ONE book...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Ffga76mvey8qpro7mta92.webp",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-16"
   },
   "https://dev.to/heraistudio/build-a-tiny-virtual-pet-on-arduino-in-60-minutes-2cf": {
     "ok": true,
@@ -4622,6 +4638,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F73iuys24431onw4f0ed9.png",
     "siteName": "DEV Community",
     "fetchedAt": "2026-12-15"
+  },
+  "https://dev.to/thethirdcup/nobody-talks-about-the-boring-parts-of-being-a-developer-fk3": {
+    "ok": true,
+    "title": "Nobody Talks About the Boring Parts of Being a Developer",
+    "description": "We talk a lot about the exciting parts of software development. Building applications, solving...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fobx106sxrsjy0uoop12s.jpeg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-16"
   },
   "https://dev.to/thethirdcup/the-36-stratagems-beyond-the-final-page-1cg0": {
     "ok": true,
