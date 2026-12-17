@@ -1,0 +1,108 @@
+﻿---
+title: "MCP Apps가 웹을 끝장낼까? 직접 만든 데모로 따져보기 (Will MCP Apps Kill the Web?)"
+slug: "will-mcp-apps-kill-the-web"
+description: "AI 채팅창 안에 HTML 인터페이스를 띄우는 MCP Apps가 웹을 대체할 수 있을까. 개발자 Sylwia Laskowska가 가상의 호텔 예약 데모를 직접 만들어 동작 원리와 한계를 짚었다."
+date: "2026-12-16"
+published_at: "2026-12-17"
+category: "news"
+tags: []
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fdhauxhz8j4sy9o6l66ub.png"
+coverAlt: "Will MCP Apps Kill the Web? Let's Find Out (Live Demo🚀)"
+source_id: "devto-5276404"
+source_url: "https://dev.to/sylwia-lask/will-mcp-apps-kill-the-web-lets-find-out-live-demo-1dp2"
+source_title: "Will MCP Apps Kill the Web? Let's Find Out (Live Demo🚀)"
+source_author: "Sylwia Laskowska"
+source_published: "2026-12-16"
+---
+
+<LinkCard url="https://dev.to/sylwia-lask/will-mcp-apps-kill-the-web-lets-find-out-live-demo-1dp2" author="Sylwia Laskowska" date="2026-12-16" />
+
+## 개요
+
+브라우저를 여는 대신 AI와 대화하다가 채팅창에 뜬 화면에서 바로 호텔을 예약한다. MCP Apps가 그리는 모습이다. 공동 창시자 중 한 명인 Liad Yosef는 AI 애플리케이션이 새로운 브라우저가 되고, 기존 웹 인터페이스 대부분은 그 전환에서 살아남지 못할 것이라고 본다.
+
+개발자 Sylwia Laskowska의 생각은 조금 다르다. 직접 MCP Apps 데모를 만들어 본 뒤, 고객을 위해 만들어 볼 가치는 충분하지만 웹을 대체하기보다 웹 서비스를 이용하는 또 하나의 방식이 될 수 있다고 정리했다. 근거는 '배포'다. 웹은 링크 하나로 누구에게나 닿지만, MCP Apps는 먼저 연결해 두어야 쓸 수 있다.
+
+## 본문
+
+### MCP Apps란 무엇인가
+
+MCP Apps는 MCP(Model Context Protocol) 명세의 확장이다. AI 도구가 텍스트뿐 아니라 인터랙티브한 HTML 인터페이스까지 대화 안에 띄운다. 이 인터페이스는 호스트와 양방향으로 통신하고 MCP 서버와도 상호작용한다.
+
+Laskowska가 MCP Apps를 자세히 알게 된 계기는 암스테르담에서 열린 AGNTCon + MCPCon의 Yosef 발표였다. 끝까지 집중해서 들을 만큼 훌륭했지만, WebMCP를 '더 빠른 말(faster horses)'에 빗대는 등 다른 기술을 낮춰 보는 대목에는 반감이 들었다고 한다. 이 글은 그때 품은 도전 의식에서 나왔다.
+
+다만 Yosef는 콘퍼런스 몇 주 뒤 Kasper Kulikowski와 함께 WebMCP와 MCP Apps를 결합한 [데모](https://ora.ai/blog/when-a-webmcp-tool-returns-an-mcp-app)를 선보이기도 했다.
+
+### 와이파이가 없으면 추가 요금, UNPLUGGED Resort
+
+데모의 무대는 기술에서 벗어나 쉬는 가상의 호텔 'UNPLUGGED Resort'다. 와이파이 없는 방, 실물 열쇠, QR 코드 없는 조식이 모두 유료 옵션이다.
+
+ChatGPT에 외딴곳의 괜찮은 호텔을 찾아 달라고 하면 예약 화면이 대화 안에 나타난다.
+
+![ChatGPT 안에 표시된 크림색 호텔 예약 화면. 와이파이 없음, 실물 열쇠, QR 코드 없는 조식을 선택했고 2박 총액은 222유로다.](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/jjon07ij5zyfg7632zak.png)
+
+더 자세한 예약 페이지를 요청하면 디지털 디톡스 점수와 비용 내역을 갖춘 대시보드로 바뀐다.
+
+![ChatGPT 안에 표시된 어두운 톤의 예약 대시보드. 디지털 디톡스 점수 38점과 예산 조절 기능, 상세 비용 내역이 보인다.](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/bqekjg7k9am1meo4rb7i.png)
+
+표가 복잡하다면 더 단순한 맞춤형 화면을 달라고 하면 된다. 이 화면에서는 세 가지 테마를 고르고 정보 밀도도 조절한다. 화면이 바뀌어도 앞서 고른 예약 옵션은 그대로 남는다.
+
+![ChatGPT 안에 표시된 흑백의 간결한 예약 화면. 체크박스와 숙박일 선택, 예약 버튼이 있고 기존 선택과 총액 222유로가 유지된다.](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/uio64rfsr3ky40u21wod.png)
+
+Laskowska는 이런 적응형 UI에는 A2UI라는 기술이 더 잘 맞을 수도 있다며, 1월에 따로 다루겠다고 예고했다.
+
+### 구현은 생각보다 단순하다
+
+세 화면은 각각 HTML, TypeScript, CSS 파일 하나씩으로 이루어져 있다. 더 복잡한 앱이라면 React나 Angular를 써도 된다.
+
+일반 MCP 도구와 가장 다른 점은 HTML 리소스를 함께 등록하고, 도구의 메타데이터로 둘을 연결한다는 것이다.
+
+```typescript
+_meta: {
+  ui: {
+    resourceUri: "ui://unplugged/analog.html",
+  },
+},
+```
+
+호스트는 이 리소스를 가져와 샌드박스 처리한 iframe 안에 렌더링한다. 데모에서는 LLM이 프롬프트를 보고 미리 만들어 둔 세 화면 중 하나를 고른다.
+
+![MCP Apps의 동작 과정을 나타낸 3단계 다이어그램. 사용자의 요청에 맞춰 모델이 MCP 도구를 고르면, MCP 서버가 결과와 HTML 리소스를 제공하고, 호스트가 이를 iframe 안에 렌더링한다.](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/3edvgf9jp7kl891307w5.png)
+
+앱 안의 모든 동작이 LLM을 거칠 필요는 없다. JavaScript를 로컬에서 실행하거나, UI에서 호스트를 거쳐 MCP 도구를 직접 호출해도 된다. 호스트의 보안 제한 안에서는 외부 API와도 통신한다.
+
+화면이 바뀌어도 예약 내용이 남는 것은 `app.updateModelContext()` 덕분이다. 현재 설정을 호스트에 공유해 다음 모델 턴에서 쓰게 했다. MCP Apps가 상태를 자동으로 공유해 주는 것은 아니며, Laskowska가 직접 구현한 부분이다.
+
+### 걸림돌은 '설치'
+
+UNPLUGGED Resort는 프롬프트에 이름을 적지 않아도 채팅창에 나타난다. 미리 플러그인으로 추가해 두었기 때문이다. 연결하지 않은 사용자에게는 뜨지 않는다.
+
+![ChatGPT의 개인 앱 목록 화면. 개념 검증용 앱 Counter Counter와 이미 연결된 UNPLUGGED Resort가 보인다.](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/sp35dcb3yakzifx9p0hr.png)
+
+특정 업체의 MCP Apps를 쓰려면 호스트나 에이전트가 그 업체의 MCP 서버에 접근할 수 있어야 한다. MCP Apps 명세 자체의 한계는 아니다. 앞으로 호스트가 플러그인 디렉터리나 중앙화된 통합, 더 정교한 검색 방식을 도입할 여지도 있다. 그래도 서비스를 에이전트에 연결하는 문제는 어떻게든 풀어야 한다.
+
+Laskowska는 여기서 스마트폰 앱을 떠올렸다. 주차 앱이나 콘퍼런스 앱은 볼일이 끝나면 바로 지우고, 가능하면 웹 버전을 쓴다는 것이다. 동네 꽃집까지 플러그인을 설치하라고 권하는 상황도 상상해 볼 수 있다.
+
+글에는 Laskowska의 어머니도 등장한다. 식료품을 뺀 거의 모든 것을 온라인으로 주문하고 베를린 여행도 혼자 계획할 만큼 능숙하지만, ChatGPT가 무엇인지 물어본 것은 불과 6개월 전이다. 그런 어머니가 채팅창에서 UI를 보려고 플러그인을 설치할까? Laskowska는 그냥 웹사이트에 들어갈 것 같다고 답한다.
+
+### 모든 서비스에 UI가 필요할까
+
+채팅 안에서 서비스를 바로 쓰는 편이 편할 때도 많지만, 늘 그렇지는 않다. 여러 항공사의 항공편을 비교한다면 항공사마다 커다란 앱 화면이 줄줄이 뜨는 것보다 출발 시각과 가격을 정리한 표 하나가 나을 수 있다. 스카이스캐너 같은 비교 앱을 쓰는 방법도 있지만, 그러려면 플러그인을 또 설치해야 한다.
+
+반면 호텔 웹사이트는 아무것도 설치하지 않고 방문한다. 호텔의 존재를 미리 알 필요도 없다. 누군가 링크를 보내 주면 그만이다.
+
+Laskowska는 MCP Apps가 AI 대화 안에 인터랙티브 화면을 띄우는 문제를 흥미롭게 풀었다고 평가한다. 하지만 웹은 배포라는 또 다른 중요한 문제를 이미 해결했고, 한쪽을 풀었다고 다른 쪽까지 풀린 것은 아니라고 짚었다. MCP Apps가 미래인지 묻는 질문에는 "전혀 모르겠다"고 답했다.
+
+### 직접 써 보려면
+
+아래 엔드포인트를 ChatGPT에 커스텀 플러그인으로 추가하거나, MCP Apps를 지원하는 다른 호스트에 연결하면 된다. 호스트와 계정, 권한에 따라 커스텀 MCP 연동을 먼저 켜야 할 수도 있다.
+
+- **GitHub 저장소:** [unplugged-resort-mcp-app](https://github.com/sylwia-lask/unplugged-resort-mcp-app)
+- **라이브 MCP 엔드포인트:** [https://unplugged-resort.sylwia-lask.workers.dev/mcp](https://unplugged-resort.sylwia-lask.workers.dev/mcp)
+- **공식 명세:** [MCP Apps specification](https://github.com/modelcontextprotocol/ext-apps)
+
+라이브 데모는 Cloudflare Workers 무료 요금제로 운영해 하루 HTTP 요청이 10만 건으로 제한된다. 저장소를 로컬에서 실행하고 ngrok 같은 도구로 외부에 공개하는 방법도 있으며, 자세한 절차는 README에 나와 있다.
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*

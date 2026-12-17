@@ -135,6 +135,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-10-27"
   },
+  "https://dev.to/akhourianmolkumar/i-hit-10000-followers-and-50000-reads-4pa0": {
+    "ok": true,
+    "title": "I Hit 10,000 Followers and 50,000 Reads! 🎉",
+    "description": "I refreshed the page. Then I refreshed it again, because surely dev.to was broken.  It wasn't. 10,000...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fjal7u5ykb2t2rf1necmq.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-17"
+  },
   "https://dev.to/akhourianmolkumar/im-13-and-im-building-my-first-c-app-1pp3": {
     "ok": true,
     "title": "I'm 13 and I'm building my first C++ app 🥹",
@@ -598,6 +606,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fxnvlq05rqztkqdg64see.png",
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-19"
+  },
+  "https://dev.to/codenewbie/what-happens-when-1000-people-show-up-1a5m": {
+    "ok": true,
+    "title": "What Happens When 1,000 People Show Up?",
+    "description": "Hi friends! 👋   Episode 2 of the CodeNewbie Podcast is out 🎉 and this one answers a question I hear...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fkpkrb4td1zuiafiypjoh.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-17"
   },
   "https://dev.to/codenewbie/you-dont-have-to-want-to-be-a-developer-to-build-something-anymore-10ac": {
     "ok": true,
@@ -3503,6 +3519,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
   },
+  "https://dev.to/marcosomma/i-ask-this-question-1-year-ago-and-still-no-one-is-able-to-answer-it-we-automated-writing-code-4cgb": {
+    "ok": true,
+    "title": "I ask this question 1 year ago and still no one is able to answer it: \"We Automated Writing Code. But WHO Is Going to Understand the System?\"",
+    "description": "Some considerations after spending a few months keeping my mouth shut and observing the evolution of...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fh68grwti9eksk28ibiez.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-17"
+  },
   "https://dev.to/marcosomma/i-write-less-code-than-i-used-to-that-may-be-the-point-3kk": {
     "ok": true,
     "title": "I Write Less Code Than I Used To. That May Be the Point.",
@@ -4567,6 +4591,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
   },
+  "https://dev.to/sylwia-lask/will-mcp-apps-kill-the-web-lets-find-out-live-demo-1dp2": {
+    "ok": true,
+    "title": "Will MCP Apps Kill the Web? Let's Find Out (Live Demo🚀)",
+    "description": "Will nobody use browsers anymore, with pieces of websites popping up inside our conversations with...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fdhauxhz8j4sy9o6l66ub.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-17"
+  },
   "https://dev.to/sylwia-lask/yes-0-no-javascript-isnt-broken-14ob": {
     "ok": true,
     "title": "Yes, {} + [] = 0. No, JavaScript Isn’t Broken",
@@ -4694,6 +4726,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Feu9y2dd1w8r7y7ctg0r2.jpg",
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-25"
+  },
+  "https://dev.to/thethirdcup/the-third-cup-has-a-new-door-now-on-github-30he": {
+    "ok": true,
+    "title": "The Third Cup Has a New Door: Now on GitHub ☕",
+    "description": "Some cafés have only one door.  You walk in, order a coffee, find a seat, listen to someone else's...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fszx86noxfeb1iimcotau.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-17"
   },
   "https://dev.to/thethirdcup/the-third-cup-our-stories-so-far-4nfi": {
     "ok": true,
