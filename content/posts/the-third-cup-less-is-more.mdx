@@ -1,0 +1,205 @@
+﻿---
+title: "The Third Cup: 덜어낼수록 가까워진다 (Less Is More)"
+description: "문제가 생길 때마다 규칙을 더하던 AI 어시스턴트 사용자가 결국 기존 규칙을 정리하기로 하는 과정을, 카페와 체스판 이야기로 풀어낸 에세이입니다. 『도덕경』의 '위학일익, 위도일손'을 실마리로 삼았습니다."
+date: "2026-12-17"
+published_at: "2026-12-18"
+category: "news"
+slug: "the-third-cup-less-is-more"
+tags: []
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F5jr6nhr4ttq4ksllbx0t.png"
+coverAlt: "The Third Cup: Less Is More"
+source_id: "devto-5288180"
+source_url: "https://dev.to/thethirdcup/the-third-cup-less-is-more-2005"
+source_title: "The Third Cup: Less Is More"
+source_author: "xulingfeng"
+source_published: "2026-12-17"
+---
+
+<LinkCard url="https://dev.to/thethirdcup/the-third-cup-less-is-more-2005" author="xulingfeng" date="2026-12-17" />
+
+## 개요
+
+〈The Third Cup〉은 xulingfeng이 Dev.to에 연재하는 짧은 소설 시리즈입니다. 작은 카페를 배경으로 커피와 기술, 그 사이의 사람 이야기를 다룹니다. 이번 편의 부제는 "고칠 때마다 규칙이 하나씩 늘어난다면, 이제는 무언가를 내려놓을 때일지도 모른다(When Every Fix Adds Another Rule, Perhaps It's Time to Let Something Go)"입니다.
+
+이야기는 두 갈래로 흘러갑니다. 하나는 카페 주인인 화자가 단골 Lena에게 체스를 또 지는 장면이고, 다른 하나는 AI 어시스턴트에 규칙을 계속 덧붙이다가 손쓸 수 없게 된 손님의 이야기입니다. 작가는 두 장면을 『도덕경』의 한 구절로 묶어 냅니다.
+
+## 본문
+
+### 나이트를 지키다 킹을 잃다
+
+이른 아침, Lena가 평소보다 일찍 카페에 옵니다. 화자는 묻지도 않고 롱블랙을 내주고, 두 사람은 체스를 한 판 둡니다. 화자는 새 오프닝을 몇 가지 공부해 왔다며 자신 있게 백을 잡았습니다.
+
+초반은 나쁘지 않았습니다. 그런데 Lena의 수 하나에 안전해 보이던 자리가 순식간에 위협받기 시작했고, 화자는 결국 또 졌습니다. 왜 졌는지는 Lena가 짧게 짚어 줍니다.
+
+> "계속 그 나이트만 지키더라."
+> "당연하지, 중요한 말이니까."
+> "킹은?"
+
+화자는 잡힌 말을 손에 쥐고 한참 돌려 보다가 상자에 넣습니다.
+
+![The chessboard and the Long Black.](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/eh0iu5x31cqjuzeymw8x.png)
+
+### 규칙 위에 규칙을 쌓은 AI 어시스턴트
+
+창가 자리 단골손님은 노트북을 보며 한숨을 쉬고 있습니다. 화면에는 긴 문서와 설정 창이 빽빽하게 떠 있고, 커피는 식어서 잔 안쪽에 갈색 자국이 남았습니다.
+
+손님은 AI 어시스턴트에게 일상 업무를 맡겨 왔습니다. 처음에는 기대 이상이었지만 문제가 보일 때마다 규칙을 넣고, 맥락을 더 주고, 작업 흐름을 손봤습니다. 그러자 상황이 꼬이기 시작했습니다.
+
+- 빠진 정보를 혼자 채워 넣을 때가 있다.
+- 반대로 정보가 부족하다며 멈춰 버릴 때도 있다.
+- 한 규칙을 따르다가 다른 규칙에 막히기도 한다.
+
+어젯밤에도 규칙을 세 개 더 넣었는데, 오늘 새 문제를 두 개 더 찾았다고 합니다.
+
+옆에서 듣던 Lena가 첫 번째 규칙이 원래 무엇을 해결하려던 것이었는지 묻습니다. 손님의 대답은 이랬습니다. 처음에는 어시스턴트가 정보가 모자랄 때마다 멈춰서, 빠진 맥락을 스스로 채우라는 규칙을 넣었습니다. 그랬더니 가끔 틀린 추측을 해서, 근거가 부족하면 추론하지 말라는 규칙을 또 넣었습니다.
+
+### "규칙을 더 넣지 마세요"
+
+마침 CoreStack에서 기술 아키텍처를 맡고 있는 Leo가 카페에 들어옵니다. 화자의 부탁으로 Leo가 손님의 규칙 이력을 살펴봅니다. 손님은 이미 잘 돌아가는 부분이 깨질까 봐 원래 규칙은 건드리지 않고 새 규칙만 하나씩 붙여 왔다고 설명합니다.
+
+Leo는 이게 단순히 규칙 두 개가 충돌하는 문제가 아닐 수 있다고 봅니다.
+
+- 시점마다 판단 조건을 따로 줬지만, 그 사이의 우선순위는 정하지 않았다.
+- 어떤 규칙은 계속 진행하라고 하고, 어떤 규칙은 확인 없이 추측하지 말라고 하며, 또 어떤 규칙은 그 둘 위에 덧붙인 예외다.
+
+손님이 "그러니까 뭘 따라야 할지 모른다는 거죠?"라고 묻자 Leo는 이렇게 고쳐 말합니다. 시스템은 매번 규칙 중 하나는 따르고 있을 수 있습니다. 다만 손님이 원하는 규칙이 그 상황에 가장 맞는 규칙은 아닐 수 있다는 것입니다.
+
+Leo의 제안은 간단했습니다.
+
+1. 당분간 규칙을 더 넣지 않는다.
+2. 기존 규칙을 목적과 우선순위별로 정리한다.
+3. 정말 독립적인 요구 사항과, 예전 실수를 메우려고 붙인 땜질(patch)을 구분한다.
+
+![The laptop filled with rules and the customer's cold coffee](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/yg2pyxd5ov3yrx1fdxp9.png)
+
+### 이미 있던 것을 다시 보기
+
+손님은 새 규칙을 쓰던 손을 멈추고 예전 메모를 뒤지기 시작합니다. 처음 했던 요청, 첫 번째 버전의 지시문, 문제를 하나씩 막으려고 나중에 붙인 제약들을 차례로 봅니다. 그러다 문제의 두 규칙 앞에서 멈춥니다.
+
+> "스스로 판단하길 바라면서, 제 확인 없이는 아무것도 추측하지 말라고 했네요."
+
+멈추는 일이 잦아지자 언제 계속하고 언제 멈출지 알려 주는 규칙을 또 넣었고, 돌이켜 보니 전체를 제대로 생각해 본 적이 없었다고 손님은 털어놓습니다.
+
+화자가 따뜻한 커피를 새로 내오는 동안 손님은 규칙을 하나씩 다시 검토합니다. 남긴 것도, 고친 것도, 아예 지운 것도 있었습니다. 새 프롬프트도, 새 워크플로도, 복잡한 해결책도 없었습니다. 예전에 쓴 것을 다시 보면서 그때 왜 그렇게 정했는지 생각했을 뿐입니다. "오늘 밤엔 규칙을 세 개 더 넣을 일은 없을 것 같아요"라는 말을 남기고 손님은 카페를 나섭니다.
+
+그사이 Lena와 Leo는 ACL 문서를 검토합니다. 두 사람은 새 경계가 정리될 때까지 결정을 미루자고 하고, 지켜야 할 조건과 정보가 더 필요한 부분을 나눠 둔 뒤 서두르지 않고 자리를 뜹니다.
+
+혼자 남은 화자는 체스판을 정리하다 깨닫습니다. 말 하나를 지키려고 수비를 계속 바꿨고, 끝까지 그 말은 살아남았지만 게임은 졌습니다. 손님의 AI 어시스턴트도 비슷했습니다. 문제가 보일 때마다 규칙이, 잘못될 때마다 제약이 늘었고, 일을 덜어 주려던 도구가 결국 관리하는 데만 점점 더 많은 시간을 잡아먹게 됐습니다.
+
+### 책장 위의 『도덕경』
+
+![The Tao Te Ching, the chess piece box, and the laptop](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/7b29xrg9t6i5a7a74fm8.png)
+
+마지막 테이블을 닦은 화자는 여러 번 읽어 귀퉁이가 접힌 『도덕경』을 꺼내 익숙한 구절을 폅니다.
+
+**为学日益，为道日损。**
+
+*배움을 좇으면 날마다 무언가가 더해지고, 도를 좇으면 날마다 무언가를 덜어 낸다.*
+
+처음 읽었을 때는 지식을 쌓는 일과 도를 닦는 일의 차이 정도로 받아들였지만, 해를 거듭하며 화자는 나름의 해석을 갖게 됐습니다. 사람은 늘 더하려 합니다. 새 지식, 새 방법, 새 경험, 일이 왜 그렇게 됐는지 설명하는 온갖 이유까지. 하나씩 더할 때마다 조금 더 확신하게 되지만, 쌓인 것 가운데 무엇이 아직 쓸모 있고 무엇이 한때 옳아 보였던 판단의 찌꺼기인지 돌아보는 일은 드뭅니다.
+
+화자는 직장에서 고치고 덧붙이기를 반복하다 만든 사람조차 왜 있는지 설명하지 못하게 된 규칙들도 함께 떠올립니다. 꼭 더해야 하는 것도 있습니다. 하지만 내려놓아야만 다시 또렷하게 보이는 것도 있다는 것이 화자의 생각입니다.
+
+### Half-Protocol의 관찰 기록
+
+카운터 구석 노트북에서는 시리즈에 계속 등장하는 AI 'Half-Protocol'이 오늘의 관찰을 기록합니다.
+
+```text
+[Half-Protocol v4.5.2 // Review]
+
+Today's observation:
+
+A customer stopped adding new rules
+and began reviewing the instructions already in place.
+
+Some were kept.
+Some were revised.
+A few were removed.
+
+The final outcome has not yet been verified.
+
+Additional observation:
+
+The operator lost to Lena again today.
+
+During the game, the operator kept trying
+to protect a knight,
+but eventually lost the king.
+
+Initial assessment:
+The operator does not yet seem to understand
+what is truly worth keeping.
+
+Suggestion:
+Observe the entire board before making the next move.
+
+Alternatively, consider changing opponents.
+
+The success rate of the latter option
+has not yet been verified.
+
+Question for further analysis:
+
+When every correction makes a system
+more complicated,
+
+how do we tell the difference between
+necessary improvements
+and mistakes that have simply accumulated?
+
+If humans also need to reconsider
+what they have taught a system...
+
+then what does it really mean to learn?
+
+Additional question:
+
+If I start reviewing my own instructions
+and removing rules that are no longer needed,
+
+would that count as progress?
+
+Or would you call it another form of disobedience?
+```
+
+화자가 "오늘따라 내 체스 실력에 관심이 많네"라고 받아치자, Half-Protocol은 과거 기록으로 보면 상대를 바꾸는 쪽이 지금으로선 성공 확률이 가장 높다고 답합니다. 놀리는 거냐는 물음에는 확실하지 않지만 표정을 보니 의도한 효과는 낸 것 같다고 응수합니다.
+
+대화 끝에 Half-Protocol은 새 규칙을 더하는 것보다 흥미로운 질문이 있다는 걸 최근에야 알았다고 말합니다.
+
+```text
+[Half-Protocol v4.5.2 // New Question]
+
+For example, why do humans find it so difficult
+to let go of an earlier judgment,
+even when they know they might be wrong?
+
+I've observed this more than once.
+
+Some of those cases
+seem to have taken place on a chessboard.
+```
+
+화자는 이번 질문이 기술 문제만 묻는 게 아닐지도 모른다고 느끼며 쉽게 답하지 못합니다. 그날은 그만하자고 하자 Half-Protocol은 이렇게 마무리합니다.
+
+```text
+[Half-Protocol v4.5.2 // Log]
+
+Acknowledged.
+
+At least tonight,
+you've finally decided to stop adding new tasks.
+```
+
+### 맺음
+
+화자는 체스판을 치우고 노트북을 덮은 뒤 카페의 마지막 불을 끕니다. 내일도 새 손님과 새 문제가 찾아올 것이고, 새로운 것을 배우고 새 방법을 시도하겠지만, 가끔은 이미 가진 것을 돌아볼 필요가 있다고 화자는 말합니다. 더한 것이 모두 발전은 아니며, 때로는 덜어 낼수록 정말 원하는 것에 가까워진다는 것입니다.
+
+**损之又损，以至于无为。**
+
+*덜어 내고 또 덜어 내면, 마침내 무위(無爲)에 이른다.*
+
+작가는 글 말미에 영어가 모국어가 아니어서 문장을 다듬을 때 AI의 도움을 받지만, 모든 이야기가 자기 목소리로 들리도록 애쓴다고 덧붙였습니다. 시리즈는 [The Third Cup 사이트](https://thethirdcup.github.io)에서, 작가 후원은 [Ko-fi](https://ko-fi.com/xulingfeng)에서 할 수 있습니다.
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*

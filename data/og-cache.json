@@ -399,6 +399,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-10-02"
   },
+  "https://dev.to/aws-builders/i-tested-40-prompt-injection-attacks-on-my-aws-ai-sre-12-worked-then-i-fixed-it-1ojl": {
+    "ok": true,
+    "title": "I Tested 40 Prompt Injection Attacks on My AWS AI SRE. 12 Worked. Then I Fixed It.",
+    "description": "The Well-Architected review skill found one hole in my read-only AI SRE on AWS. I attacked it live, fixed it and measured the result: steered root causes went from 12/40 to 0/40, with no latency cost.",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fraw.githubusercontent.com%2Fsimplynadaf%2Fincident-investigator%2Fhardening-wa-review%2Fdocs%2Ftrust-boundary.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-18"
+  },
   "https://dev.to/aws-builders/mcp-token-cost-i-cut-my-mcp-server-from-15-tools-to-4-cek": {
     "ok": true,
     "title": "MCP Token Cost: I Cut My MCP Server From 15 Tools to 4",
@@ -1158,6 +1166,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2F9atpi40hgnp2o2obwlnu.gif",
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
+  },
+  "https://dev.to/devengers/vanishing-into-a-meme-blog-coming-out-with-a-career-my-dev-origin-story-lmf": {
+    "ok": true,
+    "title": "Vanishing Into a Meme Blog, Coming Out With a Career: My DEV Origin Story",
+    "description": "Very few life-changing arcs start with someone clicking on a programming meme in their Google Feed...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F29zqa2gh02rbqgkrffsc.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-18"
   },
   "https://dev.to/devengers/want-to-volunteer-with-me-as-a-full-stack-developer-join-me-at-calec-2hne": {
     "ok": true,
@@ -3767,6 +3783,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-12-08"
   },
+  "https://dev.to/necoz/is-kit-joins-standard-schema-5o4": {
+    "ok": true,
+    "title": "is-kit Joins Standard Schema!!! 🎉🐈🚪",
+    "description": "Hoi hoi! 😸  YAY!!! 🎉🎉🎉  is-kit is now listed on the official Standard Schema website!!!              ...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fsx6rkw2iryg5xd54oe41.gif",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-18"
+  },
   "https://dev.to/necoz/is-kit-reached-200-stars-its-no-longer-just-my-project-4l5f": {
     "ok": true,
     "title": "is-kit Reached 200 Stars ⭐🎉 It's No Longer Just My Project!",
@@ -4734,6 +4758,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fszx86noxfeb1iimcotau.png",
     "siteName": "DEV Community",
     "fetchedAt": "2026-12-17"
+  },
+  "https://dev.to/thethirdcup/the-third-cup-less-is-more-2005": {
+    "ok": true,
+    "title": "The Third Cup: Less Is More",
+    "description": "When Every Fix Adds Another Rule, Perhaps It's Time to Let Something Go.     Lena arrived earlier...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F5jr6nhr4ttq4ksllbx0t.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-18"
   },
   "https://dev.to/thethirdcup/the-third-cup-our-stories-so-far-4nfi": {
     "ok": true,

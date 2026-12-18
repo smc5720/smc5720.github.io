@@ -1,0 +1,288 @@
+﻿---
+title: "is-kit, Standard Schema 공식 목록에 합류 (is-kit Joins Standard Schema)"
+description: "타입 가드 라이브러리 is-kit이 v1.17.0부터 Standard Schema를 지원하면서 공식 사이트 목록에 이름을 올렸습니다. 의존성을 하나도 늘리지 않은 어댑터 구현 방식과 Schema Benchmarks 합류 소식도 함께 정리했습니다."
+date: "2026-12-16"
+published_at: "2026-12-18"
+slug: "is-kit-joins-standard-schema"
+category: "news"
+tags: []
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fsx6rkw2iryg5xd54oe41.gif"
+coverAlt: "is-kit Joins Standard Schema!!! 🎉🐈🚪"
+source_id: "devto-5256371"
+source_url: "https://dev.to/necoz/is-kit-joins-standard-schema-5o4"
+source_title: "is-kit Joins Standard Schema!!! 🎉🐈🚪"
+source_author: "nyaomaru"
+source_published: "2026-12-16"
+---
+
+<LinkCard url="https://dev.to/necoz/is-kit-joins-standard-schema-5o4" author="nyaomaru" date="2026-12-16" />
+
+## 개요
+
+TypeScript 타입 가드 라이브러리 **is-kit**이 Standard Schema 공식 사이트에 이름을 올렸습니다. Zod, Valibot, ArkType 같은 유명 검증 라이브러리와 같은 목록에 들어간 셈입니다.
+
+[Standard Schema 공식 사이트 보기 →](https://standardschema.dev/)
+
+is-kit은 v1.17.0부터 Standard Schema를 지원했습니다. 작성자 nyaomaru는 이번 글에서 Standard Schema가 무엇인지, 그리고 의존성을 하나도 추가하지 않고 어떻게 지원했는지를 설명합니다. 같은 시기에 Schema Benchmarks 프로젝트에도 합류했다는 소식을 함께 전했습니다.
+
+[is-kit GitHub 저장소 →](https://github.com/necoz-oss/is-kit)
+
+## Standard Schema가 풀려는 문제
+
+TypeScript 생태계에는 검증 라이브러리가 많고, API는 라이브러리마다 다릅니다.
+
+```ts
+// Zod
+schema.safeParse(input);
+
+// Valibot
+v.safeParse(schema, input);
+
+// ArkType
+schema(input);
+
+// is-kit
+guard(input);
+```
+
+폼 라이브러리를 만든다고 생각해 보면 문제가 바로 보입니다. 검증 라이브러리마다 연동 코드를 따로 짜야 하고, 새 라이브러리가 나올 때마다 코드와 의존성, 유지보수할 거리가 늘어납니다.
+
+Standard Schema는 Zod, Valibot, ArkType 작성자들이 함께 만든 **공통 인터페이스**입니다. 스키마 라이브러리와 그 라이브러리를 가져다 쓰는 쪽(consumer) 사이의 약속을 정의합니다.
+
+[standard-schema GitHub 저장소 →](https://github.com/standard-schema/standard-schema)
+
+- 도입 전
+
+![before](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/f793pweq6bu0gm0fp8nt.png)
+
+- 도입 후
+
+![after](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/59y7k5w2rh3ggmlrb2a4.png)
+
+중요한 점은 **Standard Schema가 검증 라이브러리가 아니라는 것**입니다. 검증 라이브러리와 소비자가 어떻게 대화할지만 정합니다. 각 라이브러리는 자기 구현과 설계 철학을 그대로 두고, 공통 언어만 맞추면 됩니다.
+
+## 인터페이스 들여다보기
+
+핵심 타입은 아래와 같습니다.
+
+```ts
+export interface StandardSchemaV1<
+  Input = unknown,
+  Output = Input
+> {
+  readonly "~standard": StandardSchemaV1.Props<Input, Output>;
+}
+```
+
+전체 구조를 그림으로 보면 이렇습니다.
+
+![Standard Schema v1](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/z0smc3ampvruvi3og09r.png)
+
+[Standard Schema — The Interface 문서 →](https://standardschema.dev/schema#the-interface)
+
+### Input과 Output, 제네릭이 두 개인 이유
+
+일부 스키마 라이브러리는 검증하면서 값을 변환합니다. 문자열 `"3"`을 숫자 `3`으로 바꾸는 식입니다.
+
+```ts
+StandardSchemaV1<string, number>
+```
+
+값을 바꾸지 않는 검증기라면 두 타입이 같습니다.
+
+```ts
+StandardSchemaV1<string, string>
+```
+
+그래서 `Output`의 기본값이 `Input`입니다.
+
+### 런타임 검증
+
+```ts
+readonly validate: (
+  value: unknown,
+  options?: StandardSchemaV1.Options | undefined
+) => Result<Output> | Promise<Result<Output>>;
+```
+
+`validate`가 받는 값은 `Input`이 아니라 `unknown`입니다. API 응답처럼 아직 타입이 확정되지 않은 데이터를 검사하는 경우가 많기 때문이고, 런타임 검증이 필요한 이유도 바로 여기에 있습니다. 동기·비동기 검증을 모두 지원합니다.
+
+결과는 유니언 타입으로 표현합니다.
+
+```ts
+type Result<Output> =
+  | SuccessResult<Output>
+  | FailureResult;
+```
+
+```ts
+interface SuccessResult<Output> {
+  readonly value: Output;
+  readonly issues?: undefined;
+}
+
+interface FailureResult {
+  readonly issues: ReadonlyArray<Issue>;
+}
+```
+
+덕분에 소비자는 어떤 라이브러리가 만든 결과인지 몰라도 똑같이 처리할 수 있습니다.
+
+```ts
+const result = await schema["~standard"].validate(input);
+
+if (result.issues) {
+  console.error(result.issues);
+} else {
+  console.log(result.value);
+}
+```
+
+### 정적 타입 추론
+
+Standard Schema는 입력·출력 타입도 노출합니다.
+
+```ts
+interface Types<Input = unknown, Output = Input> {
+  readonly input: Input;
+  readonly output: Output;
+}
+```
+
+인덱스 접근 타입으로 꺼내 쓸 수 있습니다.
+
+```ts
+type InferOutput<Schema extends StandardSchemaV1> =
+  NonNullable<Schema["~standard"]["types"]>["output"];
+```
+
+흥미로운 부분은 `types`가 런타임에 실제로 존재할 필요가 없다는 점입니다. 라이브러리는 TypeScript 선언만으로 이 정보를 알려 주면 됩니다. 인터페이스 하나로 런타임 검증과 정적 타입 추론을 모두 해결하는 설계여서, 작성자도 이 부분이 마음에 든다고 밝혔습니다.
+
+## is-kit은 어떻게 구현했나
+
+is-kit의 중심은 단순한 타입 가드입니다.
+
+```ts
+type Guard<T> = (value: unknown) => value is T;
+```
+
+가드 하나가 이미 두 가지를 갖고 있습니다.
+
+- boolean 결과로 런타임 검증
+- 타입 서술어(type predicate)로 정적 타입 정보
+
+남은 일은 이 둘을 Standard Schema 형태로 연결하는 것뿐이었습니다.
+
+![Is-kit Adapter](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/u1upi1mg6b8h7ua9dasd.png)
+
+실제 구현 코드는 이게 전부입니다.
+
+```ts
+export function toStandardSchema<T>(
+  guard: Guard<T>
+): GuardSchema<T> {
+  return {
+    "~standard": {
+      version: 1,
+      vendor: "is-kit",
+      validate: (value) =>
+        guard(value)
+          ? { value }
+          : { issues: [{ message: "Invalid value" }] },
+    },
+  };
+}
+```
+
+[소스 코드 보기 →](https://github.com/necoz-oss/is-kit/blob/v1.17.1/src/core/standard-schema.ts)
+
+### 구조적 타이핑 덕분에 import도 필요 없다
+
+코드를 보면 `StandardSchemaV1`을 import하지 않습니다. 대신 is-kit은 구조적으로 호환되는 자체 타입 `GuardSchema<T>`를 정의했습니다. TypeScript는 구조적 타이핑(structural typing)을 쓰므로 이름이 달라도 모양만 맞으면 호환됩니다.
+
+자체 타입을 두면 is-kit만의 동작도 명시할 수 있습니다.
+
+- 검증은 항상 동기로 동작한다.
+- 입력 타입과 출력 타입이 같다.
+- 검증에 성공하면 원래 값을 그대로 돌려준다.
+- 실패하면 필드 경로 없이 일반적인 issue 하나를 돌려준다.
+
+원래 가드가 던진 예외도 바꾸지 않고 그대로 전달합니다. 새 검증 엔진도, 추가 의존성도 없이 작은 어댑터 하나로 끝낸 셈입니다.
+
+## 실제로 써 보기
+
+재사용할 고양이 가드를 하나 만들어 보겠습니다.
+
+```ts
+import {
+  isString,
+  isNumber,
+  struct,
+  toStandardSchema,
+} from "is-kit";
+
+const isCat = struct({
+  name: isString,
+  age: isNumber,
+});
+
+const catSchema = toStandardSchema(isCat);
+```
+
+원래 가드는 평소 TypeScript 코드에서 그대로 씁니다.
+
+```ts
+if (isCat(input)) {
+  input.name; // string
+  input.age;  // number
+}
+```
+
+같은 가드를 TanStack Form에도 넘길 수 있습니다.
+
+```ts
+import { useForm } from "@tanstack/react-form";
+
+function useCatForm() {
+  return useForm({
+    defaultValues: {
+      name: "",
+      age: 0,
+    },
+    validators: {
+      onSubmit: catSchema,
+    },
+  });
+}
+```
+
+TanStack Form은 is-kit 내부를 알 필요가 없고, Standard Schema만 이해하면 됩니다. 가드 하나를 여러 곳에서 쓰는 것, 작성자가 이번 연동으로 노린 목표가 바로 이것입니다.
+
+[is-kit Standard Schema 문서 →](https://is-kit.dev/api-reference/standard-schema)
+
+## Schema Benchmarks에도 합류
+
+is-kit은 **Schema Benchmarks**에도 이름을 올렸습니다.
+
+[Schema Benchmarks 사이트 보기 →](https://schemabenchmarks.dev/)
+
+Schema Benchmarks는 스키마 검증 라이브러리를 투명하게 비교하는 오픈소스 프로젝트입니다. 런타임 성능뿐 아니라 번들 크기, 타입 추론, 타입 인스턴스화(type instantiations) 횟수 같은 항목까지 비교합니다.
+
+작성자가 특히 높이 평가한 부분은 투명성입니다. 라이브러리마다 맡은 역할이 다릅니다. 값을 변환하는 라이브러리가 있고, 상세한 오류를 모으는 라이브러리가 있고, 기존 값을 검사만 하는 라이브러리도 있습니다. 성능 숫자만큼이나 이런 차이를 이해하는 일이 중요하다는 것입니다. 작성자는 이번 합류를 is-kit에서 개선할 점을 찾는 기회로 보고 있습니다.
+
+[is-kit 벤치마크 연동 PR →](https://github.com/open-circle/schema-benchmarks/pull/493)
+
+## 작은 라이브러리, 더 큰 생태계
+
+![Two people shaking hands](https://images.pexels.com/photos/7414271/pexels-photo-7414271.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by [RDNE Stock project](https://www.pexels.com/@rdne) on [Pexels](https://www.pexels.com/photo/two-people-shaking-hands-7414271/)*
+
+작은 어댑터 하나로 is-kit의 타입 가드가 훨씬 큰 생태계에 들어갔습니다. 그러면서도 "작은 가드를 만들고, 조합한다(Build small guards. Compose them.)"는 원래 철학은 바꾸지 않았습니다.
+
+작성자는 Standard Schema와 Schema Benchmarks 메인테이너·기여자들, 그리고 is-kit을 함께 만드는 기여자들에게 감사를 전하며 글을 마무리했습니다.
+
+[is-kit GitHub 저장소 →](https://github.com/necoz-oss/is-kit)
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*
