@@ -1,0 +1,206 @@
+﻿---
+title: "SynthID는 AI 텍스트에 워터마크를 어떻게 숨길까 (그리고 코드는 왜 건너뛸까)"
+description: "Google DeepMind의 SynthID가 LLM이 단어를 고르는 순간에 통계적 워터마크를 심는 원리를 정리했습니다. Gemma로 직접 넣고 찾아보는 실습 코드와 텍스트·코드 워터마킹의 한계도 함께 다룹니다."
+date: "2026-12-17"
+published_at: "2026-12-19"
+category: "news"
+tags: []
+slug: "how-synthid-hides-watermark-in-ai-text"
+cover: "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Ffpvwf44bnlmlspw0846o.png"
+coverAlt: "How SynthID hides a watermark in AI text (and why it skips code)"
+source_id: "devto-5296922"
+source_url: "https://dev.to/googleai/how-synthid-hides-a-watermark-in-ai-text-and-why-it-skips-code-475d"
+source_title: "How SynthID hides a watermark in AI text (and why it skips code)"
+source_author: "Tilde A. Thurium"
+source_published: "2026-12-17"
+---
+
+<LinkCard url="https://dev.to/googleai/how-synthid-hides-a-watermark-in-ai-text-and-why-it-skips-code-475d" author="Tilde A. Thurium" date="2026-12-17" />
+
+## 개요
+
+몇 년 전만 해도 AI가 만든 이미지는 손가락 개수만 세어 봐도 티가 났습니다. 이제는 모델도 좋아졌고 프롬프트를 쓰는 사람들의 실력도 늘었습니다. 그래도 진짜와 생성물을 가려내는 일은 여전히 중요합니다. Google의 Tilde A. Thurium은 Smitha Kolan과 함께 요즘 AI 탐지가 실제로 어떻게 돌아가는지 설명하는 영상을 만들었습니다.
+
+결론부터 말하면, 가장 믿을 만한 탐지는 누군가 결과물을 들여다보기 전에 이미 시작됩니다. 모델이 콘텐츠를 생성하는 바로 그 순간입니다.
+
+영상은 이미지·오디오·비디오·텍스트를 모두 다루지만, 이 글은 그중 **텍스트**만 깊이 파고듭니다. 네 가지 가운데 독자가 직접 열어 보고 돌려 볼 수 있는 게 텍스트이기 때문입니다.
+
+## SynthID란 무엇인가
+
+[SynthID](https://deepmind.google/models/synthid/)는 Google DeepMind가 만든 비가시 워터마킹 시스템입니다. 두 모델이 숨바꼭질하듯 학습했습니다. 한 모델은 생성 콘텐츠에 숨은 통계 패턴을 심고, 다른 모델은 압축·자르기·필터 등으로 망가진 콘텐츠에서 그 패턴을 찾아냅니다. 워터마크는 생성 시점에 들어가기 때문에 누군가 지워 버릴 수 있는 메타데이터에 의존하지 않습니다.
+
+픽셀이나 음파에는 사람이 알아채지 못할 신호를 숨길 공간이 넉넉합니다. 텍스트에는 그런 여유가 없습니다.
+
+## 단어에 워터마크를 넣기 어려운 이유
+
+픽셀 하나를 0.3% 더 파랗게 바꿔도 아무도 모릅니다. 하지만 '냉장고'라는 단어의 밝기를 살짝 조절할 수는 없습니다.
+
+텍스트는 **이산적이고 엔트로피가 낮습니다(discrete and low-entropy)**. 200단어짜리 문단은 토큰으로 250개 정도에 불과합니다. 신호를 숨길 자리가 매우 적고, 그 하나하나가 독자 눈에 그대로 보입니다.
+
+그래서 SynthID Text는 생성이 끝난 뒤 단어를 고치지 않습니다. 모델이 생성하는 동안 단어를 *고르는 과정* 자체에 개입합니다.
+
+## 작동 원리: 확률을 살짝 기울이기
+
+LLM은 토큰을 하나씩 생성합니다. 매 단계마다 다음 토큰 후보들의 확률 분포가 있습니다. "The sky is..." 다음이라면 대략 이런 식입니다.
+
+| 다음 토큰 | 확률 |
+| --- | --- |
+| blue | 65% |
+| falling | 20% |
+| clear | 10% |
+| ... | ... |
+
+SynthID Text는 모델이 샘플링하기 전에 **유사 난수 함수(pseudo-random function)** 로 유효한 후보들의 점수를 조금씩 올리거나 내립니다. 후보는 모두 그럴듯한 단어라서 의미는 그대로입니다. 한 단계에서의 편향은 작지만, 문장 전체로 쌓이면 측정 가능한 패턴이 됩니다.
+
+이 함수가 '유사' 난수여야 하는 이유는 탐지할 때 똑같은 숫자를 다시 뽑아내야 하기 때문입니다. 시드는 두 가지 입력에서 나옵니다.
+
+1. **앞선 문맥** (예: 직전 몇 개 토큰인 "The room was")
+2. **비밀 키** (워터마킹을 운영하는 쪽이 보관)
+
+```text
+seed  = f(context_window, secret_key)
+g     = g_values(seed, candidate_tokens)   # deterministic "random" scores
+next  = sample(adjusted(probs, g))
+```
+
+탐지기는 같은 문맥과 같은 키로 시드를 다시 만듭니다. 그러면 몇 달 전 생성기가 썼던 g-value를 그대로 얻습니다. 그다음 실제로 등장한 토큰(예: "silent")이 그 점수와 맞아떨어지는지 확인합니다. 토큰 하나로는 아무것도 증명하지 못합니다. 하지만 수백 개 토큰이 계속 숨은 점수와 일치한다면 강한 신호가 됩니다. 사람은 비밀 유사 난수 수열을 따라 글을 쓰지 않으니, 사람이 쓴 글은 우연 수준에 가까운 점수가 나옵니다.
+
+숨은 유니코드 문자도, 메타데이터도 없습니다. 워터마크는 오직 단어 선택의 통계 속에만 존재합니다.
+
+## 직접 해 보기
+
+텍스트 워터마킹 알고리즘은 오픈소스입니다. DeepMind가 [GitHub에 레퍼런스 구현](https://github.com/google-deepmind/synthid-text)을 공개했고, Hugging Face Transformers에도 들어가 있습니다. Gemma로 워터마크가 있는 글과 없는 글을 하나씩 만든 뒤 어느 쪽인지 가려 보겠습니다.
+
+> **실행 준비:** Gemma는 Hugging Face에서 접근 승인이 필요합니다. [모델 페이지](https://huggingface.co/google/gemma-2-2b)에서 라이선스에 동의하고 `HF_TOKEN`을 먼저 설정하세요. 무료 Colab T4 GPU 런타임으로 충분합니다. `pip install -U transformers accelerate`만 실행하면 됩니다.
+
+### 1단계: 생성
+
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer, SynthIDTextWatermarkingConfig
+
+tokenizer = AutoTokenizer.from_pretrained("google/gemma-2-2b", padding_side="left")
+model = AutoModelForCausalLM.from_pretrained("google/gemma-2-2b", device_map="auto")
+
+# Your keys are your secret. Anyone with them can detect (or imitate) your watermark.
+watermarking_config = SynthIDTextWatermarkingConfig(
+    keys=[654, 400, 836, 123, 340, 443, 597, 160, 57],
+    ngram_len=5,  # how many preceding tokens feed the seed
+)
+
+inputs = tokenizer(["The room was"], return_tensors="pt", padding=True).to(model.device)
+prompt_len = inputs.input_ids.shape[1]
+
+def generate(**extra):
+    out = model.generate(**inputs, do_sample=True, max_new_tokens=300, **extra)
+    return tokenizer.decode(out[0, prompt_len:], skip_special_tokens=True)
+
+watermarked = generate(watermarking_config=watermarking_config)
+plain = generate()
+
+print("A:", watermarked, "\n")
+print("B:", plain)
+```
+
+두 글을 읽어 보면 어느 쪽에 워터마크가 있는지 알 수 없습니다. 바로 그게 핵심입니다.
+
+### 2단계: 탐지
+
+이제 탐지기가 하듯 텍스트와 키로 g-value를 다시 계산합니다. 아무도 단어 선택에 개입하지 않았다면 g-value 평균은 약 0.5가 됩니다. 워터마크가 있는 글은 이보다 높게 나와야 합니다.
+
+```python
+processor = watermarking_config.construct_processor(
+    vocab_size=model.config.vocab_size, device=model.device
+)
+
+def watermark_score(text):
+    ids = tokenizer([text], return_tensors="pt", add_special_tokens=False).input_ids.to(model.device)
+    g = processor.compute_g_values(ids).float()  # (1, n_ngrams, depth)
+    # Ignore repeated contexts, which would otherwise be double-counted
+    mask = processor.compute_context_repetition_mask(ids).float().unsqueeze(-1)
+    return ((g * mask).sum() / (mask.sum() * g.shape[-1])).item()
+
+print(f"A: {watermark_score(watermarked):.3f}")
+print(f"B: {watermark_score(plain):.3f}")
+```
+
+필자가 처음 돌렸을 때는 **A: 0.651**, **B: 0.499**가 나왔습니다. 일반 텍스트는 정확히 우연 수준이고, 워터마크 텍스트는 그보다 확실히 높습니다.
+
+이 방식은 [SynthID Text 논문](https://www.nature.com/articles/s41586-024-08025-4)에 나오는 가장 단순한 채점법, 즉 g-value 평균입니다. 실제 서비스에서는 짧거나 수정된 텍스트에서도 더 정확한 베이지안 탐지기를 학습해 씁니다. 학습 방법은 [GitHub 저장소](https://github.com/google-deepmind/synthid-text)에 나와 있습니다. 신호를 눈으로 확인하는 데는 평균만으로 충분하고, 코드 한 줄 한 줄을 따라가기도 쉽습니다.
+
+### 3단계: 깨뜨려 보기
+
+**직접 고쳐 보기.** 워터마크 텍스트를 따옴표 사이에 붙여 넣고 마음껏 고친 뒤 다시 점수를 매겨 봅니다.
+
+```python
+edited = """
+paste the watermarked text here, then start rewriting
+"""
+print(f"Edited: {watermark_score(edited):.3f}")
+```
+
+**코드로 고치기.** 같은 글 안의 다른 단어로 바꾸는 비율을 점점 늘립니다. 점수가 0.5 쪽으로 떨어져야 합니다.
+
+```python
+import random
+
+words = watermarked.split()
+for frac in [0, 0.1, 0.25, 0.5]:
+    w = words.copy()
+    for i in random.sample(range(len(w)), int(frac * len(w))):
+        w[i] = random.choice(words)
+    print(f"{frac:>4.0%} of words swapped: {watermark_score(' '.join(w)):.3f}")
+```
+
+**틀린 키 쓰기.** 키가 없으면 신호도 사라집니다.
+
+```python
+wrong_config = SynthIDTextWatermarkingConfig(keys=[1, 2, 3, 4, 5, 6, 7, 8, 9], ngram_len=5)
+processor = wrong_config.construct_processor(vocab_size=model.config.vocab_size, device=model.device)
+print(f"A with the wrong key: {watermark_score(watermarked):.3f}")
+```
+
+이 코드는 `processor`를 바꿔 버리므로, 다른 텍스트를 채점하기 전에 2단계 셀을 다시 실행해야 합니다.
+
+### 라이브러리와 탐지기, 무엇을 써야 할까
+
+오픈소스 라이브러리와 SynthID 탐지기는 용도가 다르고 쓰는 키도 다릅니다.
+
+- **오픈 모델을 직접 호스팅한다면** 라이브러리로 *내* 키를 써서 *내* 출력에 워터마크를 넣으세요. 키를 가진 사람만 탐지할 수 있습니다.
+- **Google 모델이 만든 콘텐츠를 확인하려면** 탐지기나 Gemini API를 쓰세요. Google 모델은 이미 Google의 키로 워터마크를 넣고 있습니다.
+
+키가 다르기 때문에, 직접 워터마크를 넣은 텍스트는 Google 탐지기에 잡히지 않고 이 라이브러리로는 Gemini 출력을 탐지할 수 없습니다.
+
+## 텍스트 워터마킹의 한계
+
+네 가지 매체 중 사후 편집에 가장 약한 것이 텍스트입니다. 구현의 문제가 아니라 언어의 성질 때문입니다. 단어를 충분히 많이 바꾸면 신호를 품고 있던 토큰 자체가 사라집니다. 반면 이미지는 잘라 내서 픽셀 절반을 잃어도 워터마크 데이터가 넉넉히 남습니다.
+
+**코드는 더 어렵습니다.** 코드는 산문보다 엔트로피가 낮습니다. 프로그램이 제대로, 빠르게 돌아가게 하는 '다음 토큰'의 선택지가 훨씬 적습니다. 그 선택을 기울이면 프로그램이 깨질 위험이 있어서, 코딩 모델은 대체로 워터마크를 아예 넣지 않습니다. 어떤 PR을 에이전트가 썼는지는 동료를 믿는 수밖에 없다는 게 필자의 농담입니다.
+
+## 이미지·오디오·비디오는?
+
+이 부분은 직접 보고 들어야 이해가 되기 때문에 영상에서 더 자세히 다룹니다.
+
+[YouTube 영상 보기 →](https://www.youtube.com/watch?v=JG828EQl9gg)
+
+간단히 미리 보면 다음과 같습니다.
+
+- **이미지:** 사람 눈으로는 알아챌 수 없을 만큼 작게 픽셀 값을 바꿉니다. 자르기, 필터, JPEG 재압축을 거쳐도 살아남도록 설계했습니다.
+- **오디오:** 큰 소리가 작은 소리를 가리는 주파수 대역에 워터마크를 넣습니다. 사람 청각의 심리음향학적 사각지대를 이용하는 셈입니다. 영상에서는 이것이 스펙트로그램에서 어떻게 보이는지 보여 줍니다.
+- **비디오:** 프레임마다 이미지 워터마크를 찍으면 눈에 띄는 깜빡임이 생깁니다. 그래서 DeepMind는 프레임 간에 일관되고 움직임을 따라가는 워터마크를 따로 만들었습니다. 화면과 오디오 트랙에도 각각 별도 워터마크가 들어갑니다.
+
+영상에는 매체별로 사람이 쓰는 판별 단서도 담겨 있습니다. 자주 비판받는 이미지의 누런 색감, 화재 경보 안내 방송을 요가 강사 같은 억양으로 읽는 생성 음성 같은 예시입니다.
+
+## 주의할 점
+
+- **SynthID는 심어진 워터마크만 찾을 수 있습니다.** SynthID를 넣지 않는 모델이 만든 콘텐츠라면 탐지기는 아무것도 찾지 못합니다. 탐지되지 않았다고 해서 사람이 만든 콘텐츠라는 뜻은 아닙니다.
+- **사람의 감에 의존하는 단서는 유통기한이 있습니다.** 엠 대시, 세 개씩 묶는 나열, "X가 아니라 Y다" 같은 표현은 지금은 쓸 만한 힌트지만 곧 낡은 기준이 됩니다. 워터마크 탐지는 직감보다 오탐 가능성이 훨씬 낮습니다.
+
+## 직접 확인하는 방법
+
+- **파일 업로드:** [synthid.com](https://synthid.com)에서 이미지·비디오·오디오의 SynthID 워터마크를 확인할 수 있습니다. 원문 작성 시점 기준으로 무료입니다.
+- **Gemini에게 묻기:** Gemini 모델은 다양한 환경에서 SynthID 탐지를 대체로 지원합니다.
+- **앱에 넣기:** SynthID 이미지 탐지는 Gemini API에서 얼리 프리뷰로 제공됩니다. 자세한 내용은 [Google Cloud 문서](https://docs.cloud.google.com/gemini/platform/models/safety/verify-ai)를 참고하세요.
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*

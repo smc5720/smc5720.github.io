@@ -1519,6 +1519,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
   },
+  "https://dev.to/devteam/what-was-your-win-this-week-4nn1": {
+    "ok": true,
+    "title": "What was your win this week?!",
+    "description": "👋👋👋👋 Looking back on your week -- what was something you're proud of? All wins count -- big or small...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fqot63aoygyj5zmyi9y36.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-19"
+  },
   "https://dev.to/devteam/what-was-your-win-this-week-51oc": {
     "ok": true,
     "title": "What was your win this week?!",
@@ -2263,6 +2271,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-12-05"
   },
+  "https://dev.to/googleai/how-synthid-hides-a-watermark-in-ai-text-and-why-it-skips-code-475d": {
+    "ok": true,
+    "title": "How SynthID hides a watermark in AI text (and why it skips code)",
+    "description": "A couple of years ago you could catch AI images by counting fingers. Models got better, and people...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Ffpvwf44bnlmlspw0846o.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-19"
+  },
   "https://dev.to/googleai/how-to-design-ai-evaluations-you-can-actually-trust-41c3": {
     "ok": true,
     "title": "How to Design AI Evaluations You Can Actually Trust",
@@ -2342,6 +2358,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fi2euxvroeov67ei6299m.png",
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
+  },
+  "https://dev.to/gramli/a-year-in-a-galaxy-far-far-away-3cdj": {
+    "ok": true,
+    "title": "A Year in a Galaxy Far, Far Away...",
+    "description": "A long time ago, in a codebase far, far away...  For fifteen years, a Jedi Knight had protected the...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fidksyze6jc7sck7n2uqu.jpg",
+    "siteName": "DEV Community",
+    "fetchedAt": "2026-12-19"
   },
   "https://dev.to/gramli/api-performance-testing-how-to-design-realistic-tests-59gn": {
     "ok": true,
