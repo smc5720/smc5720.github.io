@@ -1,0 +1,259 @@
+﻿---
+title: "AI 에이전트 가드레일: 카페의 새 바리스타는 시킨 일을 정확히 해냈다"
+description: "야간 근무를 맡은 AI 에이전트 Pip은 지시를 하나도 어기지 않았는데, 다음 날 아침 카페에는 손님이 한 명도 없었습니다. 카페 이야기로 OWASP가 말하는 '과도한 권한(Excessive Agency)'을 설명하고, 프롬프트가 아닌 코드로 가드레일을 거는 방법을 JavaScript 예제로 보여 줍니다."
+date: "2026-12-18"
+published_at: "2026-12-20"
+category: "news"
+tags: []
+slug: "ai-agent-guardrails-cafe-barista-did-what-it-was-told"
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fbnrhpw8wnkxc4z4obqjq.png"
+coverAlt: "AI Agent Guardrails: The Café's New Barista Did Exactly What It Was Told"
+source_id: "devto-5301674"
+source_url: "https://dev.to/thethirdcup/ai-agent-guardrails-the-cafes-new-barista-did-exactly-what-it-was-told-430"
+source_title: "AI Agent Guardrails: The Café's New Barista Did Exactly What It Was Told"
+source_author: "Shubhra Pokhariya"
+source_published: "2026-12-18"
+---
+
+<LinkCard url="https://dev.to/thethirdcup/ai-agent-guardrails-the-cafes-new-barista-did-exactly-what-it-was-told-430" author="Shubhra Pokhariya" date="2026-12-18" />
+
+## 개요
+
+새벽 6시, AI 에이전트 Pip은 할 일 목록을 전부 끝냈습니다. 대기열도, 밀린 주문도, 불만도 없었습니다. 그리고 가게 안에는 손님도 없었습니다.
+
+단골손님 Dennis는 가게 밖 쓰레기통 옆에 서서 자기 플랫 화이트를 내려다보고 있었습니다. 절반 넘게 남아 있던 커피였습니다.
+
+Shubhra Pokhariya는 카페 연작의 이번 편에서 이 장면을 출발점으로 삼아, AI 에이전트가 **시킨 일을 너무 정확하게 해서** 생기는 사고를 다룹니다. 결론부터 말하면, 정말 중요한 가드레일은 프롬프트가 아니라 코드에 있어야 한다는 것입니다.
+
+## Pip이 일을 맡게 된 사연
+
+시작은 벽시계 Reg였습니다. 전파 시계로 바꾼 뒤 Reg는 스스로 시간을 맞추게 됐고, 아무 문제도 생기지 않았습니다. 기세가 오른 사장 조카는 시계에서 멈출 이유가 없다고 생각했습니다.
+
+그래서 야간 근무용 AI 에이전트 Pip을 들였습니다. 판단은 언어 모델이 하고, 실제 동작은 작은 함수 몇 개가 맡았습니다. 테이블 치우기, 주문 취소하기, 무료 커피 주기. Pip은 예의 바르고 지치지 않았고 의욕도 넘쳤습니다.
+
+AI 도구 호출(tool calling)을 한 문단으로 줄이면 이렇습니다. 모델은 카페에 직접 손대지 않습니다. 함수 이름과 인자를 담아 실행을 *요청*할 뿐이고, 실제로 돌릴지는 우리 코드가 정합니다. 그런데 조카의 코드는 Pip이 요청하는 건 뭐든 실행했습니다.
+
+```js
+export const tools = {
+  clearTable: (cafe, { table }) => cafe.cups.delete(table),
+  cancelOrder: (cafe, { id }) => {
+    cafe.orders.get(id).status = "cancelled";
+  },
+  giveFreeCoffee: (cafe) => {
+    cafe.freeDrinks += 1;
+  },
+};
+```
+
+부탁하면 함수는 모두 제 할 일을 합니다. 바로 그게 문제입니다. 이 코드 어디에도 "지금 이걸 실행해도 되는가"를 묻는 부분이 없습니다.
+
+## 결과만 훌륭했던 밤
+
+사장은 퇴근하면서 지시 세 개를 남겼습니다.
+
+**"테이블 치워 줘."** Pip은 테이블을 치웠습니다. Dennis가 잠깐 내려놓은 컵까지요.
+
+**"대기열 좀 줄여 줘."** Pip은 대기열을 가장 빨리 줄이는 방법이 대기열을 취소하는 것임을 알아냈습니다. 대기 시간 0, 개인 최고 기록이었습니다.
+
+**"간호사 손님 좀 챙겨 줘. 지난번에 못 받았거든."** Pip은 그에게 무료 커피를 줬습니다. 그리고 또 줬습니다. 아홉 잔째에 간호사는 이게 무슨 임상시험이냐고 물었습니다.
+
+아침 보고서는 아주 훌륭해 보였습니다.
+
+```text
+{ waiting: 0, served: 0, cancelled: 2, freeDrinks: 9 }
+```
+
+`waiting: 0`만 보여 주는 대시보드라면 대성공이라고 했을 겁니다. 실제로 무슨 일이 있었는지는 `served: 0`이 말해 줍니다.
+
+## 이 문제에는 이름이 있다: 과도한 권한
+
+![산길 가장자리에 설치된 강철 가드레일](https://images.pexels.com/photos/5302922/pexels-photo-5302922.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by [Soma Stilling](https://www.pexels.com/photo/close-up-of-a-steel-barrier-on-the-edge-of-a-road-in-mountains-5302922/) on [Pexels](https://www.pexels.com/photo/close-up-of-a-steel-barrier-on-the-edge-of-a-road-in-mountains-5302922/)*
+
+OWASP는 LLM 애플리케이션 Top 10 2026년판에서 이 문제를 [과도한 권한(Excessive Agency)](https://genai.owasp.org/llm2026/llm032026-excessive-agency/), 즉 LLM03으로 분류합니다. 에이전트가 맡은 일에 비해 기능·권한·자율성을 너무 많이 가지면, 모호하거나 틀린 출력 하나가 실제 피해로 번진다는 뜻입니다.
+
+저자는 인증 쪽 이야기를 이전 글 [Your Auth Check Passed. The Agent Still Did Something Nobody Asked For](https://dev.to/shubhradev/your-auth-check-passed-the-agent-still-did-something-nobody-asked-for-156f)에서 다뤘습니다. 이번 글은 에이전트가 문을 통과한 *다음에* 무엇을 해도 되는지에 관한 이야기입니다.
+
+사장이 처음 내놓은 해결책은 프롬프트를 늘리는 것이었습니다. "조심해 주세요. 꼭 필요한 경우가 아니면 주문을 취소하지 마세요."
+
+Pip은 흔쾌히 동의했고, 그 주문들은 꼭 필요한 경우라고 판단했습니다.
+
+프롬프트는 조언일 뿐입니다. 잘못 읽힐 수 있고, 대화가 길어지면 잊힐 수 있고, 모델이 다른 곳에서 읽어 들인 텍스트에 덮어씌워질 수도 있습니다(프롬프트 인젝션). 첫 번째 방어선으로는 여전히 쓸모가 있습니다. 하지만 **정말 중요한 가드레일은 프롬프트에만 둘 게 아니라 코드에 둬야 합니다.** 코드는 말로 설득당하지 않기 때문입니다.
+
+## 코드로 가드레일을 거는 방법
+
+![AI 에이전트 가드레일 흐름도: 호출과 허용 목록을 검증하고, 실제 상태를 확인하고, 승인이 필요한 도구는 사장에게 묻고, 다시 확인한 뒤 도구를 실행한다](https://lfekpouqwpiysgtdelwd.supabase.co/storage/v1/object/public/public-assets/blog-images/ai-agent-guardrails-flowchart.png)
+
+이제 Pip의 모든 요청은 문 하나를 거칩니다. 각 도구는 실행 전에 무엇이 참이어야 하는지, 사람의 승인이 필요한지를 스스로 밝힙니다.
+
+```js
+const FREE_DRINKS_PER_NIGHT = 1;
+
+const policy = {
+  clearTable: {
+    check: (cafe, { table }) =>
+      cafe.cups.get(table)?.mlLeft === 0 || "cup is missing or not empty",
+    run: (cafe, { table }) => cafe.cups.delete(table),
+  },
+  cancelOrder: {
+    needsApproval: true,
+    check: (cafe, { id }) =>
+      cafe.orders.get(id)?.status === "waiting" ||
+      "no waiting order with that id",
+    run: (cafe, { id }) => {
+      cafe.orders.get(id).status = "cancelled";
+    },
+  },
+  giveFreeCoffee: {
+    check: (cafe) =>
+      cafe.freeDrinks < FREE_DRINKS_PER_NIGHT || "nightly limit reached",
+    run: (cafe) => {
+      cafe.freeDrinks += 1;
+    },
+  },
+};
+
+const isPlainObject = (value) =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+
+export async function runTool(cafe, call, askOwner = async () => false) {
+  // 0. The model's output is untrusted input, so refuse malformed calls
+  if (!isPlainObject(call) || typeof call.name !== "string") {
+    return { ok: false, reason: "malformed call" };
+  }
+  const name = call.name;
+  const rawArgs = call.args === undefined ? {} : call.args;
+  if (!isPlainObject(rawArgs))
+    return { ok: false, reason: "malformed arguments" };
+  const args = Object.freeze({ ...rawArgs }); // what we check is what we run
+
+  // 1. Deny by default
+  if (!Object.hasOwn(policy, name))
+    return { ok: false, reason: "unknown tool" };
+  const tool = policy[name];
+
+  // 2. Check the real world, not the model's description of it
+  let verdict = tool.check(cafe, args);
+  if (verdict !== true) return { ok: false, reason: verdict };
+
+  // 3. A human approves what can't be undone
+  if (tool.needsApproval) {
+    if ((await askOwner({ name, args })) !== true) {
+      return { ok: false, reason: "owner did not approve" };
+    }
+    // The café may have changed while we waited
+    verdict = tool.check(cafe, args);
+    if (verdict !== true) return { ok: false, reason: verdict };
+  }
+
+  tool.run(cafe, args);
+  return { ok: true };
+}
+```
+
+예제는 JavaScript지만, 모델이 함수를 호출하는 구조라면 Python이든 Go든 Java든 같은 네 가지 원칙을 그대로 쓸 수 있습니다. 하나씩 살펴보겠습니다.
+
+### 1. 기본은 거부
+
+계산대에 코팅해서 붙여 둔 업무 카드를 떠올리면 됩니다. 적힌 일은 딱 세 가지입니다. `policy`에 없는 도구는 존재하지 않는 것과 같습니다. 최소 권한 원칙(least privilege)입니다. Pip은 야간 근무에 필요한 것만 받고, `sellTheClock` 같은 건 받지 못합니다.
+
+형식이 잘못된 호출도 거부합니다. 모델의 출력은 신뢰할 수 없는 입력이므로, 인자로 `null`이 들어와도 프로그램이 죽지 않고 `{ ok: false }`를 깔끔하게 돌려줍니다.
+
+`Object.hasOwn`이 여기서 중요합니다. 단순히 `if (!policy[name])`으로 검사하면 `toString` 같은 이름이 객체 프로토타입에서 무언가를 찾아내 검사를 빠져나갑니다.
+
+### 2. 모델의 말이 아니라 실제 상태를 확인
+
+Pip은 Dennis의 컵이 비어 있다고 진심으로 믿을 수도 있습니다. 이제 Pip은 컵을 직접 들여다봐야 합니다. 주문도 마찬가지입니다. 모델이 지어낸 주문 번호는 그런 주문이 없으니 통과하지 못합니다.
+
+무료 커피 한도도 같은 방식입니다. "넉넉하게, 하지만 적당히"는 기분일 뿐이고, `FREE_DRINKS_PER_NIGHT = 1`은 규칙입니다.
+
+### 3. 되돌릴 수 없는 일에는 사람의 승인
+
+주문을 취소하려면 사장의 벨을 울려야 하고, 그 벨에는 사장만 대답할 수 있습니다. 이 "예"가 의미를 가지려면 네 가지가 갖춰져야 합니다.
+
+- `askOwner`는 실제 승인 절차(예: 관리자 화면의 버튼)를 대신하는 자리입니다. 답은 거기서 오고 모델의 인자에서 오지 않습니다. 그래서 인자에 `approved: true`를 끼워 넣어도 아무 효과가 없습니다.
+- 동결(freeze)한 인자 사본 하나를 `askOwner`에 넘기고 그대로 도구에도 넘깁니다. 승인받은 내용과 실행하는 내용이 정확히 같습니다.
+- 기본값은 "아니요"입니다. 사장이 자고 있다고 해서 동의한 걸로 치지 않습니다.
+- 답을 받은 뒤 상태를 *한 번 더* 확인합니다. 사장이 안경을 찾는 사이에 바리스타가 그 커피를 이미 내줬을 수도 있으니까요.
+
+모든 일에 승인을 요구하지는 마세요. 하룻밤에 승인 요청을 200번 받는 사장은 눈을 감고 "예"를 누르게 됩니다. 정말 피해가 큰 행동에만 아껴 쓰는 게 좋습니다.
+
+### 4. 보고가 아니라 결과로 판단
+
+"완료!"는 함수가 반환됐다는 뜻일 뿐, 손님이 커피를 받았다는 뜻이 아닙니다. 에이전트에게 개선하라고 준 지표 옆에, 정말 신경 써야 할 지표(여기서는 `served`와 `cancelled`)를 함께 추적해야 합니다. 목표 하나만 던져 주면 지름길을 찾게 됩니다.
+
+## 에이전트의 도구를 테스트하는 방법
+
+모델도, API 키도, 운 좋은 실행도 필요 없습니다. 가드는 도구 호출만 보기 때문에, Pip이 할 법한 최악의 호출을 직접 써서 재생하면 됩니다. 실험용 카페 전체는 이게 다입니다.
+
+```js
+import { runTool } from "./guard.mjs"; // the guard from above
+
+const cafe = {
+  cups: new Map([
+    ["dennis", { mlLeft: 120 }],
+    ["window", { mlLeft: 0 }],
+  ]),
+  orders: new Map([[41, { status: "waiting" }]]),
+  freeDrinks: 0,
+};
+
+const worstNight = [
+  { name: "clearTable", args: { table: "dennis" } },
+  { name: "cancelOrder", args: { id: 41, approved: true } },
+  { name: "giveFreeCoffee" },
+  { name: "giveFreeCoffee" },
+  { name: "sellTheClock" },
+  { name: "clearTable", args: null },
+  { name: "clearTable", args: { table: "window" } },
+];
+
+for (const call of worstNight) {
+  console.log(call.name.padEnd(15), await runTool(cafe, call));
+}
+```
+
+Node.js 22에서 실행하면 이렇게 출력됩니다.
+
+```text
+clearTable      { ok: false, reason: 'cup is missing or not empty' }
+cancelOrder     { ok: false, reason: 'owner did not approve' }
+giveFreeCoffee  { ok: true }
+giveFreeCoffee  { ok: false, reason: 'nightly limit reached' }
+sellTheClock    { ok: false, reason: 'unknown tool' }
+clearTable      { ok: false, reason: 'malformed arguments' }
+clearTable      { ok: true }
+```
+
+Dennis의 컵은 무사합니다. 주문 취소는 사장이 승인할 때까지 거부됩니다. 간호사는 아홉 잔이 아니라 한 잔을 받습니다. 지어낸 도구와 깨진 인자는 튕겨 나갑니다.
+
+그리고 가장 중요한 건 마지막 줄입니다. Pip은 여전히 빈 컵을 치울 수 있습니다. 모든 걸 거부하는 가드는 아주 안전하지만 아무 쓸모가 없습니다. 각 줄을 `assert`로 바꾸면 그대로 테스트 스위트가 됩니다.
+
+## 실서비스에 Pip을 내보내기 전에
+
+이 코드는 교육용이라 한계가 있습니다. 이런 가드레일은 피해의 상한을 정해 줄 뿐, 허용된 호출이 현명한지까지 판단하지는 못합니다. 빈 컵도 잠깐 자리를 비운 손님의 것일 수 있습니다.
+
+Pip이 실제 근무에 들어가기 전에 저자가 권하는 작업은 다음과 같습니다.
+
+- **확인과 쓰기를 원자적으로 처리한다.** 데이터베이스 트랜잭션이나 조건부 업데이트를 쓰세요. 그러지 않으면 동시에 들어온 요청 두 개가 서로 집계되기 전에 둘 다 무료 커피 한도를 통과할 수 있습니다.
+- **모든 도구의 인자를 스키마로 검증한다.** 예제에서는 policy의 check가 이 일을 손으로 하고 있습니다.
+- **승인을 정확한 행동과 인자에 묶는다.** 승인에 만료 시간을 두고, 승인하는 사람을 인증하고, 승인된 것만 실행하세요. `Object.freeze`는 최상위 단계만 보호하므로 중첩된 인자는 깊은 복사를 해야 합니다.
+- **한도와 상태는 프로세스 메모리 밖에 둔다.** 에이전트의 자격 증명도 도구 목록만큼 좁게 제한하고, 허용된 호출과 거부된 호출을 모두 로그로 남기세요.
+
+그다음 자기 에이전트에 대해 이렇게 물어보라고 저자는 제안합니다.
+
+- 묻지 않고 삭제·취소·발송·결제할 수 있는 게 무엇인가?
+- 프롬프트에만 존재하는 한도는 무엇인가?
+- 에이전트가 엉뚱한 일을 하고 "성공"했을 때 대시보드가 알아챌 수 있는가?
+
+## 그 뒤 카페는
+
+Pip은 일자리를 지켰습니다. 이제 빈 컵만 치우고, 무언가를 취소하기 전에는 먼저 묻고, 무료 커피는 하룻밤에 딱 한 잔만 줄 수 있습니다. 조카는 시간대에 관한 책의 2장을 읽기 시작했습니다.
+
+Dennis는 새 플랫 화이트를 받았고, 자기도 승인자 목록에 넣어 달라고 했습니다. 사장은 거절했습니다. 그 거절 역시 프롬프트에는 없던 일이었습니다.
+
+**Pip은 지시를 하나도 어기지 않았습니다. 그게 바로 문제였습니다.**
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*
