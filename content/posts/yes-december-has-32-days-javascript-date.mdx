@@ -1,0 +1,222 @@
+﻿---
+title: "12월 32일이 존재한다고? JavaScript Date가 날짜를 계산하는 방식"
+description: "JavaScript의 Date 생성자에 12월 32일이나 48시를 넣어도 오류가 나지 않습니다. ECMAScript 명세의 MakeDay·MakeTime 동작 방식과 새 표준 Temporal에서는 어떻게 달라지는지 정리했습니다."
+date: "2026-12-27"
+published_at: "2026-12-29"
+category: "news"
+tags: []
+slug: "yes-december-has-32-days-javascript-date"
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F46bj3ijtm9bsy1cnoq8g.png"
+coverAlt: "Yes, December Has 32 Days. No, JavaScript Isn't Broken"
+source_id: "devto-5385349"
+source_url: "https://dev.to/sylwia-lask/yes-december-has-32-days-no-javascript-isnt-broken-2bn0"
+source_title: "Yes, December Has 32 Days. No, JavaScript Isn't Broken"
+source_author: "Sylwia Laskowska"
+source_published: "2026-12-27"
+---
+
+<LinkCard url="https://dev.to/sylwia-lask/yes-december-has-32-days-no-javascript-isnt-broken-2bn0" author="Sylwia Laskowska" date="2026-12-27" />
+
+## 개요
+
+JavaScript에서는 `new Date(2026, 11, 32)`라고 써도 오류가 나지 않습니다. 결과는 2027년 1월 1일입니다. 12월에 100일을 넣어도 되고, 하루에 48시간을 넣어도 됩니다.
+
+개발자 Sylwia Laskowska는 'JS WTF' 시리즈의 새 글에서 이 동작을 다뤘습니다. 버그처럼 보이지만 ECMAScript 명세에 정해진 그대로 동작하는 것이고, 잘 쓰면 꽤 쓸모가 있다는 내용입니다. 2027년 표준에 들어갈 Temporal API에서는 같은 입력을 어떻게 처리하는지도 함께 비교했습니다.
+
+## 12월을 늘려 봅시다
+
+![2026년 12월 달력](https://images.pexels.com/photos/41550562/pexels-photo-41550562.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by [Steppe Walker](https://www.pexels.com) on [Pexels](https://www.pexels.com/photo/close-up-of-december-2026-calendar-page-41550562/)*
+
+연말 휴가를 더 길게 쓰고 싶거나, 올해 안에 끝낼 일이 아직 남아 있다면 JavaScript에서는 12월을 늘리면 됩니다.
+
+```js
+new Date(2026, 11, 32).toDateString()
+// "Fri Jan 01 2027"
+```
+
+12월이 `11`인 이유는 월은 0부터 세기 때문입니다. 일(day)은 1부터 셉니다. 헷갈리기 딱 좋습니다.
+
+12월에 100일을 줘도 됩니다.
+
+```js
+new Date(2026, 11, 100).toDateString()
+// "Wed Mar 10 2027"
+```
+
+0이나 음수를 넣으면 과거로 돌아가고, 월 자리에 12를 넣으면 다음 해로 넘어갑니다. 시간 자리에 48을 넣으면 이틀 뒤가 됩니다.
+
+```js
+new Date(2026, 11, 0).toDateString()
+// "Mon Nov 30 2026"
+
+new Date(2026, 11, -1).toDateString()
+// "Sun Nov 29 2026"
+
+new Date(2026, 12, 25).toDateString()
+// "Mon Jan 25 2027"
+
+new Date(2026, -1, 25).toDateString()
+// "Thu Dec 25 2025"
+
+new Date(2026, 11, 24, 48).toDateString()
+// "Sat Dec 26 2026"
+```
+
+### 실무에서도 쓸 데가 있다
+
+저자는 이 동작이 버그가 아니라 오히려 유용하다고 말합니다. 대표적인 예가 2월 마지막 날을 구하는 방법입니다. "3월 0일"은 곧 2월의 마지막 날이라서, 윤년을 따로 계산할 필요가 없습니다.
+
+```js
+// 3월 0일 = 2월의 마지막 날
+new Date(2027, 2, 0).getDate() // 28
+new Date(2028, 2, 0).getDate() // 29
+```
+
+## 왜 이렇게 동작할까
+
+먼저 `Date` 객체가 내부에 무엇을 저장하는지 알아야 합니다. 내부 슬롯 `[[DateValue]]`에는 숫자 하나만 들어 있습니다. 1970년 1월 1일 00:00:00 UTC를 기준으로 몇 밀리초가 지났는지를 나타내는 값이고, 유효하지 않은 날짜라면 `NaN`이 들어갑니다.
+
+그래서 `new Date(2026, 11, 32)`는 "32일짜리 12월을 만들어라"가 아니라 "이 값이 타임라인에서 어디에 해당하는지 계산해라"라는 요청에 가깝습니다. 계산을 맡는 것은 `MakeDay`와 `MakeTime`입니다. 둘 다 [ECMAScript 명세](https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-makeday)에 정의된 추상 연산(abstract operation)이라 `Date.prototype`에서는 찾을 수 없습니다.
+
+### MakeDay: 12월 32일이 1월 1일이 되는 과정
+
+`MakeDay`는 먼저 연·월·일이 모두 유한한 숫자인지 확인하고, 하나라도 아니면 `NaN`을 돌려줍니다. 문제가 없으면 소수점을 버리고 연도와 월을 정규화합니다. JavaScript로 대략 옮기면 이렇습니다.
+
+```js
+const y = Math.trunc(year)
+const m = Math.trunc(month)
+const d = Math.trunc(day)
+
+const balancedYear = y + Math.floor(m / 12)
+const balancedMonth = ((m % 12) + 12) % 12
+```
+
+`%`를 두 번 쓰는 이유가 있습니다. 명세는 수학적 모듈로 연산을 쓰는데, JavaScript의 `%`는 나머지 연산이라 `-1 % 12`가 `-1`이 됩니다. 원하는 값은 `11`이라서 한 번 더 보정합니다.
+
+월 값에 따라 결과가 어떻게 바뀌는지 보면 이렇습니다.
+
+| 연도 | 월 | 정규화된 연도 | 정규화된 월 |
+| ---: | --: | ------------: | :---------- |
+| 2026 | 11 | 2026 | 11 (12월) |
+| 2026 | 12 | 2027 | 0 (1월) |
+| 2026 | 13 | 2027 | 1 (2월) |
+| 2026 | -1 | 2025 | 11 (12월) |
+| 2026 | 24 | 2028 | 0 (1월) |
+
+남은 일(`d`)은 그다음에 씁니다. 명세는 방금 구한 연도와 월의 **1일**에 해당하는 시간 값 `t`를 찾으라고 하고, 찾지 못하면 `NaN`을 돌려줍니다. 마지막 단계는 아래 계산 한 줄입니다.
+
+```js
+return Day(t) + d - 1
+```
+
+`Day(t)`는 Unix epoch 이후 며칠이 지났는지를 돌려줍니다. 12월 32일이라면 12월 1일에서 `32 - 1`일만큼 앞으로 가니 1월 1일이 됩니다. 3월 0일이라면 3월 1일에서 `0 - 1`일, 즉 하루 뒤로 가니 2월의 마지막 날이 됩니다.
+
+이 과정 어디에도 **넘겨받은 일자가 그 달에 실제로 있는 날인지 확인하는 단계가 없습니다.**
+
+### MakeTime: 하루 48시간도 가능하다
+
+[`MakeTime`](https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-maketime)은 더 단순합니다. 인자가 모두 유한한 숫자인지 확인한 뒤 전부 밀리초로 바꿔 더합니다.
+
+```js
+function makeTime(hour, minute, second, ms) {
+  return Math.trunc(hour) * 3_600_000
+       + Math.trunc(minute) * 60_000
+       + Math.trunc(second) * 1_000
+       + Math.trunc(ms)
+}
+```
+
+여기서도 하루가 24시간인지 따지지 않습니다. 두 결과는 [`MakeDate`](https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-makedate)에서 합쳐집니다.
+
+```js
+function makeDate(day, time) {
+  return day * 86_400_000 + time
+}
+```
+
+`86_400_000`은 24시간을 밀리초로 바꾼 값입니다. `MakeTime`이 48시간치 밀리초를 넘기면 그대로 이틀 뒤가 됩니다. 생성자에 날짜·시간을 구성 요소별로 넘겼기 때문에, 결과는 로컬 시간으로 취급된 뒤 UTC로 변환됩니다.
+
+## 그래도 한계는 있다
+
+무한정 늘릴 수 있는 건 아닙니다. 마지막 관문은 [`TimeClip`](https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-timeclip)입니다. 밀리초 단위 시간 값 `t`가 허용되는 범위는 다음과 같습니다.
+
+`|t| ≤ 8.64 × 10^15`
+
+1970년 1월 1일을 기준으로 앞뒤 1억 일입니다. 값이 유한하지 않거나 이 범위를 벗어나면 `NaN`을 돌려주고, 범위 안이면 소수점 아래를 버립니다.
+
+```js
+new Date(8.64e15).toISOString()
+// "+275760-09-13T00:00:00.000Z"
+```
+
+여기서 1밀리초만 더해도 유효하지 않은 날짜가 됩니다.
+
+```js
+new Date(8.64e15 + 1).toString()
+// "Invalid Date"
+```
+
+문자열로 날짜를 넘길 때도 이 트릭은 통하지 않습니다.
+
+```js
+new Date("2026-12-32").toString()
+// "Invalid Date"
+```
+
+이 경우는 문자열 파싱이라 전혀 다른 경로를 탑니다. 명세의 [날짜 문자열 형식](https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-date-time-string-format)에서 일(day) 필드는 `01`부터 `31`까지만 허용합니다.
+
+## Temporal에서는 어떻게 될까
+
+`Date`의 동작을 바꾸면 웹의 상당 부분이 깨질 수 있어서 `Date`는 지금 모습 그대로 남습니다. 대신 [Temporal](https://tc39.es/proposal-temporal/)이 Stage 4에 도달해 ECMAScript 2027에 포함될 예정입니다. 저자는 Temporal을 따로 다루는 글을 ES2027 출시 즈음인 5월쯤 쓸 수도 있다고 밝혔고, 이번 글에서는 12월 32일을 넣었을 때의 결과만 보여 줍니다.
+
+`Date`가 타임라인 위의 한 시점을 나타낸다면, `Temporal.PlainDate`는 시간과 시간대가 없는 달력상의 날짜를 나타냅니다. [`Temporal.PlainDate.from()`](https://tc39.es/proposal-temporal/docs/plaindate.html)에 12월 32일을 넘겨도 오류는 나지 않습니다.
+
+```js
+Temporal.PlainDate.from({
+  year: 2026,
+  month: 12,
+  day: 32
+}).toString()
+// "2026-12-31"
+```
+
+Temporal에서는 12월이 `12`입니다. 객체를 넘길 때 `overflow` 옵션의 기본값이 `"constrain"`이라서, 범위를 넘는 값은 다음 달로 넘어가지 않고 12월 31일로 잘립니다.
+
+`overflow: "reject"`를 지정하면 `RangeError`가 납니다.
+
+```js
+Temporal.PlainDate.from(
+  { year: 2026, month: 12, day: 32 },
+  { overflow: "reject" }
+)
+// RangeError
+```
+
+생성자는 더 엄격해서 옵션 없이도 바로 오류를 냅니다.
+
+```js
+new Temporal.PlainDate(2026, 12, 32)
+// RangeError
+```
+
+Temporal에서 날짜를 넘기려면 이렇게 명시적으로 더해야 합니다.
+
+```js
+Temporal.PlainDate.from("2026-12-01")
+  .add({ days: 31 })
+  .toString()
+// "2027-01-01"
+```
+
+저자는 Temporal이 오면 이렇게 쉽게 날짜를 늘리는 재미는 사라지겠다며, 그전까지 `Date`의 특성을 마음껏 즐기라는 말로 글을 마무리했습니다.
+
+## 'JS WTF' 시리즈 이전 글
+
+- [Yes, true + true === 2. And No, JavaScript Isn't Broken](https://dev.to/sylwia-lask/yes-true-true-2-and-no-javascript-isnt-broken-37p7)
+- [Why NaN !== NaN Makes Perfect Sense (I Promise)](https://dev.to/sylwia-lask/why-nan-nan-makes-perfect-sense-i-promise-2lke)
+- [Yes, `{} + [] = 0`. No, JavaScript Isn't Broken](https://dev.to/sylwia-lask/yes-0-no-javascript-isnt-broken-14ob)
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*

@@ -1,0 +1,162 @@
+﻿---
+title: "코드를 읽지 않고 에이전트 기반 영상 편집기를 만들었다 — Clawcut 제작기"
+description: "Nick Taylor가 OpenClaw 챌린지에 맞춰 로컬 우선 에이전트 영상 편집기 Clawcut을 만들어 오픈소스로 공개했습니다. 프로젝트마다 NVIDIA OpenShell 샌드박스로 에이전트를 격리하고, MCP로 외부 에이전트가 타임라인을 직접 편집할 수 있습니다."
+date: "2026-12-23"
+published_at: "2026-12-29"
+category: "news"
+tags: []
+slug: "i-built-an-agentic-video-editor-without-reading-the-code"
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Ff9z4xab6fncoye1z397u.png"
+coverAlt: "I Built an Agentic Video Editor Without Reading the Code"
+source_id: "devto-5351267"
+source_url: "https://dev.to/nickytonline/i-built-an-agentic-video-editor-without-reading-the-code-47l6"
+source_title: "I Built an Agentic Video Editor Without Reading the Code"
+source_author: "Nick Taylor"
+source_published: "2026-12-23"
+---
+
+<LinkCard url="https://dev.to/nickytonline/i-built-an-agentic-video-editor-without-reading-the-code-47l6" author="Nick Taylor" date="2026-12-23" />
+
+## 개요
+
+Nick Taylor가 데스크톱 영상 편집기 **Clawcut**을 만들어 오픈소스로 공개했습니다. 이 편집기를 소개하는 데모 영상도 Clawcut으로 직접 만들었습니다. Dev.to의 [OpenClaw Challenge: Round 2](https://dev.to/challenges/openclaw-2026-12-16) 출품작입니다.
+
+Clawcut은 로컬에서 동작하는 에이전트 중심(agentic-native) 영상 편집기입니다. [OpenClaw](https://openclaw.ai)가 내장되어 있어 사람이 직접 편집해도 되고, 내장 에이전트에게 "이 클립에서 공백 구간 잘라줘" 같은 요청을 해도 됩니다. 터미널에서 stdio MCP로 실행 중인 편집기를 조작하는 것도 가능합니다.
+
+제목에 붙은 "코드를 읽지 않고"라는 표현도 눈길을 끕니다. 작성자는 코드 대부분을 코딩 에이전트에게 맡겼고, 자신은 아키텍처와 가드레일, 테스트, CI/CD에 집중했다고 밝혔습니다.
+
+## 왜 만들었나
+
+작성자는 완성도 있는 영상을 만드는 일이 아직 자신 있는 분야는 아니라고 말합니다. 업무에서 Screen Studio나 ScreenFlow 같은 도구를 쓰고 있지만, 타이틀 카드와 전환 효과, 컷 편집을 하나로 엮는 과정은 늘 번거로웠다고 합니다.
+
+그래서 스크립트를 짜고 에이전트와 대화하며 짧은 영상을 만들기 시작했는데, 곧 더 나은 작업 흐름이 필요하다는 걸 느꼈습니다. 해커톤이 계기가 되어 [Clawcut](https://github.com/nickytonline/clawcut) 개발에 속도가 붙었습니다. 작성자는 해커톤과 상관없이 지금도 이 도구를 실제로 쓰고 있으며, 다른 사람에게도 도움이 될 수 있어 오픈소스로 공개했다고 설명합니다.
+
+## 주요 기능
+
+- 프레임 단위로 정확한 타임라인
+- 멀티 트랙 오디오
+- 타임라인 메모(notes)
+- 최대 4K 내보내기, 로컬 Whisper 기반 자막
+- 내장 에이전트를 통한 편집: 클립 트리밍, 공백 구간(dead air) 제거, 에셋 가져오기 등
+- stdio MCP로 외부 에이전트(Codex, Claude Code 등) 연결
+
+### 데모 영상
+
+[YouTube 영상 보기 →](https://youtu.be/niwyfcQ-nbk)
+
+96초 분량 데모의 주요 장면은 다음과 같습니다.
+
+| 시점 | 내용 |
+| --- | --- |
+| [0:14](https://youtu.be/niwyfcQ-nbk?t=14) | OpenClaw가 다른 프로젝트(`Vault`)에 접근하지 못함 |
+| [0:28](https://youtu.be/niwyfcQ-nbk?t=28) | OpenShell 실시간 차단 로그 (`NET:REFUSE [MED] DENIED nickyt.co`) |
+| [0:40](https://youtu.be/niwyfcQ-nbk?t=40) | 프로젝트 단위 권한을 준 뒤 에셋 가져오기 성공 |
+| [0:44](https://youtu.be/niwyfcQ-nbk?t=44) | 승인하지 않은 호스트는 계속 차단됨 |
+| [0:54](https://youtu.be/niwyfcQ-nbk?t=54) | 프롬프트 하나로 클립 5개와 음악을 MCP로 엮어 24초짜리 러프 컷 완성 |
+| [1:14](https://youtu.be/niwyfcQ-nbk?t=74) | 트림 취소, 강아지 장면 복구 🐶 |
+| [1:18](https://youtu.be/niwyfcQ-nbk?t=78) | 검토하고 되돌릴 수 있는 로컬 편집 (**Local trim**) |
+| [1:30](https://youtu.be/niwyfcQ-nbk?t=90) | 4K 내보내기와 자동 품질 검사 |
+
+## 구조: 프로젝트마다 샌드박스 하나씩
+
+Clawcut은 저장된 프로젝트마다 [NVIDIA OpenShell](https://github.com/ai-openshell/openshell) 샌드박스를 따로 만들고, 그 안에서 격리된 OpenClaw 인스턴스를 돌립니다. 샌드박스 정책은 해당 프로젝트의 네트워크 규칙에 맞춰 생성됩니다. 프로젝트를 바꾸거나 권한을 수정하면 기존 샌드박스를 내리고 새 샌드박스를 띄웁니다.
+
+전체 흐름은 Electron 메인 프로세스가 중개합니다.
+
+- **렌더러**와는 IPC로 통신
+- **Python + FFmpeg/ffprobe 백엔드**는 미리보기와 내보내기가 하나의 결정론적 렌더 파이프라인을 공유
+- **Go로 만든 stdio MCP 어댑터**와는 로컬 전용 소켓으로 연결
+
+에이전트는 재생 헤드 위치, 선택한 클립, 타임라인 메모를 맥락으로 받습니다. 그래도 모든 편집은 검토하고 되돌릴 수 있습니다. 예를 들어 OpenClaw에게 *"이 클립에서 공백 구간 잘라줘(Trim the dead air from this clip)"*라고 요청하면, 제안된 컷을 원본과 비교해 본 뒤 적용할지 버릴지 고를 수 있습니다. 반면 **Local trim** 같은 결정론적 프레임 편집은 모델을 거치지 않고 로컬에서 바로 실행됩니다.
+
+### 모델과 MCP 연결
+
+내장 에이전트는 기본으로 Ollama를 씁니다. 작성자는 데모에서 Mac에 Qwen3 14B를 로컬로 돌렸고, 성능은 하드웨어와 모델에 따라 달라진다고 덧붙였습니다. 해커톤 기간에는 기존 ChatGPT 구독을 쓸 수 있는 기능도 추가했고, 다른 제공자도 지원할 계획입니다.
+
+작성자가 가장 선호하는 방식은 stdio MCP입니다. Codex는 자체 권한을 가진 외부 클라이언트로 연결되고, OpenShell 샌드박스는 내장 에이전트에만 적용됩니다.
+
+![Settings to configure the Clawcut MCP](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/num9lz6woiieeezriqmf.png)
+
+## 보안: 에이전트를 가두는 방법
+
+OpenShell은 내장 에이전트를 일회성 `/sandbox` 작업 공간 안에 가둡니다. 호스트의 프로젝트 폴더는 마운트하지 않고, 외부 네트워크 접근도 기본으로 막습니다. 프로젝트 단위 작업은 호스트 쪽 Electron 브로커가 처리합니다.
+
+그래서 디스크에 다른 프로젝트(`Vault`)가 있어도 OpenClaw는 읽을 수 없습니다. 사용자는 운영체제 기본 파일 선택 창으로 외부 에셋을 직접 가져올 수 있고, 이 파일은 샌드박스에 노출되지 않습니다.
+
+![Project file access restrictions](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/q96duw5tym7712u1w63q.png)
+
+에이전트가 승인하지 않은 호스트에 접속하려 하면, OpenShell 실시간 로그에 어떤 요청이 거부됐는지 그대로 남습니다(데모 [0:28](https://youtu.be/niwyfcQ-nbk?t=28)의 `NET:REFUSE [MED] DENIED nickyt.co`). 프로젝트 설정에서 특정 도메인(필요하면 하위 도메인 포함)에 읽기 전용 HTTPS 접근을 허용하면 그 호스트만 열리고 나머지는 계속 막힙니다. Clawcut은 [자동화된 통합 테스트에서 OpenShell 차단 기록이 실제로 남았는지 확인](https://github.com/nickytonline/clawcut/blob/main/tests/openshell.integration.mjs)하기 때문에, 단순히 타임아웃이 났다는 이유로 테스트가 통과하지는 않습니다.
+
+데모에서 작성자는 처음에 자신의 웹사이트에도 접근하지 못했습니다. `nickyt.co`와 하위 도메인을 명시적으로 허용하자 Clawcut이 미디어 후보 8개와 링크 24개를 찾아냈습니다. 작성자는 그중 자기 프로필 사진을 가져온 뒤, 승인하지 않은 호스트가 여전히 막혀 있는지 격리 검사를 한 번 더 돌렸습니다.
+
+![Project network access](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/g6m6ammpyl9qqfsmwlse.png)
+
+### OpenShell을 써 본 소감
+
+작성자는 설정을 에이전트에게 통째로 맡겼다고 솔직하게 밝혔습니다. 그만큼 에이전트로 구성하기 쉬웠다는 뜻입니다. 특히 차단 로그가 마음에 들었다고 합니다. 호스트 이름과 정책 판단이 함께 찍히기 때문에, 사이트가 다운된 건지 막힌 건지 추측할 필요 없이 바로 원인을 알 수 있다는 설명입니다.
+
+## 해커톤 트랙: Workshop Wonders
+
+작성자는 이 프로젝트를 **Workshop Wonders** 트랙에 출품했습니다. 프롬프트 하나로 클립 5개와 배경음악을 엮어 24초짜리 러프 컷을 만들었습니다. 클립 5개를 타임라인에 끌어다 놓고, 순서를 정하고, 음악에 맞추는 수작업을 건너뛴 셈입니다. 이어서 같은 타임라인에서 에이전트에게 변경을 되돌리게 하거나 클립을 하나씩 다듬게 했고, 최종 20초 영상을 4K/60fps로 내보냈습니다.
+
+**North Pole Security: NVIDIA OpenShell Award** 부문에도 앞서 설명한 샌드박스 격리 구조로 지원했습니다.
+
+## 직접 써 보려면
+
+12월 23일 제출 시점 기준으로 Clawcut은 macOS에서만 테스트했습니다. Electron과 Go 모두 다른 플랫폼을 지원하지만, 멀티 플랫폼 빌드와 CI/CD는 아직 구성하지 않았다고 합니다. 편집기를 실행하려면 [mise](https://mise.jdx.dev/)와 FFmpeg가 필요하고, 내장 OpenClaw 에이전트와 OpenShell 샌드박스까지 쓰려면 Docker와 [Ollama](https://ollama.com/)도 있어야 합니다.
+
+[GitHub 저장소 보기 →](https://github.com/nickytonline/clawcut)
+
+### 제출 시점 커밋으로 설치
+
+해커톤 이후에도 개발이 계속되고 있으므로, 제출 당시 버전을 보려면 해당 커밋을 체크아웃합니다.
+
+```sh
+brew install mise ffmpeg
+git clone https://github.com/nickytonline/clawcut.git
+cd clawcut
+git checkout 837ab8d543a02f1c68ab2aa7c2e3b5ef91007911
+./setup --dev
+```
+
+mise가 체크아웃한 디렉터리를 신뢰할지 물으면 `mise.toml`을 확인한 뒤 `mise trust`를 실행하고 `./setup --dev`를 다시 돌리면 됩니다. 셋업 스크립트는 버전이 고정된 Node, Python, Go 툴체인을 설치하고, Python 워커를 준비하고, `npm ci`를 실행한 다음 Electron을 띄웁니다. 수동 편집, 내보내기, 로컬 MCP만 써 볼 생각이라면 OpenShell 단계는 건너뛰어도 됩니다. 이 경우 Docker나 모델은 필요 없습니다.
+
+### 내장 OpenClaw 에이전트와 OpenShell 켜기
+
+Docker와 Ollama를 실행한 상태에서 아래 명령을 입력합니다.
+
+```sh
+mise exec -- npm run setup:openclaw
+ollama pull qwen2.5:7b
+mise exec -- npm run dev
+```
+
+Apple Silicon에서는 셋업 과정에서 NVIDIA OpenShell 설치, Homebrew 서비스로 게이트웨이 실행, 샌드박스 이미지 두 개 빌드까지 처리합니다. 저장된 프로젝트를 열고 **Agent**에서 로컬 모델을 고른 뒤(작성자는 데모에서 Qwen3 14B 사용) *"What's on my timeline?"*이라고 물어보면 됩니다. 모델과 샌드박스 옵션 전체는 저장소의 [OpenShell 설정 가이드](https://github.com/nickytonline/clawcut/blob/837ab8d543a02f1c68ab2aa7c2e3b5ef91007911/docs/openclaw.md#openshell-setup)에 정리되어 있습니다.
+
+### 외부 에이전트를 MCP로 연결하기 (선택)
+
+저장된 프로젝트를 열고 **MCP → Connect an agent**에서 Codex나 Claude Code 같은 클라이언트를 고릅니다. 생성된 명령이나 설정을 클라이언트에 붙여 넣고, Clawcut을 켜 둔 채 새 세션에서 *"Describe my Clawcut timeline without changing it."*이라고 입력하면 됩니다.
+
+## "코드를 읽지 않았다"는 말의 의미
+
+작성자는 제목이 다소 낚시성이라는 점을 인정하면서도, 이것이 바이브 코딩(vibe coding)은 아니라고 선을 그었습니다. 앞으로는 모든 코드를 사람이 한 줄씩 읽지 않는 상황이 늘어날 것이고, 일부는 이미 그렇다는 것이 작성자의 시각입니다. 그렇다고 소프트웨어 엔지니어링이 사라지는 것은 아니며, 일의 층위가 아키텍처, 가드레일, 테스트, CI/CD로 한 단계 올라갈 뿐이라고 설명합니다. 결국 좋은 엔지니어링 관행과 탄탄한 CI/CD 파이프라인이라는, 원래부터 알던 이야기라는 것입니다.
+
+Clawcut은 Electron 앱이고 Vite+, React, TypeScript, XState, TanStack Query, TanStack Hotkeys로 만들었습니다. 작성자는 코드를 거의 보지 않았지만, 아키텍처 결정은 초반에 확실하게 내려 두었습니다.
+
+실수도 있었습니다. 에이전트들이 그 결정을 계속 지키고 있다고 믿은 것입니다. XState는 처음부터 PRD에 들어 있었는데, 정작 코드베이스에는 `useState`로 만든 암묵적인 상태 머신이 여기저기 생겨나 있었습니다.
+
+이런 문제를 만날 때마다 작성자는 코드를 직접 붙잡고 고치는 대신 피드백 루프를 조였습니다.
+
+- 어긋난 부분을 리팩터링으로 걷어냄
+- `AGENTS.md` 규칙을 더 엄격하게 수정
+- 규칙을 자동으로 강제하도록 CI/CD 파이프라인 강화
+
+현재는 CI에서 React Doctor가 돌아가고, Vitest 테스트가 에이전트 리뷰용 상태 머신을 TLA-TS 모델과 대조해 검사합니다. 모델 체커는 로컬에서도 실행할 수 있습니다.
+
+## AI 사용 내역
+
+작성자는 글 초안을 직접 쓰고 Gemini Neon(medium)과 Codex(Luna, high)로 다듬었다고 밝혔습니다. Clawcut 개발에는 코딩 에이전트를 폭넓게 썼고, 주로 Codex CLI와 GPT-6.3 Astra(high)를 사용했습니다. 데모에서 Clawcut 내장 에이전트는 Ollama 위의 Qwen3 14B로, 외부 MCP 클라이언트는 Codex CLI(GPT-6.3 Astra high)로 돌렸습니다. Clawcut 내장 에이전트는 유료 모델 구독 없이 전부 로컬에서 실행할 수 있습니다.
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*

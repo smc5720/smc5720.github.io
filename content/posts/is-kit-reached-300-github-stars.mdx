@@ -1,0 +1,175 @@
+﻿---
+title: "is-kit, GitHub 스타 300개 돌파… 한 달 만에 100개 늘었다"
+description: "TypeScript 타입 가드 라이브러리 is-kit이 GitHub 스타 300개를 넘겼습니다. Standard Schema·Schema Benchmarks·Best of JS에 등록됐고, v1.18.1에서는 주석 하나로 번들 크기를 최대 95.7% 줄였습니다."
+date: "2026-12-23"
+published_at: "2026-12-29"
+category: "news"
+tags: []
+slug: "is-kit-reached-300-github-stars"
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Faejdwk5v80648tlxttu0.gif"
+coverAlt: "is-kit Reached 300 Stars ⭐🎉 100+ Stars in Just One Month?!"
+source_id: "devto-5337664"
+source_url: "https://dev.to/necoz/is-kit-reached-300-stars-100-stars-in-just-one-month-31oe"
+source_title: "is-kit Reached 300 Stars ⭐🎉 100+ Stars in Just One Month?!"
+source_author: "nyaomaru"
+source_published: "2026-12-23"
+---
+
+<LinkCard url="https://dev.to/necoz/is-kit-reached-300-stars-100-stars-in-just-one-month-31oe" author="nyaomaru" date="2026-12-23" />
+
+## 개요
+
+TypeScript 타입 가드 라이브러리 `is-kit`의 GitHub 스타가 300개를 넘었습니다. 200개를 달성한 지 한 달 남짓 만에 100개 넘게 늘었습니다. 메인테이너 nyaomaru는 200개 기념 글 마지막에 "다음 목표는 300개"라고 적었는데, 생각보다 훨씬 빨리 다음 글을 쓰게 됐다고 밝혔습니다.
+
+그동안 스타 수만 늘어난 건 아닙니다. `is-kit`은 Standard Schema, Schema Benchmarks, Best of JS에 차례로 이름을 올렸습니다. v1.18.0에서는 타입 안전성 문제를 손봤고, v1.18.1에서는 주석 하나를 추가해 번들 크기를 크게 줄였습니다. 2027년 3월을 목표로 v2 마일스톤도 만들었습니다.
+
+[is-kit GitHub 저장소 보기 →](https://github.com/necoz-oss/is-kit)
+
+## TypeScript 생태계 안으로
+
+이번 한 달 동안 가장 크게 달라진 점은 다른 개발자가 `is-kit`을 찾아보고, 비교하고, 다른 도구와 함께 쓰기가 쉬워졌다는 것입니다.
+
+### Standard Schema 공식 등록
+
+`is-kit`은 [Standard Schema 공식 사이트](https://standardschema.dev/)에 등록됐습니다. `Zod`, `Valibot`, `ArkType` 같은 검증 라이브러리와 같은 목록에 오른 셈입니다. 구현 방식과 `TanStack Form` 연동 예시는 작성자가 별도 글로 정리해 뒀습니다.
+
+[is-kit의 Standard Schema 합류기 보기 →](https://dev.to/necoz/is-kit-joins-standard-schema-5o4)
+
+### Schema Benchmarks 합류
+
+[Schema Benchmarks](https://github.com/open-circle/schema-benchmarks)에도 들어갔습니다. 이제 다른 검증 라이브러리와 성능, 번들 크기를 나란히 비교해 볼 수 있습니다. 작성자는 이 연동 작업을 하다가 라이브러리를 훨씬 가볍게 만들 방법을 찾았다고 말합니다. 아래 v1.18.1 이야기가 바로 그 결과입니다.
+
+[Schema Benchmarks 둘러보기 →](https://schemabenchmarks.dev/)
+
+### Best of JS 등재
+
+JavaScript·TypeScript 오픈소스 프로젝트를 소개하는 [Best of JS](https://bestofjs.org/projects/is-kit)에도 `is-kit`이 올라갔습니다. 런타임 의존성이 하나도 없는 작은 라이브러리이고, 시작은 단순한 질문 하나였습니다.
+
+> TypeScript 타입 가드를 더 쉽게 조합하고 재사용할 수는 없을까?
+
+작성자는 지금도 목표가 같다고 말합니다. 달라진 점은 이 아이디어를 알아봐 주는 개발자가 늘었다는 것입니다.
+
+## v1.18.0: false-branch unsoundness 문제를 손보다
+
+v1.18.0에서는 **false-branch unsoundness**라는 문제를 다뤘습니다. 이름은 어렵지만 예시를 보면 금방 이해됩니다. 양수인지 검사하는 타입 가드를 하나 만들어 보겠습니다.
+
+```ts
+const isPositive = (
+  value: number | string
+): value is number =>
+  typeof value === 'number' && value > 0;
+
+function describe(value: number | string) {
+  if (isPositive(value)) {
+    // number
+  } else {
+    // TypeScript thinks this is a string.
+    // But what if value is -1? 🙀
+  }
+}
+```
+
+검사가 `false`를 반환했다고 해서 값이 숫자가 아닌 건 아닙니다. `-1`도 숫자입니다. 그런데 TypeScript의 타입 술어(type predicate)는 `else` 분기의 타입까지 좁힙니다. 술어가 실제 런타임 동작보다 더 강하게 약속하면, TypeScript는 실제로 들어올 수 있는 값을 타입에서 빼 버립니다. 이것이 false-branch unsoundness입니다.
+
+### Check와 constraint() 도입
+
+v1.18.0은 이 경계를 분명히 하려고 `Check`와 `constraint()`를 추가했습니다.
+
+```ts
+import {
+  and,
+  constraint,
+  isNumberPrimitive,
+  safeParse
+} from 'is-kit';
+
+const positive = and(
+  isNumberPrimitive,
+  constraint((n: number) => n > 0)
+);
+
+safeParse(positive, 42);
+// { valid: true, value: 42 }
+
+safeParse(positive, -1);
+// { valid: false }
+```
+
+`Check`는 런타임 조건을 검증하지만, 어느 분기에서도 원래 변수의 타입을 좁히지 않습니다. 검증에 성공했다는 결과는 `safeParse()`로 받습니다. 이제 역할이 이렇게 나뉩니다.
+
+- **Guard**: 타입을 판별한다.
+- **Refinement**: 이미 있는 타입을 더 좁힌다.
+- **Check**: 런타임 조건을 검증하되, 실패했을 때 입력 타입에 대해 아무것도 약속하지 않는다.
+
+그렇다고 타입 가드를 버리는 건 아닙니다. 작성자는 `is-kit`이 여전히 가드 중심 라이브러리라고 강조합니다. `Check`는 값 제약 조건이 타입 술어의 계약과 맞지 않을 때 꺼내 쓰는 보조 도구입니다. 오래된 API를 다시 살펴보는 작업은 아직 남아 있습니다.
+
+[v1.18.0 릴리스 노트 보기 →](https://github.com/necoz-oss/is-kit/releases/tag/v1.18.0)
+
+## v1.18.1: 주석 하나로 번들 95.7% 감소
+
+작성자가 지난 한 달 중 가장 좋아하는 기술 이야기로 꼽은 부분입니다.
+
+Schema Benchmarks 연동 중에 문제가 하나 드러났습니다. 가드 하나만 import해도 번들러가 쓰지 않는 다른 가드의 초기화 코드까지 남겨 두고 있었습니다. 가벼움을 내세우는 라이브러리로서는 반갑지 않은 일이었습니다.
+
+해결의 실마리는 Valibot 메인테이너 [@EskiMojo14](https://github.com/EskiMojo14)가 줬습니다. 바로 `/* @__PURE__ */` 주석입니다. 이 주석을 붙이면 호환되는 번들러는 반환값이 쓰이지 않는 함수 호출을 지워도 안전하다고 판단합니다.
+
+```ts
+const guard = /* @__PURE__ */ createGuard();
+```
+
+물론 호출을 지워도 문제가 없는 곳에만 붙여야 합니다. `is-kit`은 가드 초기화 코드에 필요한 곳만 골라 이 주석을 달았고, 트리 셰이킹 결과가 크게 좋아졌습니다.
+
+### 전후 비교
+
+`isString` 하나만 import한 상태로 `esbuild` 벤치마크를 돌린 결과입니다.
+
+| 번들 크기 | v1.18.0 | v1.18.1 | 감소율 |
+|---|---:|---:|---:|
+| 압축 전 | 5,760 B | 352 B | 93.9% |
+| Minify | 2,381 B | 103 B | **95.7%** |
+| Minify + gzip | 1,034 B | 108 B | 89.6% |
+
+minify 기준으로 2,381바이트가 103바이트로 줄었습니다. 다만 어떤 API를 import하는지, 어떤 번들러를 쓰는지, 벤치마크를 어떻게 설정했는지에 따라 결과는 달라집니다. 실제 애플리케이션에서 줄어드는 크기도 경우마다 다릅니다.
+
+작성자가 특히 흥미롭게 본 점은 기능을 빼거나 런타임 구조를 새로 짜지 않았다는 것입니다. 바꾼 건 쓰지 않는 코드를 번들러가 지울 수 있게 해 준 것뿐이었습니다.
+
+작성자는 @EskiMojo14에게 따로 감사를 전했습니다. 다른 프로젝트의 개발자가 문제를 찾아내고 지식을 나눠 서로를 발전시키는 것, 작성자는 이것을 오픈소스에서 가장 좋아하는 부분으로 꼽았습니다.
+
+- [v1.18.1 릴리스 노트 보기 →](https://github.com/necoz-oss/is-kit/releases/tag/v1.18.1)
+- [트리 셰이킹 개선 PR #584 보기 →](https://github.com/necoz-oss/is-kit/pull/584)
+
+## 다음 목표: is-kit v2
+
+![밤하늘의 별을 향해 손을 뻗은 실루엣](https://images.pexels.com/photos/39032344/pexels-photo-39032344.jpeg?auto=compress&cs=tinysrgb&h=650&w=940)
+*Photo by [iilushk0](https://www.pexels.com/@iilushk0) on [Pexels](https://www.pexels.com/photo/silhouette-of-hand-reaching-towards-sky-39032344/)*
+
+`is-kit` 팀은 v2 마일스톤을 공식으로 만들었습니다. 목표 시점은 **2027년 3월**입니다.
+
+전부 다시 짜거나 전혀 다른 라이브러리로 바꾸려는 계획은 아닙니다. 라이브러리를 오래 운영하다 보면 API와 호환성 레이어, 설계 결정이 쌓입니다. 그중 일부는 여전히 쓸모 있지만, 일부는 기능이 겹치거나 헷갈리거나 프로젝트 방향과 맞지 않게 됩니다. v2에서는 이런 결정을 하나씩 다시 살펴볼 계획입니다. 우선순위는 다음과 같습니다.
+
+- 불필요하거나 deprecated된 API 정리·제거
+- 중복 기능 축소
+- 공개 API의 일관성과 명확성 개선
+- 타입 좁히기를 건전하게(sound) 만드는 작업 계속
+- 런타임 동작을 예측 가능하게 유지하고 테스트 보강
+- 가볍고 조합 가능한 라이브러리라는 기본 철학 유지
+
+v2에는 breaking change가 들어갈 수 있습니다. 그래서 한 번에 바꾸지 않고 마일스톤을 만들어 준비한다는 설명입니다. 마이그레이션 과정을 이해하기 쉽게 만들고, 기여자들이 설계에 참여할 기회도 열어 둘 계획입니다. 작성자가 정한 방향은 한 줄입니다. "v2는 더 커지는 게 아니라 더 단순해져야 한다(simpler, not just bigger)."
+
+[v2 마일스톤 보기 →](https://github.com/necoz-oss/is-kit/milestone/1)
+
+## 커뮤니티가 만든 300개
+
+작성자는 스타 200개 때 "`is-kit`은 이제 나만의 프로젝트가 아니다"라고 썼는데, 지금은 그 생각이 더 강해졌다고 말합니다. 코드를 보내는 사람, 문서를 고치는 사람, 까다로운 TypeScript 엣지 케이스를 찾아내는 사람, 회귀 테스트를 더하는 사람, 이상한 동작을 제보하는 사람이 모두 프로젝트를 함께 움직이고 있습니다. 이번 번들 크기 개선처럼 다른 프로젝트 개발자의 작은 아이디어 하나가 큰 차이를 만들기도 했습니다.
+
+이 생각은 작성자가 운영하는 오픈소스 조직 [Necoz](https://github.com/necoz-oss)의 모토와도 이어집니다. **Small. Simple. Useful.**
+
+작성자는 스타 50개, 100개, 200개를 지날 때마다 느낀 점을 돌아보며, 300개를 맞은 지금은 `is-kit`이 더 넓은 오픈소스 생태계의 일부가 되는 모습이 가장 기쁘다고 밝혔습니다. 다음 목표는 400개를 건너뛰고 **GitHub 스타 500개**로 잡았습니다.
+
+- [is-kit GitHub 저장소 →](https://github.com/necoz-oss/is-kit)
+- [is-kit 문서 →](https://is-kit.dev/)
+- [Necoz 커뮤니티 →](https://github.com/necoz-oss)
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*
