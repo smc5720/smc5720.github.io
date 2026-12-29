@@ -12,6 +12,8 @@ $ErrorActionPreference = "Stop"
 
 [Console]::InputEncoding  = [System.Text.Encoding]::UTF8
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+# Encoding for strings piped into native commands (claude -p reads the prompt from stdin)
+$OutputEncoding = [System.Text.Encoding]::UTF8
 
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 $LogDir      = Join-Path $ProjectRoot "logs"
@@ -26,6 +28,22 @@ function Log {
     $line = "[$ts][$Level] $Message"
     [System.IO.File]::AppendAllText($LogFile, $line + [System.Environment]::NewLine, [System.Text.Encoding]::UTF8)
     Write-Host $line
+}
+
+. (Join-Path $PSScriptRoot "lib/invoke-claude.ps1")
+
+# Run one claude -p job and log it. Returns $true only on a clean exit, so a
+# failed call (e.g. expired sign-in) isn't counted as a modification.
+function Invoke-ClaudeJob {
+    param([string]$Prompt, [string]$Name)
+    $r = Invoke-ClaudeCli -Prompt $Prompt
+    if ($r.Stderr) { Log "  -> $Name stderr: $($r.Stderr)" "WARN" }
+    if ($r.ExitCode -ne 0) {
+        Log "  -> failed: $Name (claude exit $($r.ExitCode)): $($r.Stdout)" "ERROR"
+        return $false
+    }
+    Log "  -> ${Name}: $($r.Stdout)"
+    return $true
 }
 
 # Native git failures don't throw in PowerShell, so check exit codes explicitly.
@@ -88,9 +106,7 @@ STEPS:
 4. If corrections are needed, use the Edit tool to save changes to "$filePath"
 5. Output only: "done" or "skipped"
 "@
-        $out = claude -p $prompt --dangerously-skip-permissions 2>&1 | Out-String
-        Log "  -> $($post.Name): $($out.Trim())"
-        $modified++
+        if (Invoke-ClaudeJob -Prompt $prompt -Name $post.Name) { $modified++ }
     } catch {
         Log "  -> failed: $($post.Name): $_" "ERROR"
     }
@@ -141,9 +157,7 @@ STEPS:
 3. Use the Edit tool to insert/replace the tags line
 4. Output only: "done"
 "@
-            $out = claude -p $prompt --dangerously-skip-permissions 2>&1 | Out-String
-            Log "  -> $($post.Name): $($out.Trim())"
-            $modified++
+            if (Invoke-ClaudeJob -Prompt $prompt -Name $post.Name) { $modified++ }
         } catch {
             Log "  -> failed: $($post.Name): $_" "ERROR"
         }

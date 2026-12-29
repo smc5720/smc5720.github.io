@@ -32,6 +32,8 @@ function Log {
     Write-Host $line
 }
 
+. (Join-Path $PSScriptRoot "lib/invoke-claude.ps1")
+
 # Generate MDX via claude -p.
 # Primary path: claude outputs raw MDX to stdout → PowerShell writes the file.
 # Fallback: if claude used the Write tool directly and succeeded, detect the new file.
@@ -76,10 +78,13 @@ $articleData
 === END ===
 "@
 
-    # Pipe via stdin: long articles passed as an argument exceed Windows' ~32K
-    # command-line limit ("파일 이름이나 확장명이 너무 깁니다").
-    $raw = $prompt | claude -p --dangerously-skip-permissions 2>&1 | Out-String
-    $raw = $raw.Trim()
+    $r = Invoke-ClaudeCli -Prompt $prompt
+    if ($r.Stderr) { Log "  -> claude stderr: $($r.Stderr)" "WARN" }
+    if ($r.ExitCode -ne 0) {
+        Log "  -> claude exit $($r.ExitCode): $($r.Stdout)" "ERROR"
+        return $false
+    }
+    $raw = $r.Stdout
 
     # Fallback: detect files claude wrote via Write tool (e.g. when --dangerously-skip-permissions auto-approved)
     $after  = Get-ChildItem $postDir -Filter "*.mdx" | Select-Object -ExpandProperty Name
@@ -92,6 +97,17 @@ $articleData
     # Strip code fences if claude wrapped the output
     if ($raw -match '(?s)^```[a-z]*\r?\n(---[\s\S]+)\r?\n```\s*$') {
         $raw = $Matches[1].Trim()
+    }
+
+    # Drop any text before the frontmatter (a CLI notice or a stray preamble)
+    # instead of discarding the whole post.
+    if (-not $raw.StartsWith('---')) {
+        $fm = [regex]::Match($raw, '(?m)^---\s*$')
+        if ($fm.Success) {
+            $pre = $raw.Substring(0, $fm.Index).Trim()
+            Log "  -> dropped text before frontmatter: $pre" "WARN"
+            $raw = $raw.Substring($fm.Index)
+        }
     }
 
     # Validate: must look like MDX frontmatter
@@ -133,7 +149,8 @@ function Push-Main {
 Set-Location $ProjectRoot
 Log "=== daily news automation start ==="
 
-$created = 0
+$created   = 0
+$attempted = 0
 
 # ── Dev.to ────────────────────────────────────────────────────
 Log "Dev.to: fetching list..."
@@ -153,6 +170,7 @@ try {
                 $content = (node scripts/fetch-news.mjs --id $id 2>&1) | Out-String
                 $tmp = Join-Path $TmpDir "devto-$id.txt"
                 [System.IO.File]::WriteAllText($tmp, $content, [System.Text.Encoding]::UTF8)
+                $attempted++
                 $ok = Invoke-ClaudeGenerate -TempFile $tmp
                 Remove-Item $tmp -ErrorAction SilentlyContinue
                 if ($ok) { $created++ }
@@ -185,6 +203,7 @@ try {
                 $content = (node scripts/fetch-kr-news.mjs --fetch $i 2>&1) | Out-String
                 $tmp = Join-Path $TmpDir "kr-news-$i.txt"
                 [System.IO.File]::WriteAllText($tmp, $content, [System.Text.Encoding]::UTF8)
+                $attempted++
                 $ok = Invoke-ClaudeGenerate -TempFile $tmp
                 Remove-Item $tmp -ErrorAction SilentlyContinue
                 if ($ok) { $created++ }
@@ -196,6 +215,12 @@ try {
     }
 } catch {
     Log "KR news list fetch failed: $_" "ERROR"
+}
+
+# Every article failing is a pipeline problem, not bad luck — make it stand out.
+# (2026-12-22..29 went unnoticed because each day only logged WARN + "0 articles".)
+if ($attempted -gt 0 -and $created -eq 0) {
+    Log "all $attempted articles failed to generate — check claude auth/output above" "ERROR"
 }
 
 # ── MDX validation ────────────────────────────────────────────
