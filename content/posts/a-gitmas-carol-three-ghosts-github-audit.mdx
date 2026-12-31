@@ -1,0 +1,162 @@
+﻿---
+title: "깃허브 저장소를 감사하는 세 유령, 'A Gitmas Carol' 제작기 (A Gitmas Carol: A Holiday Gift for Devs, with Three Ghosts)"
+description: "공개 깃허브 계정을 넣으면 세 유령이 멈춘 저장소, 활발한 저장소, TODO가 남은 파일을 보여주는 연말 장난감 앱입니다. 코드는 GitHub Copilot Fusion이 썼고, 눈 내리는 효과 하나에 세션이 2시간 넘게 열려 있었습니다."
+date: "2026-12-24"
+published_at: "2026-12-31"
+slug: "a-gitmas-carol-three-ghosts-github-audit"
+category: "news"
+tags: []
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fd9i5czzht8eje3z968s4.webp"
+coverAlt: "A Gitmas Carol: A Holiday Gift for Devs, with Three Ghosts"
+source_id: "devto-5353164"
+source_url: "https://dev.to/necoz/a-gitmas-carol-a-holiday-gift-for-devs-with-three-ghosts-4am2"
+source_title: "A Gitmas Carol: A Holiday Gift for Devs, with Three Ghosts"
+source_author: "Earl Grey"
+source_published: "2026-12-24"
+---
+
+<LinkCard url="https://dev.to/necoz/a-gitmas-carol-a-holiday-gift-for-devs-with-three-ghosts-4am2" author="Earl Grey" date="2026-12-24" />
+
+## 개요
+
+찰스 디킨스의 『크리스마스 캐럴』에 나오는 세 유령이 내 깃허브 저장소를 감사하러 온다면 어떨까요. 작성자 Earl Grey가 만든 [A Gitmas Carol](https://www.gitmas.lol/)이 바로 그런 앱입니다. 공개 깃허브 사용자명을 입력하면 유령들이 조용해진 프로젝트와 지금 활발한 프로젝트, 그리고 내가 `TODO`를 남겨 둔 파일을 차례로 보여줍니다.
+
+GitHub의 Copilot Fusion 챌린지 출품작입니다. 코드는 전부 Copilot Fusion이 썼고, 기획은 ChatGPT와 함께 했습니다. 정작 사용자의 리포트를 읽는 AI는 없습니다. 작성자는 처음에 하룻저녁이면 끝날 일로 봤습니다. 실제로는 빌드 블록 11개, 프롬프트 21개, 테스트 118개를 거쳤고 2달러짜리 도메인까지 샀습니다.
+
+## 본문
+
+### 할 일 목록에서 시작된 프로젝트
+
+12월 15일, 작성자는 GitHub의 Copilot Fusion 경품 이벤트 공지를 보고 자신의 해커톤 프로젝트 채팅에 "yes im crazy add this to my todo list."라고 적었습니다. 계획은 단순했습니다. 작은 Node 스크립트가 공개 저장소를 읽어 스크린샷 찍기 좋은 페이지를 만들고, 눈 내리는 효과는 STUB로 남겨 뒀다가 나중에 붙이기로 했습니다.
+
+[Copilot Fusion 챌린지](https://github.com/katiejliu/github-copilot-day-sweepstakes/blob/main/CopilotDayDecember.md)는 Copilot Day 경품 이벤트로, 조건은 하나였습니다. [GitHub Copilot 앱](https://github.blog/news-insights/product-news/github-copilot-app-the-agent-native-desktop-experience/)에서 [GitHub Copilot Fusion](https://docs.github.com/en/copilot/concepts/models/copilot-fusion)으로 무언가를 만들어 공유하는 것입니다. 작성자는 이미 연말 빌드 프로젝트로 바쁜 한 주를 보내던 중이라, 개발자에게 줄 작은 선물 같은 장난감을 만들기로 했습니다.
+
+할 일 목록에 올라간 항목 하나가 결국 남의 할 일을 읽어 주는 유령이 됐습니다.
+
+[GitHub 저장소 보기 →](https://github.com/earlgreyhot1701D/a-gitmas-carol)
+
+### 세 유령과 장부 한 권
+
+로그인은 필요 없습니다. 공개 사용자명만 입력하면 유령들이 해당 계정의 공개 저장소를 마지막 푸시 시점 기준으로 분류합니다.
+
+| 유령 | 보여주는 것 |
+|---|---|
+| 과거의 커밋 유령 (Ghost of Commits Past) | 마지막 푸시가 61일 이상 지난 저장소 |
+| 현재의 커밋 유령 (Ghost of Commits Present) | 최근 30일 안에 푸시한 저장소 |
+| 유령 사이 (Between Ghosts) | 31~60일 전에 푸시한 저장소 |
+| 미래의 커밋 유령 (Ghost of Commits Yet to Come) | TODO나 STUB 주석이 있을 법한 파일 |
+
+결과는 카드 한 장으로 나옵니다. 1600 × 900 PNG로 저장하거나 휴대폰에서 바로 공유할 수 있고, 저절로 게시되지는 않습니다. 내 이름을 넣기 전에 구경부터 하고 싶다면 [가상 계정 샘플 리포트](https://www.gitmas.lol/report.html?fixture=sample)를 보면 됩니다.
+
+![A Gitmas Carol sample report for a fictional account. The Ghost of Commits Past lists 3 quiet repositories, Present shows 5 active ones, and Yet to Come counts 4 files with possible TODO or STUB comments.](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/lgb9v7qr23n6ypiby1fu.png)
+
+### 코드는 Copilot Fusion이 썼다
+
+Fusion은 Copilot 안에서 여러 모델을 [라우팅하고 조율하는](https://github.blog/changelog/2026-10-28-route-and-orchestrate-models-with-github-copilot-fusion/) GitHub의 기능입니다. A Gitmas Carol의 코드는 한 줄도 빠짐없이 GitHub Copilot 앱의 Fusion 세션에서 나왔습니다. 다만 Fusion 혼자 만든 건 아니고, 역할을 나눈 팀이 있었습니다.
+
+| 누가 | 무엇을 |
+|---|---|
+| 작성자 | 프로덕트 오너 겸 크리에이티브 디렉터. 어떤 느낌이어야 하는지, 무엇을 주장해도 되는지, 언제 끝난 건지를 정했습니다. 휴대폰 테스트, 도메인 구매, 호스팅 설정도 맡았습니다. |
+| [ChatGPT](https://chatgpt.com/) | 빌드 파트너. 아이디어를 다듬고 정말 쓸모 있는지 따졌습니다. PRD·아키텍처·인수 조건을 함께 쓰고, 작성자의 피드백을 빌드 프롬프트로 옮겼으며, 아트워크를 전부 그렸습니다. |
+| GitHub Copilot Fusion | 코드 작성 담당. 깃허브 데이터 조회, 분류, 검색, 리포트, 이미지 내보내기, 테스트, 린트와 CI, 브랜치·커밋·PR까지 맡았습니다. |
+| Claude | 하룻저녁 아이디어를 함께 브레인스토밍하고, 첫 PRD(당시 이름은 "A Christmas Carol for Repos")와 첫 Copilot 프롬프트를 썼습니다. 이후 출시 전 코드 리뷰와 프로덕션 점검을 했고, 홈페이지 분석의 리퍼러 처리를 고치는 커밋 두 개를 남겼습니다. |
+
+작업은 문서와 체크포인트 중심으로 돌아갔습니다. 무엇을 만들지는 PRD에, 어떻게 만들지는 아키텍처 문서에, 어디까지가 완료인지는 인수 조건에 적었습니다. 결정 로그와 상태 파일, Copilot의 행동 규칙을 담은 `AGENTS.md`도 따로 뒀습니다. 빌드 블록 11개의 진행 상황은 작성자가 직접 만든 진행 관리 도구 Avanti Clew로 추적했습니다. 자기가 만든 앱으로 다른 앱이 만들어지는 과정을 지켜본 셈입니다.
+
+빌드 프롬프트 21개는 모두 저장소에 남아 있습니다. 대부분 형식이 같습니다. 문서를 읽고, 파일은 건드리지 말고 살펴본 뒤, 계획을 제안하고 우려 사항을 밝힌 다음 멈춰서 승인을 기다리라는 식입니다. 자주 등장하는 문장도 있습니다.
+
+> DO NOT refactor other code. No new features. No behavior changes beyond the fixes listed.
+
+테스트는 앱과 함께 늘었습니다. 초기 검색 작업 때 20개, 정리 작업 직전 107개, 출시 시점에는 118개였습니다.
+
+Copilot Fusion에 대한 작성자의 평가는 긍정적입니다. 빠르고 제안도 좋아서 다시 쓸 생각이라고 했습니다. 불편은 도구보다 주변 워크플로에서 나왔습니다. 몇 번은 받을 수 없는 권한을 기다리느라 최신 브랜치를 가져오지도, 파일을 수정하지도 못한 채 진척 없는 상태 업데이트만 계속 보냈다고 합니다.
+
+### 푸시 날짜는 이유를 말해 주지 않는다
+
+45일 전에 푸시한 저장소가 있다고 해 봅시다. 버린 걸까요, 끝낸 걸까요, 아니면 다른 해커톤에 정신이 팔린 걸까요.
+
+깃허브는 마지막 푸시 시점은 알려 주지만, 왜 멈췄는지는 알려 주지 않습니다. 조용한 저장소는 완성됐을 수도, 잠시 쉬는 중일 수도, 버려졌을 수도 있습니다. 마지막 푸시를 한 사람이 본인이 아닐 수도 있습니다. 그래서 이 리포트는 노력이나 생산성, 기술 부채를 측정하는 척하지 않습니다. 애매한 중간 구간의 저장소는 '유령 사이'라는 별도 칸에 모았습니다.
+
+검색도 같은 원칙으로 다뤘습니다. 깃허브 검색은 결과가 제한되거나, 속도 제한에 걸리거나, 아예 응답하지 않을 때가 있습니다. 앱은 100개짜리 저장소 페이지를 최대 5페이지까지 보고, 마커 하나당 검색 결과를 최대 100건까지 확인합니다. 결과가 일부만 돌아오면 그 숫자는 합계가 아니라 최솟값으로 표시하고, 검색이 실패하면 '알 수 없음'으로 남깁니다.
+
+작성자는 0과 '알 수 없음'이 같아 보이는 걸 원하지 않았습니다. 깃허브가 결과를 주지 못했는데 유령이 "끝내지 못한 일이 하나도 없군요"라며 축하해서는 안 된다는 이유입니다.
+
+👉 TODO를 아예 쓰지 않는 사람에게도 세 번째 유령은 찾아옵니다. 대신 이렇게 말합니다. "No TODOs. No STUBs. Either remarkable discipline or excellent concealment."(TODO도 STUB도 없군요. 놀라운 자기 관리이거나, 아주 훌륭한 은폐겠지요.)
+
+### 리포트를 읽는 AI는 없다
+
+작성자는 AI만 할 수 있는 일이 분명히 있을 때가 아니면 앱에 AI를 넣지 않습니다. 가능하면 결정론적으로 동작하는 쪽을 택합니다. 이 앱도 만드는 과정에서는 AI의 도움을 받았지만, 리포트를 만드는 데에는 AI가 전혀 관여하지 않습니다. 유령의 대사는 미리 쓰고 검토한 문구이고, 숫자는 깃허브 데이터에서 그대로 가져옵니다.
+
+저장소에는 [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/)로 미리 써 둔 문구 중 무엇을 보여줄지 고르는 선택 기능이 들어 있긴 합니다. 이 기능은 정해진 문구 ID 목록 안에서만 고를 수 있고, 글을 직접 쓰지는 못합니다. 잘못된 값이 나오면 로컬 문구로 돌아갑니다. 게다가 코드에서 꺼 둔 상태입니다. 앱에 필요하지 않았으니 계속 꺼 두었습니다.
+
+### "촌스럽다"에서 시작한 디자인
+
+첫 디자인 시안은 작성자의 마음에 들지 않았습니다. 작성자는 시안을 두고 "hokey(촌스럽다)"라고 평가하고, 좀 더 날카로운 디자인 리뷰를 요청했습니다.
+
+최종 방향은 스팀펑크 느낌을 더한 빅토리아 시대 일러스트였습니다. 따뜻한 황동색과 호박색 유리, 촛불 빛, 그을음 같은 검은 배경을 바탕에 깔고, 옥스블러드(짙은 적갈색)와 호랑가시나무 녹색은 포인트로만 썼습니다. 제목에는 빅토리아풍 세리프체를, 본문에는 읽기 편한 현대 서체를 썼습니다. ChatGPT가 세 유령과, 안에 나뭇가지가 든 빛나는 랜턴을 그렸고, 이 랜턴이 로고 대신 앱의 상징이 됐습니다.
+
+파비콘은 따로 한 번 더 손을 봤습니다. 첫 버전은 재미있었지만 작은 크기에서 알아보기 어려웠고, 대안들은 너무 만화 같았습니다. 세 개를 더 요청해 그중 첫 번째를 골랐습니다.
+
+아트 때문에 레이아웃 문제도 생겼습니다. 유령 그림이 너무 커서 리포트 상단을 다 차지하는 바람에, 정작 중요한 숫자는 스크롤해야 보였습니다. 처음 들어온 사람은 무엇을 보고 있는지 알 수 없었습니다. 요약을 위로 올렸고, 데스크톱과 모바일 레이아웃도 따로 만들었습니다. 마지막 점검에서는 320픽셀부터 1920픽셀까지 화면 폭 여섯 가지를 확인했습니다.
+
+결과물은 독창적이었지만, 작성자는 눈을 더하기 전까지 완성됐다는 느낌을 받지 못했습니다.
+
+### 눈을 내려 달라고 했을 뿐인데
+
+눈 효과는 첫 PRD부터 STUB로 남아 있었습니다. 어느 저녁, 작성자는 이제 때가 됐다고 생각했습니다. 페이지가 너무 정적으로 보여서 Fusion에게 버튼 아래 여백을 조금 넣고 눈을 내리게 해 달라고 한 뒤 자리를 비웠습니다.
+
+돌아와 보니 Copilot 세션 타이머는 2시간 22분 15초를 가리키고 있었습니다. 아직도 돌아가고 있다는 데 놀란 작성자의 질문은 하나로 바뀌었습니다. 대체 아직도 뭘 하고 있는 걸까.
+
+상태를 물어보니 테스트 114개가 전부 통과했고, 작업은 작성자의 시각 검토를 기다리는 중이었습니다. 남아 있는 백그라운드 작업을 찾아서 멈추라고 했더니, 찾아낸 건 로컬 미리보기 서버 하나뿐이었습니다.
+
+작성자는 그 세션 시간이 어디에 쓰였는지 지금도 다 설명하지 못합니다. 일부는 빌드, 일부는 테스트, 일부는 작성자를 기다린 시간이었지만 비율은 알 수 없습니다. 그 뒤로 프롬프트에 한 줄을 추가했습니다.
+
+> Tell me when the work is ready for review, what you left running, and how to stop it.
+
+눈 효과도 한 번에 끝나지 않았습니다. 첫 버전은 너무 희미해서 눈인지 알아보기 어려웠고, 다음 버전은 화면 가장자리에 뭉쳤습니다. 화면 전체에 고르게 퍼뜨리고 밀도를 높였더니 이번에는 휴대폰에서 더 어색해 보였습니다. 한 번 더 고친 끝에 해결했습니다. 눈은 사용자가 원하면 멈출 수 있고, 기기의 '동작 줄이기(reduced motion)' 설정도 따릅니다.
+
+이 모든 과정을 거친 뒤에도 작성자는 경품 응모용 GIF에 눈을 직접 더 얹었습니다.
+
+### 테스트는 통과했는데 사이트가 없었다
+
+GitHub Actions는 초록불이었고 PR도 머지됐는데, 프로덕션 사이트는 내려가 있었습니다.
+
+성공한 것처럼 보였던 배포는 예전 커밋의 프리뷰 배포였습니다. 프로덕션 배포는 실패했고, Vercel에는 "No Production Deployment"라고 떠 있었습니다. 2달러짜리 도메인은 여전히 등록 업체의 주차 페이지를 가리키고 있었습니다. 프로덕션을 배포하고 DNS를 고치자 다음 문제가 나타났습니다. 페이지에 "Live reports are not available in this environment."라는 문구가 뜬 겁니다. 깃허브 토큰과 라이브 모드 스위치가 프리뷰 배포에만 설정돼 있었고, 프로덕션에는 들어가 있지 않았습니다.
+
+작성자 컴퓨터에서는 절대 드러나지 않는 버그도 있었습니다. 출시 전 코드 리뷰에서 Claude가 로컬 미리보기 서버의 경로 안전 검사가 윈도우식 역슬래시를 쓰고 있다는 점을 찾아냈습니다. 작성자는 윈도우에서 개발하니 문제가 없었지만, 맥이나 리눅스에서 저장소를 클론해 README대로 실행한 사람은 모든 페이지에서 "Forbidden"을 보게 될 상황이었습니다. Copilot이 운영체제 고유의 경로 구분자를 쓰도록 고치고 관련 테스트를 추가했습니다.
+
+### 공개하기도 전에 22명이 다녀갔다
+
+앱을 아무에게도 알리기 전인데, 분석 도구에는 방문자 22명, 페이지뷰 26회가 찍혀 있었습니다. 미국, 에스토니아, 호주, 캐나다, 스위스에서 들어온 방문이었습니다. 사람인지 봇인지, 아니면 작성자 본인의 테스트인지는 아직도 모른다고 합니다.
+
+리퍼러 항목이 비어 있던 데에는 작성자 측 원인도 있었습니다. 개인정보 보호를 위해 신뢰할 수 있는 사이트 목록과 정확히 일치하는 곳에서 들어온 방문일 때만 분석 스크립트를 불러오도록 해 뒀습니다. 그런데 깃허브에서 클릭해 들어오면 전체 페이지 주소가 함께 넘어와서 일치 검사가 실패했고, 분석 스크립트는 아예 로드되지 않았습니다. 신뢰 리퍼러를 사이트 단위로 잘라낸 뒤 분석 도구에 넘기도록 고쳤습니다.
+
+프로덕션 점검에서는 예상하지 못한 점도 드러났습니다. 앱 자체 로그에는 사용자명을 기록하지 않지만, 호스팅 플랫폼의 요청 기록에는 사용자명이 남을 수 있었습니다. 서버가 호출하는 깃허브 주소에 사용자명이 들어가기 때문입니다. 작성자는 앱이 비공개라고 말하고 넘어가는 대신, 이 사실을 사이트에 공개하기로 했습니다.
+
+### 유령이 작성자에게 남긴 것
+
+작성자 본인의 카드는 과거 41개, 현재 9개, 유령 사이 8개, 미래 6개 파일이었습니다.
+
+![My A Gitmas Carol card for earlgreyhot1701D, 2026, with snow falling. Past: 41 repositories, including blazon, propina and themis-lex, last pushed in mid October. Present: 9 repositories, including Clew-Labs and a-gitmas-carol, pushed today. Yet to Come: 6 files, including a TODO in Ariadne-Clew, a TODO in madame-minou and a STUB in not-quite. Between Ghosts: 8 repositories. The quote reads: The one that ticks when nobody is looking.](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/t7l3hw8ognoxvbjfnhfw.png)
+
+조용해진 저장소 목록은 놀랍지 않았습니다. 전부 알고 있던 프로젝트였습니다. 작성자를 놀라게 한 건 여섯 개의 파일이었습니다. 카드에는 그중 세 개가 보입니다. Ariadne Clew의 TODO, Madame Minou의 TODO, 그리고 같은 달 Merry Shipmas 출품작인 Not Quite의 STUB입니다. 작성자가 가장 좋아하는 유령도 바로 이 세 번째 유령입니다. 다시 돌아가 봐야 할 곳을 일깨워 줬기 때문입니다.
+
+### 할 수 없는 것
+
+- 저장소가 왜 조용해졌는지는 알려 주지 못합니다. 언제부터인지만 압니다.
+- 지금까지 쓴 TODO를 전부 세지는 못합니다. 검색에 상한이 있고 깃허브 인덱스에도 빈틈이 있어서, 일부만 집계된 숫자는 최솟값입니다.
+- 비공개 저장소, 조직 계정, 포크, 보관(archived) 프로젝트는 읽지 못합니다.
+- 노력이나 실력, 기술 부채를 측정하지 않습니다.
+- 호스팅 플랫폼이 사용자명을 절대 기록하지 않는다고 보장하지 못합니다. 이 내용은 사이트에 공개돼 있습니다.
+
+### 직접 써 보기
+
+[내 사용자명으로 써 보기](https://www.gitmas.lol/)나 [깃허브에서 소스 보기](https://github.com/earlgreyhot1701D/a-gitmas-carol) 중 원하는 쪽으로 들어가면 됩니다. 로그인이 필요 없고, 리포트 페이지는 분석 도구가 추적하지 않습니다.
+
+작성자는 이 앱을 #CopilotFusionSweepstakes 해시태그와 함께 Copilot Fusion 챌린지에 출품했습니다. 할 일 목록 덕분에 A Gitmas Carol이 생겼고, A Gitmas Carol은 작성자의 옛 프로젝트 세 개를 다시 할 일 목록에 올려놨습니다. 작성자는 이번 항목을 지우고 나서 그 세 개도 손보겠다고 했습니다.
+
+작성자는 캘리포니아 법원에서 카운티 법원 운영을 맡고 있습니다. 2025년 7월부터 AI로 무언가를 만들기 시작했고, 그 과정을 공개적으로 기록해 왔습니다. 코드는 직접 쓰지 않습니다. 작성자가 방향을 정하면 에이전트가 코드를 만들고, 검증과 결정은 다시 작성자가 합니다. 복잡한 시스템을 들여다보기 쉽게 만드는 시민 기술 도구 모음 [Clew Suite](https://clewlabs.org)를 만들고 있습니다.
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*
