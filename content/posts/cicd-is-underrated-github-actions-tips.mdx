@@ -1,0 +1,261 @@
+﻿---
+title: "CI/CD, 생각보다 훨씬 많은 걸 해준다 (CI/CD is underrated)"
+description: "파이프라인은 다들 돌리지만 제대로 최적화한 곳은 드뭅니다. 캐시, 병렬화, 트리거 조건, 보안 설정까지 GitHub Actions 기준으로 정리한 실전 팁 10가지를 소개합니다."
+slug: "cicd-is-underrated-github-actions-tips"
+date: "2026-12-29"
+published_at: "2027-01-01"
+category: "news"
+tags: []
+cover: "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fmwlp5t2wov5o9kptq0xn.webp"
+coverAlt: "CI/CD is underrated"
+source_id: "devto-5404602"
+source_url: "https://dev.to/thomasbnt/cicd-is-underrated-40j9"
+source_title: "CI/CD is underrated"
+source_author: "Thomas Bonnet"
+source_published: "2026-12-29"
+---
+
+<LinkCard url="https://dev.to/thomasbnt/cicd-is-underrated-40j9" author="Thomas Bonnet" date="2026-12-29" />
+
+## 개요
+
+CI/CD 파이프라인이 없는 프로젝트는 이제 드뭅니다. 그런데 제대로 손본 파이프라인도 드뭅니다. 3분이면 끝날 워크플로가 15분씩 걸리고, 러너는 하는 일 없이 돌아가고, 시크릿 관리는 허술하고, YAML은 프로젝트마다 복사해서 붙여 넣은 상태인 경우가 흔합니다.
+
+개발자 Thomas Bonnet은 Dev.to에 올린 글에서 이런 비효율을 줄이는 설정 10가지를 정리했습니다. 예시는 GitHub Actions 기준이지만, 다른 CI 도구에도 그대로 가져다 쓸 수 있는 원칙들입니다.
+
+## CI/CD 기본 개념
+
+CI/CD(Continuous Integration / Continuous Deployment)는 프로젝트 생명주기의 두 단계를 자동화한 것입니다.
+
+- **CI(지속적 통합)**: 푸시할 때마다 테스트, 린트, 빌드를 돌려 코드가 기존 기능을 깨뜨리지 않는지 확인합니다.
+- **CD(지속적 배포)**: 검사를 모두 통과하면 스테이징이나 프로덕션에 자동으로 배포합니다.
+
+GitHub에서는 `.github/workflows/` 폴더에 YAML 파일을 두고, 파이프라인을 언제 어떻게 돌릴지 적어 둡니다. 이것이 **GitHub Actions**입니다.
+
+![Diagram of a classic CI/CD pipeline: code, build, test, deploy](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/0c6rsiqna4b889g929ru.png)
+
+*Source: [Red Hat, "What is CI/CD?"](https://www.redhat.com/en/topics/devops/what-is-ci-cd)*
+
+최적화에 앞서 알아 둘 구조는 다음과 같습니다.
+
+- 워크플로 파일은 `.github/workflows/*.yml`에 둡니다.
+- 워크플로마다 **트리거**(`push`, `pull_request`, `schedule` 등)가 있습니다.
+- 워크플로 안에 **job**이 있고, job 안에 **step**이 있습니다.
+- job은 **기본적으로 병렬 실행**됩니다. `needs:`를 지정했을 때만 순서가 생깁니다.
+- job마다 새 러너에서 돌기 때문에, 캐시나 아티팩트를 쓰지 않으면 job 사이에 아무것도 남지 않습니다.
+
+## 실행 시간을 줄이는 설정
+
+### 1. 캐시는 적극적으로
+
+가장 효과가 큰 것은 캐시입니다. 캐시가 없으면 `npm install`이나 `pip install`이 실행될 때마다 의존성을 처음부터 다시 내려받습니다.
+
+```yaml
+- uses: actions/cache@v4
+  with:
+    path: ~/.npm
+    key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+    restore-keys: |
+      ${{ runner.os }}-node-
+```
+
+언어별 setup 액션에 캐시 옵션이 들어 있는 경우도 많습니다.
+
+- **Node.js**: `actions/setup-node@v4`에 `cache: 'npm'` (`'pnpm'`, `'yarn'`도 가능)
+- **Python**: `actions/setup-python@v5`에 `cache: 'pip'`
+- **Rust**: `~/.cargo`와 `target/`을 직접 캐시
+- **Docker**: `cache-from: type=gha` + `cache-to: type=gha,mode=max`
+- **Go**: `actions/setup-go@v5`에 `cache: true`
+
+### 2. 병렬 실행과 매트릭스
+
+린트, 테스트, 빌드처럼 서로 의존하지 않는 job은 차례로 돌리지 말고 동시에 돌립니다.
+
+```yaml
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps: [...]
+
+  test:
+    runs-on: ubuntu-latest
+    steps: [...]
+
+  build:
+    needs: [lint, test] # only waits here
+    runs-on: ubuntu-latest
+    steps: [...]
+```
+
+여러 버전을 한 번에 테스트할 때는 매트릭스를 씁니다.
+
+```yaml
+strategy:
+  matrix:
+    node-version: [18, 20, 22]
+  fail-fast: false # keeps going even if one version fails
+```
+
+### 3. 필요할 때만 돌도록 트리거 좁히기
+
+README나 문서만 고쳤는데 전체 파이프라인을 돌릴 필요는 없습니다. `paths`와 `paths-ignore`로 실행 조건을 좁힙니다.
+
+```yaml
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - "src/**"
+      - "package*.json"
+      - ".github/workflows/**"
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+```
+
+### 4. 동시 실행 제어로 이전 실행 취소하기
+
+30초 사이에 커밋 3개를 푸시했다면 파이프라인 3개를 다 돌릴 이유가 없습니다. 마지막 것만 남기면 됩니다.
+
+```yaml
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+```
+
+다만 `main` 브랜치에서는 배포가 중간에 끊길 수 있으니 취소하지 않도록 조건을 겁니다.
+
+```yaml
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+```
+
+### 5. 타임아웃 걸기
+
+몇 시간씩 돌면서 실행 시간(minutes)만 잡아먹는 '좀비 러너'를 막으려면 타임아웃을 정해 둡니다. job 단위와 step 단위 모두 지정할 수 있습니다.
+
+```yaml
+jobs:
+  build:
+    timeout-minutes: 15
+    steps:
+      - name: Long step
+        timeout-minutes: 10 # per-step timeout too
+        run: npm run build
+```
+
+## 보안과 유지보수
+
+### 6. 보안 기본 수칙
+
+저자가 꼭 지켜야 한다고 꼽은 규칙들입니다.
+
+**권한은 최소한으로.** `contents: read`에서 시작해 필요한 권한만 추가합니다.
+
+```yaml
+permissions:
+  contents: read
+  packages: write
+  id-token: write # only for OIDC
+```
+
+**액션은 태그 대신 SHA 해시로 고정합니다.** 공급망 공격(supply chain attack)을 막기 위해서입니다.
+
+```yaml
+- uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+```
+
+**Environments 기능으로 프로덕션을 보호합니다.** `Settings > Environments`에서 배포 전 승인자(required reviewers)를 지정할 수 있습니다.
+
+**Dependabot으로 액션을 자동 업데이트합니다.** `.github/dependabot.yml` 파일에 `package-ecosystem: github-actions`를 추가하면 됩니다.
+
+### 7. YAML 재사용하기
+
+YAML 복사·붙여넣기는 그만하자는 것이 저자의 제안입니다. 방법은 두 가지입니다. 한 저장소 안에서 반복되는 step은 **composite action**으로 묶고, 여러 저장소에서 같은 파이프라인을 쓰려면 **reusable workflow**(`workflow_call`)를 씁니다.
+
+```yaml
+# .github/actions/setup/action.yml
+name: Setup project
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+        cache: "npm"
+    - run: npm ci
+      shell: bash
+```
+
+### 8. 체크아웃 최적화
+
+`actions/checkout`은 기본적으로 얕은 클론(`fetch-depth: 1`)을 합니다. 시간과 대역폭을 아낄 수 있으니, Git 히스토리 전체가 꼭 필요할 때만 `0`으로 바꿉니다.
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 1 # default; 0 fetches the whole history
+```
+
+모노레포라면 `sparse-checkout`으로 job에 필요한 디렉터리만 가져올 수 있습니다.
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    sparse-checkout: |
+      packages/api
+      packages/shared
+```
+
+### 9. Job Summary로 결과 보기 좋게 만들기
+
+실행 결과를 GitHub 화면에서 바로 확인하도록 요약을 남길 수 있습니다.
+
+```yaml
+- name: Test summary
+  if: always()
+  run: echo "Tests: 142 passed, 0 failed" >> $GITHUB_STEP_SUMMARY
+```
+
+### 10. Docker 빌드 최적화
+
+GitHub Actions 캐시를 쓰면서 멀티 아키텍처로 빌드하고, 실행할 때마다 GHCR(GitHub Container Registry)에 자동으로 푸시하는 예시입니다.
+
+```yaml
+- uses: docker/build-push-action@v6
+  with:
+    context: .
+    push: true
+    tags: ghcr.io/${{ github.repository }}:latest
+    cache-from: type=gha
+    cache-to: type=gha,mode=max
+    platforms: linux/amd64,linux/arm64 # multi-arch in parallel
+```
+
+중간 이미지가 쌓이면 로컬 디스크가 가득 찰 수 있다는 점도 짚었습니다. 정리 방법은 저자가 따로 쓴 [프랑스어 글](https://thomasbnt.dev/blog/nettoyer-images-docker-disque-dur-plein/)에 있습니다.
+
+## 어디서부터 손댈까
+
+CI/CD를 잘 설정해 두면 파이프라인을 기다리는 시간이 줄고, 낭비되는 GitHub Actions 실행 시간도 줄어듭니다. 머지한 코드를 더 믿을 수 있고 배포 부담도 덜합니다.
+
+저자가 권하는 순서는 이렇습니다.
+
+1. **캐시 + 트리거 조건 + 타임아웃**: 바로 효과가 보이는 것부터
+2. **동시 실행 제어 + 병렬화**: 파이프라인 구조 개선
+3. **보안 + 재사용**: 길게 보고 챙길 것
+
+문제 있는 워크플로를 디버깅할 때는 시크릿에 `ACTIONS_STEP_DEBUG = true`를 설정하면 step별 상세 로그를 볼 수 있다는 팁도 덧붙였습니다.
+
+### 참고 자료
+
+- [GitHub Actions 공식 문서](https://docs.github.com/actions): 워크플로, YAML 문법, 액션 전반을 다루는 레퍼런스
+- [Security hardening for GitHub Actions](https://docs.github.com/actions/security-guides/security-hardening-for-github-actions): 권한, 시크릿, 공급망 공격 대응을 다룬 공식 가이드
+- [Red Hat, "What is CI/CD?"](https://www.redhat.com/en/topics/devops/what-is-ci-cd): CI/CD 개념 정리
+- [Docker 이미지 정리하기 (프랑스어)](https://thomasbnt.dev/blog/nettoyer-images-docker-disque-dur-plein/): Docker 빌드로 디스크가 가득 찼을 때
+
+---
+
+*이 글은 위 출처를 바탕으로 한국 독자를 위해 재작성한 기사입니다. 원문의 사실과 수치에 근거하며, 별도의 견해를 포함하지 않습니다.*

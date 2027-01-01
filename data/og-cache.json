@@ -1383,6 +1383,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-08-18"
   },
+  "https://dev.to/devteam/our-10th-year-and-a-new-home-devs-2026-in-review-2lhb": {
+    "ok": true,
+    "title": "Our 10th Year, and a New Home: DEV's 2026 in Review 🎉",
+    "description": "2026 marked DEV's 10th anniversary. The first posts went up on this site in January 2016, and over a...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fph6h50no1pi3taw4a35e.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2027-01-01"
+  },
   "https://dev.to/devteam/play-todays-game-from-issue-2-of-the-daily-context-epf": {
     "ok": true,
     "title": "Play today’s game from Issue #2 of The Daily Context!",
@@ -3831,6 +3839,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-11-17"
   },
+  "https://dev.to/necoz/changelog-bot-v100-is-here-1gcl": {
+    "ok": true,
+    "title": "changelog-bot v1.0.0 Is Here!! 🎉🤖",
+    "description": "After more than a year of development, changelog-bot v1.0.0 is finally here!!! 🚀                     ...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fd26d17is4xtxta6d6erw.gif",
+    "siteName": "DEV Community",
+    "fetchedAt": "2027-01-01"
+  },
   "https://dev.to/necoz/cozy-bytes-rusthow-long-can-i-borrow-your-cat-405i": {
     "ok": true,
     "title": "Cozy Bytes 🍺 | Rust::How Long Can I Borrow Your Cat? 🐈🦀",
@@ -4511,6 +4527,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-12-08"
   },
+  "https://dev.to/startupcafe/open-source-got-me-0-contributors-going-private-got-me-130-users-3297": {
+    "ok": true,
+    "title": "Open source got me 0 contributors. Going private got me 130 users",
+    "description": "In November I made my repo public and asked for help in the most obvious place I could think of....",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F1up77u09eh5xskpmvb48.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2027-01-01"
+  },
   "https://dev.to/startupcafe/over-400-comments-fixed-my-ai-audit-record-2en7": {
     "ok": true,
     "title": "Over 400 comments fixed my AI audit record",
@@ -4951,6 +4975,14 @@
     "siteName": "DEV Community",
     "fetchedAt": "2026-10-10"
   },
+  "https://dev.to/thomasbnt/cicd-is-underrated-40j9": {
+    "ok": true,
+    "title": "CI/CD is underrated",
+    "description": "Every CI/CD pipeline runs. Few are really optimized.  15-minute workflows that could take 3, runners...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fmwlp5t2wov5o9kptq0xn.webp",
+    "siteName": "DEV Community",
+    "fetchedAt": "2027-01-01"
+  },
   "https://dev.to/thomasbnt/integrating-seo-components-into-discord-2d8g": {
     "ok": true,
     "title": "Integrating SEO Components into Discord",
@@ -5158,6 +5190,14 @@
     "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fmgv3qakuu23opcpdlh2u.png",
     "siteName": "DEV Community",
     "fetchedAt": "2026-09-09"
+  },
+  "https://dev.to/xulingfeng/in-2027-i-want-to-ask-what-happened-next-more-often-mnc": {
+    "ok": true,
+    "title": "In 2027, I Want to Ask “What Happened Next?” More Often",
+    "description": "This is a submission for the DEV New Year Challenge: Write About Your Goals for 2027  I joined DEV in...",
+    "image": "https://media2.dev.to/dynamic/image/width=1200,height=627,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2F6qmjo73lvj5ma81vu3y7.png",
+    "siteName": "DEV Community",
+    "fetchedAt": "2027-01-01"
   },
   "https://dev.to/xulingfeng/my-company-packaged-12-years-of-my-experience-into-an-ai-skill-then-laid-me-off-when-it-crashed-4b3e": {
     "ok": true,
